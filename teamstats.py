@@ -43,12 +43,32 @@ def match_stats(lg, ev_id, team_id):
         d = get_json(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{lg}/summary?event={ev_id}")
     except Exception:
         return None
+    gf = ga = None
+    try:
+        comp = (d.get("header") or {}).get("competitions", [{}])[0]
+        for c in comp.get("competitors", []):
+            sc = c.get("score")
+            if sc is None: continue
+            if str((c.get("team") or {}).get("id")) == str(team_id): gf = float(sc)
+            else: ga = float(sc)
+    except Exception:
+        pass
+    m = {"gf": gf, "ga": ga}
     for t in (d.get("boxscore") or {}).get("teams", []):
         if str((t.get("team") or {}).get("id")) == str(team_id):
             c = stat_val(t, "wonCorners"); y = stat_val(t, "yellowCards"); r = stat_val(t, "redCards")
-            if c is None and y is None: return None
-            return (c or 0.0, (y or 0.0) + (r or 0.0))
-    return None
+            poss = stat_val(t, "possessionPct"); shots = stat_val(t, "totalShots")
+            sot = stat_val(t, "shotsOnTarget"); blocked = stat_val(t, "blockedShots")
+            m["corners"] = c
+            if y is not None or r is not None:
+                m["cards"] = (y or 0.0) + (r or 0.0)
+            m["poss"] = poss; m["shots"] = shots; m["sot"] = sot
+            if shots is not None and sot is not None:
+                m["soff"] = max(0.0, shots - sot - (blocked or 0.0))
+            break
+    if all(v is None for k, v in m.items() if k not in ("gf", "ga")):
+        return None
+    return m
 
 def team_recent(lg, team_id, n=5):
     try:
@@ -66,14 +86,17 @@ def main():
     sys.path.insert(0, HERE)
     import build as B
     today = datetime.datetime.now(B.CAIRO).date()
+    days = [today, today + datetime.timedelta(days=1)]
     cache = load()
     fetched = 0
     now = time.time()
     for slug, _ in B.ESPN_LEAGUES:
-        try:
-            ms = B.espn_matches(slug, today)
-        except Exception:
-            continue
+        ms = []
+        for d0 in days:
+            try:
+                ms += B.espn_matches(slug, d0)
+            except Exception:
+                pass
         for m in ms:
             for side in ("home", "away"):
                 tid = m[side]["id"]; key = f"{slug}:{tid}"
@@ -83,15 +106,27 @@ def main():
                 if fetched >= MAX_FETCH:
                     break
                 evs = team_recent(slug, tid)
-                cs, ys, n = 0.0, 0.0, 0
+                acc = {}
+                n = ng = 0
+                form = ""
                 for ev in evs:
                     st = match_stats(slug, ev, tid)
                     if st:
-                        cs += st[0]; ys += st[1]; n += 1
+                        n += 1
+                        for k in ("gf", "ga", "corners", "cards", "poss", "shots", "sot", "soff"):
+                            v = st.get(k)
+                            if v is not None:
+                                acc[k] = acc.get(k, 0.0) + float(v)
+                        if st.get("gf") is not None and st.get("ga") is not None:
+                            ng += 1
+                            form += "W" if st["gf"] > st["ga"] else ("D" if st["gf"] == st["ga"] else "L")
                     fetched += 1
                     time.sleep(0.12)
                 if n:
-                    cache[key] = {"corners": round(cs/n, 2), "cards": round(ys/n, 2), "n": n, "ts": now}
+                    rec = {"n": n, "ts": now, "form": form}
+                    for k, v in acc.items():
+                        rec[k] = round(v/n, 2)
+                    cache[key] = rec
     save(cache)
     print(f"team_stats: {len(cache)} teams, fetched {fetched} matches")
 
