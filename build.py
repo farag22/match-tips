@@ -163,9 +163,18 @@ def egypt_data(day):
         s = get_json("https://webws.365scores.com/web/standings/?appTypeId=5&langId=1&competitions=552&live=false&withSeasons=false")
         for row in (s.get("standings") or [{}])[0].get("rows", []):
             c = row.get("competitor") or {}
+            form = ""
+            for gg in (row.get("detailedRecentForm") or [])[:5]:
+                h = gg.get("homeCompetitor") or {}; a2 = gg.get("awayCompetitor") or {}
+                if str(h.get("id")) == str(c.get("id")):
+                    mine, other = h.get("score"), a2.get("score")
+                else:
+                    mine, other = a2.get("score"), h.get("score")
+                if mine is None or other is None: continue
+                form += "W" if mine > other else ("D" if mine == other else "L")
             stats[str(c.get("id"))] = {"gp": row.get("gamePlayed"), "w": row.get("gamesWon"), "d": row.get("gamesEven"),
                                     "l": row.get("gamesLost"), "gf": row.get("for"), "ga": row.get("against"),
-                                    "pts": row.get("points"), "logo": None}
+                                    "pts": row.get("points"), "logo": None, "form": form or None}
     except Exception:
         pass
     out = []
@@ -374,7 +383,7 @@ def render(day, matches, stats_map, league_avgs, updated, tomorrow=None, tday=No
 <p class="src">مصادر البيانات: ESPN و365Scores.</p>
 </details>
 <div class="warn bottom">توقعات تحليلية مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>
-<footer>آخر تحديث: {updated}<br>الصفحة بتتحدث لوحدها كل يوم <span class="src">· بتوقيت القاهرة</span></footer>
+<footer>آخر تحديث: {updated}<br>الصفحة بتتحدّث لوحدها كل يوم الساعة ٧:١٠ الصبح و٣:١٠ العصر <span class="src">· بتوقيت القاهرة</span></footer>
 </div>
 </body></html>"""
 
@@ -382,7 +391,12 @@ def card(m, stats_map, league_avgs):
     hn, an = ar(m["home"]["name"]), ar(m["away"]["name"])
     hst = stats_map.get(m["league"], {}).get(m["home"]["id"])
     ast = stats_map.get(m["league"], {}).get(m["away"]["id"])
-    pr = predict(hst, ast, m["home"].get("form"), m["away"].get("form"), league_avgs.get(m["league"]))
+    hform = m["home"].get("form") or (hst or {}).get("form")
+    aform = m["away"].get("form") or (ast or {}).get("form")
+    pr = predict(hst, ast, hform, aform, league_avgs.get(m["league"]))
+    m = dict(m)
+    m["home"] = dict(m["home"], form=hform)
+    m["away"] = dict(m["away"], form=aform)
     def team_html(t, nm):
         if t.get("logo"):
             return f'<div class="team"><img src="{t["logo"]}" alt="{nm}" loading="lazy" onerror="this.style.display=\'none\'"><span class="nm">{nm}</span></div>'
