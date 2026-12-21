@@ -2,6 +2,9 @@
 """قالب الموقع: صفحة واحدة بـhash routing فوق site-data.json"""
 import json, datetime
 
+SITE_NAME = "كورة لايف"
+SITE_NAME_HTML = "كورة<span>لايف</span>"
+
 CSS = """
 :root{--bg:#04120c;--card:#0b2419;--card2:#0c2118;--line:#1e4a35;--gold:#f0c869;--green:#4fd1a0;--txt:#e9f6ef;--mut:#8fb5a2}
 *{box-sizing:border-box}
@@ -72,6 +75,10 @@ tr.zone2 td{background:rgba(240,200,105,.05)}
 footer{border-top:1px solid var(--line);margin-top:26px;padding:18px 0;font-size:11px;color:var(--mut);text-align:center}
 .empty{color:var(--mut);font-size:12.5px;padding:16px;text-align:center}
 @media(max-width:520px){h1{font-size:19px}.brand{font-size:15px}.tm{min-width:64px;font-size:11px}}
+
+.askbtn{position:fixed;bottom:14px;left:14px;z-index:40;background:linear-gradient(180deg,#f0c869,#d9a83c);color:#20160a;border-radius:999px;padding:9px 14px;font-weight:900;font-size:12px;box-shadow:0 10px 24px -8px rgba(0,0,0,.7)}
+.qin{width:100%;background:#08190f;border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:var(--txt);font-family:inherit;font-size:13px;outline:none}
+.ans{white-space:pre-wrap;font-size:12.5px;line-height:1.9;color:#d7ecdf;margin-top:12px}
 """
 
 JS = r"""
@@ -205,8 +212,58 @@ function viewPredictions(){
     }).join('')+'</div>';
 }
 
+
+function norm(s){return (s||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase();}
+function findTeam(q){
+  const nq = norm(q);
+  const hits = [];
+  D.matches.forEach(m=>{
+    if(norm(m.h).includes(nq)||norm(m.a).includes(nq)) hits.push(m);
+  });
+  if(hits.length) return hits;
+  // league name search
+  return D.matches.filter(m=>norm(m.lgn).includes(nq));
+}
+function answer(q){
+  const nq = norm(q);
+  if(!nq) return 'اكتب اسم فريق أو مباراة، وأنا أقولك التوقع والأرقام.';
+  // league table question
+  const lg = D.leagues.find(l=>norm(l.name).includes(nq));
+  if(lg && D.tables[lg.slug] && /ترتيب|جدول/.test(nq)){
+    const r = D.tables[lg.slug].slice(0,6).map((x,i)=>(i+1)+'. '+x.n+' - '+(x.pts|0)+' نقطة').join('\n');
+    return 'ترتيب '+lg.name+':\n'+r;
+  }
+  const ms = findTeam(q);
+  if(!ms.length) return 'مفيش مباراة بالاسم ده في البيانات الحالية. جرّب اسم الفريق بس، زي: براغا أو الهلال.';
+  const m = ms[0], p = m.pr;
+  if(!p) return esc(m.h)+' × '+esc(m.a)+' — '+fmt(m.kick)+'، مفيش توقع محسوب للمباراة دي.';
+  let out = '**'+m.h+' × '+m.a+'** ('+m.lgn+')\n';
+  out += (m.st==='pre' ? 'المباراة: '+fmt(m.kick)+' بتوقيت القاهرة' : (m.st==='in' ? 'مباشر: '+m.dt+' ('+(m.hs??0)+'-'+(m.as??0)+')' : 'انتهت: '+(m.hs??0)+'-'+(m.as??0)));
+  out += '\nالتوقع: '+p.pick+' — النتيجة المتوقعة '+p.score+' بثقة '+p.conf+'%\n';
+  out += 'الاحتمالات: '+m.h+' '+Math.round(p.hp*100)+'% · تعادل '+Math.round(p.dp*100)+'% · '+m.a+' '+Math.round(p.ap*100)+'%';
+  if(p.chips) out += '\nالركنيات المتوقعة: '+p.chips[0]+' مقابل '+p.chips[1]+' · الكروت: '+p.chips[2]+' مقابل '+p.chips[3];
+  if(p.stats) out += '\nعندنا إحصائيات كاملة للفريقين في صفحة المباراة.';
+  out += '\n(توقع تحليلي مش ضمان.)';
+  if(ms.length>1) out += '\nفي '+ms.length+' مباريات بالاسم ده، أولها معروض.';
+  return out;
+}
+function viewAsk(){
+  return '<h1>المساعد</h1><div class="card"><input id="q" class="qin" placeholder="اسأل عن أي مباراة أو فريق… مثال: براغا"><div id="ans" class="ans">اكتب اسم الفريق وسيب الباقي عليّا.</div></div>'+
+  '<div class="grid g3 lgrid" style="margin-top:12px">'+D.matches.filter(m=>m.pr).slice(0,8).map(m=>'<a class="card" href="#/match/'+m.id+'"><span class="nm">'+esc(m.h)+' × '+esc(m.a)+'</span><span class="pill">'+m.pr.conf+'%</span></a>').join('')+'</div>';
+}
+function bindAsk(){
+  const inp = document.getElementById('q'); if(!inp) return;
+  const qs = (location.hash.split('?')[1]||'');
+  const pre = qs ? decodeURIComponent(qs.replace(/^q=/,'')) : '';
+  const run = ()=>{ document.getElementById('ans').textContent = answer(inp.value).replace(/\*\*/g,''); };
+  inp.addEventListener('input', ()=>{ if(inp.value.trim().length>2) run(); });
+  inp.addEventListener('keydown', e=>{ if(e.key==='Enter') run(); });
+  if(pre){ inp.value = pre; run(); }
+}
+
 function route(){
-  const h = location.hash.replace(/^#/,'') || '/';
+  const raw = location.hash.replace(/^#/,'') || '/';
+  const h = raw.split('?')[0];
   const parts = h.split('/').filter(Boolean);
   let out;
   if(!parts.length) out = viewHome();
@@ -216,10 +273,12 @@ function route(){
   else if(parts[0]==='match') out = viewMatch(parts[1]);
   else if(parts[0]==='news') out = viewNews();
   else if(parts[0]==='predictions') out = viewPredictions();
+  else if(parts[0]==='ask') out = viewAsk();
   else out = viewHome();
   document.getElementById('app').innerHTML = out;
   document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on', a.getAttribute('href')==='#'+h));
   window.scrollTo(0,0);
+  if(parts[0]==='ask') bindAsk();
 }
 window.addEventListener('hashchange',route);
 route();
@@ -229,16 +288,16 @@ def render(data, news=None):
     data = dict(data)
     data["news"] = news or []
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    nav = [("#/", "الرئيسية"), ("#/leagues", "الدوريات"), ("#/news", "أخبار"), ("#/predictions", "التوقعات")]
+    nav = [("#/", "الرئيسية"), ("#/leagues", "الدوريات"), ("#/news", "أخبار"), ("#/predictions", "التوقعات"), ("#/ask", "المساعد")]
     navhtml = "".join('<a href="%s">%s</a>' % (u, t) for u, t in nav)
     return """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>كورة لايف · مباريات ونتائج وجداول</title>
+<title>%s · مباريات ونتائج وجداول</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>%s</style></head><body>
-<div class="top"><div class="topin"><div class="brand">كورة<span>لايف</span></div><nav class="nav">%s</nav></div></div>
+<div class="top"><div class="topin"><div class="brand">%s</div><nav class="nav">%s</nav></div></div>
 <div class="wrap"><main id="app"></main>
-<footer>بيانات من ESPN و365Scores · بتوقيت القاهرة · التوقعات تحليلية مش ضمان<br>آخر تحديث: %s</footer></div>
+<footer>بيانات من ESPN و365Scores · بتوقيت القاهرة · التوقعات تحليلية مش ضمان<br>آخر تحديث: %s</footer><a class="askbtn" href="#/ask">اسأل المساعد</a></div>
 <script id="site-data" type="application/json">%s</script>
-<script>%s</script></body></html>""" % (CSS, navhtml, data.get("built", ""), payload, JS)
+<script>%s</script></body></html>""" % (SITE_NAME, CSS, SITE_NAME_HTML, navhtml, data.get("built", ""), payload, JS)
