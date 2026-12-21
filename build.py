@@ -5,6 +5,14 @@ import json, math, os, sys, datetime, urllib.request
 from zoneinfo import ZoneInfo
 
 AR = {
+    "Hull City": "هال سيتي", "Coventry City": "كوفنتري سيتي", "AFC Bournemouth": "بورنموث",
+    "Bournemouth": "بورنموث", "Leeds United": "ليدز يونايتد", "Burnley": "بيرنلي",
+    "Sunderland": "سندرلاند", "Wolves": "وولفرهامبتون", "Wolverhampton Wanderers": "وولفرهامبتون",
+    "West Ham United": "وست هام", "Nottingham Forest": "نوتنجهام فورست", "Everton": "إيفرتون",
+    "Crystal Palace": "كريستال بالاس", "Brentford": "برينتفورد", "Fulham": "فولهام",
+    "Newcastle United": "نيوكاسل يونايتد", "Tottenham Hotspur": "توتنهام", "Aston Villa": "أستون فيلا",
+    "Manchester United": "مانشستر يونايتد", "Manchester City": "مانشستر سيتي", "Arsenal": "أرسنال",
+    "Chelsea": "تشيلسي", "Liverpool": "ليفربول", "Brighton & Hove Albion": "برايتون",
     "FC Porto": "بورتو", "Porto": "بورتو", "Famalicão": "فاماليكاو", "Famalicao": "فاماليكاو", "Famicailao": "فاماليكاو", "FC Famalicão": "فاماليكاو", "FC Famalicao": "فاماليكاو", "Famalicão": "فاماليكاو",
     "Sporting CP": "سبورتينج لشبونة", "Estoril": "إستوريل", "Braga": "براغا",
     "Vitoria de Guimaraes": "فيتوريا غيماريش", "Benfica": "بنفيكا", "Gil Vicente": "جيل فيسنتي",
