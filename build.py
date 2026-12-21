@@ -170,7 +170,7 @@ def espn_matches(slug, day):
                 else: away = item
             if not home or not away: continue
             st = (e.get("status") or {}).get("type") or {}
-            out.append({"league": slug, "kick": kick, "home": home, "away": away,
+            out.append({"league": slug, "kick": kick, "home": home, "away": away, "eid": e.get("id"),
                         "state": st.get("state"), "detail": st.get("shortDetail") or st.get("detail") or "",
                         "completed": bool(st.get("completed")), "venue": (comp.get("venue") or {}).get("fullName")})
         except Exception:
@@ -318,6 +318,13 @@ def strength_word(p):
     return "مباراة متكافئة"
 
 # ---------- الرسم ----------
+def _load_js():
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assistant.js"), encoding="utf-8") as f:
+            return f.read()
+    except Exception:
+        return ""
+
 CSS = """
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
 *{box-sizing:border-box;margin:0}
@@ -379,7 +386,44 @@ footer .src{color:#5d7d6d}
 .warn{margin:14px 0 0;background:rgba(240,200,105,.12);border:1px solid rgba(240,200,105,.3);color:#f6d98b;border-radius:12px;padding:9px 12px;font-size:12px;font-weight:700}
 .warn.bottom{background:rgba(255,77,109,.10);border-color:rgba(255,77,109,.3);color:#ffc2cc}
 @media(min-width:640px){h1{font-size:32px}.wrap,.hero .in{max-width:900px}}
+
+.ev{margin-top:9px}
+.evrow{display:flex;gap:8px;font-size:11px;color:#a9d6c1;padding:5px 0;border-top:1px solid #17402e;line-height:1.5}
+.evm{color:#f0c869;font-weight:800;min-width:28px}
+.wp{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:#cfe9dc;background:#0b2419;border:1px solid #17402e;border-radius:10px;padding:6px 10px;margin-top:9px}
+.askbtn{position:fixed;bottom:16px;left:16px;z-index:40;background:linear-gradient(180deg,#f0c869,#d9a83c);color:#20160a;border:0;border-radius:999px;padding:12px 18px;font-family:inherit;font-weight:900;font-size:13px;box-shadow:0 10px 24px -8px rgba(0,0,0,.7);cursor:pointer}
+.sheet{position:fixed;inset:0;background:rgba(3,12,8,.78);z-index:50;display:none;flex-direction:column;justify-content:flex-end;padding:14px}
+.sheet.open{display:flex}
+.sh{display:flex;justify-content:space-between;align-items:center;padding:0 4px 8px;color:#8ff0c0;font-weight:900;font-size:14px}
+.shx{font-size:12px;color:#a9d6c1;cursor:pointer;font-weight:700}
+#shb{background:#0b2419;border:1px solid #17402e;border-radius:16px 16px 0 0;padding:14px;max-height:52vh;overflow:auto;color:#cfe9dc;font-size:12.5px}
+.shf{display:flex;gap:8px;background:#0b2419;border:1px solid #17402e;border-top:0;border-radius:0 0 16px 16px;padding:10px}
+.shf input{flex:1;background:#06170f;border:1px solid #1b4632;border-radius:10px;padding:10px;color:#eaf7f0;font-family:inherit;font-size:13px}
+.shf button{background:#f0c869;color:#20160a;border:0;border-radius:10px;padding:10px 14px;font-family:inherit;font-weight:900;font-size:13px}
+.msg{color:#a9d6c1;line-height:1.8}
+.ansh{font-weight:900;color:#fff;font-size:14px;margin-bottom:3px}
+.ansl{font-size:11px;color:#84a898;margin-bottom:8px}
+.ansr{margin:6px 0;color:#cfe9dc}
+.ansg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.ansg>div{background:#0e2a20;border:1px solid #17402e;border-radius:10px;padding:6px;text-align:center}
+.ansg b{display:block;color:#8ff0c0;font-size:13px}
+.ansg span{font-size:9.5px;color:#7fa593}
+.answhy{font-size:11.5px;color:#8fb8a5;margin-top:8px;line-height:1.7}
+.ansd{font-size:10.5px;color:#5d7d6d;margin-top:8px}
+.wrap{padding-bottom:86px}
 """
+
+TEAM_STATS = {}
+ASSIST = []
+
+def load_teamstats():
+    global TEAM_STATS
+    try:
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "team_stats.json")
+        with open(p, encoding="utf-8") as f:
+            TEAM_STATS = json.load(f)
+    except Exception:
+        TEAM_STATS = {}
 
 def _league_block(ms, titles, stats_map, league_avgs):
     ms = sorted(ms, key=lambda x: x["kick"])
@@ -402,6 +446,7 @@ def _verdict_icon(ok):
     return '<span class="ico ok">✓</span>' if ok else '<span class="ico no">✗</span>'
 
 def render(day, matches, stats_map, league_avgs, updated, tomorrow=None, tday=None):
+    JS = _load_js()
     order = [x for x, _ in ESPN_LEAGUES] + ["egy"]
     titles = {x: t for x, t in ESPN_LEAGUES}; titles["egy"] = EGY_NAME
     live = [m for m in matches if m.get("state") == "in"]
@@ -455,8 +500,11 @@ def render(day, matches, stats_map, league_avgs, updated, tomorrow=None, tday=No
 <div class="warn bottom">توقعات تحليلية مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>
 <footer>آخر تحديث: {updated}<br>الصفحة بتتحدّث لوحدها كل ١٠ دقايق وقت المباريات <span class="src">· بتوقيت القاهرة</span></footer>
 </div>
-<script>setTimeout(function(){{location.reload();}}, 300000);</script>
-</body></html>"""
+<script id="mt-data" type="application/json">{json.dumps(ASSIST, ensure_ascii=False)}</script>
+{JS}
+<script>setTimeout(function(){{location.reload();}}, 3600000);</script>
+</body></html>
+"""
 
 def _bar(pr):
     return (f'<div class="bars"><i class="b1" style="width:{pr["h"]*100:.1f}%"></i>'
@@ -496,9 +544,16 @@ def card(m, stats_map, league_avgs):
         rsh = m["home"].get("score"); rsa = m["away"].get("score")
         try: sc = f'{int(float(rsh))} - {int(float(rsa))}'
         except Exception: sc = '—'
-        return f'''<article class="card live"><div class="mh"><span class="lg2">{lname}</span><span class="stt live">{m.get("detail") or "مباشر"}</span></div>
+        return f'''<article class="card live" data-ev="{m.get("eid","")}" data-lg="{m["league"]}" data-lh="{pr["lh"]:.2f}" data-la="{pr["la"]:.2f}" data-h="{hn}" data-a="{an}"><div class="mh"><span class="lg2">{lname}</span><span class="stt live">{m.get("detail") or "مباشر"}</span></div>
 <div class="row">{team_html(m["home"], hn)}<div class="mid"><div class="sc">{sc}</div><div class="pre">توقعنا {sh}-{sa}</div></div>{team_html(m["away"], an)}</div>
-<div class="verdict live">توقعنا {pick_label} ({round(pr["p"]*100)}%)</div></article>'''
+<div class="wp"><span>فرصة فوز {hn} {round(pr["h"]*100)}%</span><span>تعادل {round(pr["d"]*100)}%</span><span>فوز {an} {round(pr["a"]*100)}%</span></div>
+<div class="verdict live">توقعنا {pick_label} ({round(pr["p"]*100)}%)</div>
+<div class="ev"></div></article>'''
+    ts_h = TEAM_STATS.get(f'{m["league"]}:{m["home"]["id"]}')
+    ts_a = TEAM_STATS.get(f'{m["league"]}:{m["away"]["id"]}')
+    if ts_h and ts_a:
+        pr["corners"] = (ts_h["corners"], ts_a["corners"])
+        pr["cards"] = (ts_h["cards"], ts_a["cards"])
     why = "".join(f"<li>{r}</li>" for r in reasons(mm, pr))
     conf_txt = "ثقة عالية" if pr["conf"] >= 0.12 else ("ثقة متوسطة" if pr["conf"] >= 0.08 else "ثقة منخفضة")
     return f'''<article class="card">
@@ -515,6 +570,11 @@ def card(m, stats_map, league_avgs):
 <div class="pick2">التوقع: <b>{pick_label}</b> · {round(pr["p"]*100)}%</div>
 <ul class="why">{why}</ul>
 </article>'''
+    ASSIST.append({"h": hn, "a": an, "lg": lname, "kick": fmt_time(m["kick"]), "state": m.get("state"),
+                   "pick": pick_label, "conf": round(pr["conf"]*100), "score": f"{sh}-{sa}",
+                   "hp": pr["h"], "dp": pr["d"], "ap": pr["a"], "lh": round(pr["lh"],2), "la": round(pr["la"],2),
+                   "ch": pr["corners"][0], "ca": pr["corners"][1], "kh": pr["cards"][0], "ka": pr["cards"][1],
+                   "why": " ".join(reasons(mm, pr))})
 
 def collect(d):
     matches, stats_map, league_avgs = [], {}, {}
@@ -540,6 +600,7 @@ def main():
         d = datetime.date.fromisoformat(argv[argv.index("--date") + 1])
     else:
         d = datetime.datetime.now(CAIRO).date()
+    load_teamstats()
     matches, stats_map, league_avgs = collect(d)
     upcoming = [m for m in matches if m.get("state") == "pre"]
     tomorrow = None; tday = d + datetime.timedelta(days=1)
