@@ -58,6 +58,23 @@ def match_obj(m, lg_name):
         "kick": m["kick"].isoformat() if hasattr(m["kick"], "isoformat") else str(m["kick"]),
     }
 
+def egypt_table():
+    try:
+        j = get("https://webws.365scores.com/web/standings/?appTypeId=5&langId=1&timezoneName=Africa%2FCairo&competitions=552&live=false&withSeasons=true")
+        rows = (j.get("standings") or [{}])[0].get("rows") or []
+        out = []
+        for r in rows:
+            c = r.get("competitor") or {}
+            out.append({"id": str(c.get("id", "")), "n": B.ar(c.get("name", "")),
+                        "gp": r.get("gamePlayed"), "w": r.get("gamesWon"), "d": r.get("gamesEven"),
+                        "l": r.get("gamesLost"), "gf": r.get("for"), "ga": r.get("against"),
+                        "pts": int(r.get("points") or 0),
+                        "logo": ""})
+        out.sort(key=lambda x: (-x["pts"], -((x["gf"] or 0) - (x["ga"] or 0))))
+        return out
+    except Exception:
+        return []
+
 def build_data():
     B.load_teamstats()
     today = datetime.datetime.now(CAIRO).date()
@@ -149,6 +166,10 @@ def build_data():
                 out.append([f(hv), f(av), round(hw, 1), label])
             if out:
                 m["pr"]["stats"] = out
+
+    eg = egypt_table()
+    if eg:
+        tables["egy"] = eg
 
     return {"built": datetime.datetime.now(CAIRO).strftime("%Y-%m-%d %H:%M"),
             "today": today.isoformat(), "leagues": leagues, "matches": matches,
