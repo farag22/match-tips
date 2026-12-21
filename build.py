@@ -5,6 +5,13 @@ import json, math, os, sys, datetime, urllib.request
 from zoneinfo import ZoneInfo
 
 AR = {
+    "Al Ahly SC": "الأهلي", "Zamalek SC": "الزمالك", "Al Ittehad": "الاتحاد السكندري",
+    "Modern Sport FC": "مودرن سبورت", "Petrojet": "بتروجت", "El Gounah": "الجونة",
+    "Smouha SC": "سموحة", "Ceramica Cleopatra": "سيراميكا كليوباترا", "Ismaily SC": "الإسماعيلي",
+    "National Bank Of Egypt": "البنك الأهلي", "El Qanah FC": "القناة", "Ghazl El-Mehalla": "غزل المحلة",
+    "Al Mokawloon Al Arab": "المقاولون العرب", "Wadi Degla": "وادي دجلة", "Abo Qir Semad": "أبوقير للأسمدة",
+    "Petrol Asyut": "بترول أسيوط", "ENPPI": "إنبي", "Pyramids": "بيراميدز", "ZED FC": "زد",
+    "Tala'ea El Gaish": "طلائع الجيش", "El Masry": "المصري", "Baladiyat El Mahalla": "بلدية المحلة",
     "Hull City": "هال سيتي", "Coventry City": "كوفنتري سيتي", "AFC Bournemouth": "بورنموث",
     "Bournemouth": "بورنموث", "Leeds United": "ليدز يونايتد", "Burnley": "بيرنلي",
     "Sunderland": "سندرلاند", "Wolves": "وولفرهامبتون", "Wolverhampton Wanderers": "وولفرهامبتون",
