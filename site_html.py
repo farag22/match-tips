@@ -1,0 +1,244 @@
+# -*- coding: utf-8 -*-
+"""قالب الموقع: صفحة واحدة بـhash routing فوق site-data.json"""
+import json, datetime
+
+CSS = """
+:root{--bg:#04120c;--card:#0b2419;--card2:#0c2118;--line:#1e4a35;--gold:#f0c869;--green:#4fd1a0;--txt:#e9f6ef;--mut:#8fb5a2}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,#0d3324 0%,#04120c 60%);color:var(--txt);font-family:'Cairo',system-ui,sans-serif;direction:rtl;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.top{position:sticky;top:0;z-index:30;background:rgba(4,18,12,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topin{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 14px}
+.brand{font-weight:900;font-size:17px;color:var(--gold);white-space:nowrap}
+.brand span{color:var(--green)}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.nav::-webkit-scrollbar{display:none}
+.nav a{padding:7px 11px;border-radius:10px;font-size:12.5px;color:#bcd9ca;white-space:nowrap}
+.nav a.on,.nav a:hover{background:#0e2c1f;color:#fff}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 14px 60px}
+h1{font-size:22px;margin:6px 0 14px}
+h2{font-size:16px;margin:22px 0 10px;display:flex;align-items:center;gap:8px;color:var(--gold)}
+h2 .cnt{background:#0e2c1f;color:var(--green);font-size:11px;border-radius:999px;padding:2px 8px}
+.grid{display:grid;gap:10px}
+.g2{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.card{background:linear-gradient(180deg,#0c2419,#0a2015);border:1px solid var(--line);border-radius:16px;padding:12px}
+.card:hover{border-color:#2f7a57}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tm{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:78px;font-size:12px;text-align:center}
+.tm img{width:30px;height:30px;object-fit:contain}
+.sc{font-size:19px;font-weight:900;letter-spacing:1px}
+.mid{text-align:center;flex:1}
+.stt{font-size:11px;color:var(--mut)}
+.stt.live{color:#ff6b8a;font-weight:800}
+.lg2{font-size:10.5px;color:var(--mut)}
+.kick{color:var(--gold);font-size:11.5px;font-weight:700}
+.pill{display:inline-block;background:#0e2c1f;border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:11px;color:#bfe0cf}
+.bar{display:flex;height:7px;border-radius:7px;overflow:hidden;margin:9px 0 5px;background:#102a1e}
+.bar i{display:block;height:100%}
+.b1{background:var(--gold)}.b2{background:#5b7d8c}.b3{background:var(--green)}
+.legd{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{font-size:10.5px;color:var(--mut);font-weight:600;padding:8px 6px;text-align:center;border-bottom:1px solid var(--line)}
+td{padding:8px 6px;text-align:center;border-bottom:1px solid #12301f}
+tr:last-child td{border:0}
+td.nm{text-align:right;display:flex;align-items:center;gap:7px}
+td.nm img{width:18px;height:18px}
+tr.zone1 td{background:rgba(79,209,160,.06)}
+tr.zone2 td{background:rgba(240,200,105,.05)}
+.lgrid a{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lgrid .nm{font-size:13px;font-weight:700}
+.hdr{display:flex;gap:12px;align-items:center;margin:8px 0 16px}
+.hdr img{width:54px;height:54px}
+.hdr .t{font-size:20px;font-weight:900}
+.small{font-size:11.5px;color:var(--mut)}
+.warn{background:rgba(240,200,105,.08);border:1px solid rgba(240,200,105,.35);border-radius:12px;padding:9px 12px;font-size:11.5px;color:#f4dfae;margin:14px 0}
+.news .n{border-bottom:1px solid #12301f;padding:12px 0}
+.news .n:last-child{border:0}
+.news .ttl{font-size:14px;font-weight:800;margin-bottom:5px}
+.news .body{font-size:12.5px;color:#cfe6da;line-height:1.75}
+.news .src{font-size:10.5px;color:var(--mut);margin-top:6px}
+.srow{display:grid;grid-template-columns:38px 1fr 38px;grid-template-areas:"hv tr av" "lb lb lb";gap:3px 8px;padding:6px 0;border-bottom:1px solid #12301f;align-items:center}
+.srow:last-child{border:0}
+.sv{font-size:11px;font-weight:800;text-align:center;direction:ltr}
+.strack{grid-area:tr;display:flex;height:6px;border-radius:6px;overflow:hidden;background:#102a1e}
+.strack .sh{background:var(--gold);height:100%}.strack .sa{background:var(--green);height:100%}
+.slab{grid-area:lb;font-size:9.5px;color:var(--mut);text-align:center}
+.srow .sv:first-child{grid-area:hv}.srow .sv:last-of-type{grid-area:av}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:9px;text-align:center;font-size:11px}
+.chip b{display:block;color:var(--mut);font-weight:600;font-size:10px;margin:3px 0}
+.chip .cv{font-weight:900;direction:ltr;font-size:12.5px}
+footer{border-top:1px solid var(--line);margin-top:26px;padding:18px 0;font-size:11px;color:var(--mut);text-align:center}
+.empty{color:var(--mut);font-size:12.5px;padding:16px;text-align:center}
+@media(max-width:520px){h1{font-size:19px}.brand{font-size:15px}.tm{min-width:64px;font-size:11px}}
+"""
+
+JS = r"""
+const D = JSON.parse(document.getElementById('site-data').textContent);
+const AR_T = {pre:'لم تبدأ',in:'مباشر',post:'انتهت'};
+const fmt = iso => { const d=new Date(iso); return d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'}); };
+const dkey = iso => new Date(iso).toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+const today = D.today;
+const esc = s => (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lgName = s => (D.leagues.find(l=>l.slug===s)||{}).name||s;
+
+function matchCard(m){
+  const live = m.st==='in';
+  const score = (m.st==='pre') ? 'VS' : ((m.hs??'-')+' - '+(m.as??'-'));
+  const stt = live ? ('<span class="stt live">'+esc(m.dt||'مباشر')+'</span>') : (m.st==='post'?'<span class="stt">انتهت</span>':'<span class="kick">'+fmt(m.kick)+'</span>');
+  return '<a class="card" href="#/match/'+m.id+'"><div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span>'+stt+'</div>'+
+   '<div class="mrow" style="margin-top:10px"><div class="tm">'+(m.hl?'<img src="'+m.hl+'" loading="lazy" alt="">':'')+'<span>'+esc(m.h)+'</span></div>'+
+   '<div class="mid"><div class="sc">'+score+'</div></div>'+
+   '<div class="tm">'+(m.al?'<img src="'+m.al+'" loading="lazy" alt="">':'')+'<span>'+esc(m.a)+'</span></div></div></a>';
+}
+
+function matchList(list){
+  if(!list.length) return '<div class="empty">مفيش مباريات في الفترة دي.</div>';
+  const byLg = {};
+  list.forEach(m=>{(byLg[m.lg]=byLg[m.lg]||[]).push(m)});
+  return Object.keys(byLg).map(slug=>'<h2>'+esc(lgName(slug))+' <span class="cnt">'+byLg[slug].length+'</span></h2><div class="grid g2">'+byLg[slug].map(matchCard).join('')+'</div>').join('');
+}
+
+function tableHTML(rows){
+  return '<div class="card" style="padding:6px 4px"><table><thead><tr><th>#</th><th style="text-align:right">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>له</th><th>عليه</th><th>نقاط</th></tr></thead><tbody>'+
+   rows.map((r,i)=>'<tr class="'+(i<4?'zone1':(i<6?'zone2':''))+'"><td>'+(i+1)+'</td><td class="nm"><img src="'+(r.logo||'')+'" loading="lazy" alt="">'+esc(r.n)+'</td><td>'+(r.gp|0)+'</td><td>'+(r.w|0)+'</td><td>'+(r.d|0)+'</td><td>'+(r.l|0)+'</td><td>'+(r.gf|0)+'</td><td>'+(r.ga|0)+'</td><td><b>'+(r.pts|0)+'</b></td></tr>').join('')+
+   '</tbody></table></div>';
+}
+
+function scorersHTML(slug){
+  const s=(D.scorers||{})[slug]||[];
+  if(!s.length) return '<div class="empty">ترتيب الهدافين مش متاح للدوري ده من المصدر المجاني.</div>';
+  return '<div class="card" style="padding:6px 4px"><table><thead><tr><th>#</th><th style="text-align:right">اللاعب</th><th>أهداف</th></tr></thead><tbody>'+
+   s.map((p,i)=>'<tr><td>'+(i+1)+'</td><td class="nm">'+(p.photo?'<img src="'+p.photo+'" loading="lazy" alt="">':'')+esc(p.name)+'</td><td><b>'+p.goals+'</b></td></tr>').join('')+'</tbody></table></div>';
+}
+
+function viewHome(){
+  const live = D.matches.filter(m=>m.st==='in');
+  const tod = D.matches.filter(m=>dkey(m.kick)===today && m.st!=='post');
+  const done = D.matches.filter(m=>m.st==='post');
+  const nxt = D.matches.filter(m=>dkey(m.kick)>today);
+  let h = '<h1>مباريات النهاردة</h1>';
+  if(live.length) h += '<h2>مباشر الآن <span class="cnt">'+live.length+'</span></h2><div class="grid g2">'+live.map(matchCard).join('')+'</div>';
+  h += matchList(tod.filter(m=>m.st!=='in'));
+  if(done.length) h += '<h2>نتائج <span class="cnt">'+done.length+'</span></h2><div class="grid g2">'+done.map(matchCard).join('')+'</div>';
+  if(nxt.length) h += '<h2>مباريات قادمة</h2><div class="grid g2">'+nxt.map(matchCard).join('')+'</div>';
+  h += '<h2>الدوريات</h2><div class="grid g3 lgrid">'+D.leagues.slice(0,18).map(l=>'<a class="card" href="#/league/'+l.slug+'"><span class="nm">'+esc(l.name)+'</span><span class="pill">›</span></a>').join('')+'</div>';
+  const tl = D.tables['eng.1'] || D.tables[Object.keys(D.tables)[0]];
+  if(tl) h += '<h2>جدول '+(D.tables['eng.1']?'الدوري الإنجليزي':esc(lgName(Object.keys(D.tables)[0])))+'</h2>'+tableHTML(tl.slice(0,8));
+  h += '<div class="warn">الأرقام والتوقعات تحليلية ومش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>';
+  return h;
+}
+
+function viewLeagues(){
+  return '<h1>الدوريات والبطولات</h1><div class="grid g3 lgrid">'+D.leagues.map(l=>'<a class="card" href="#/league/'+l.slug+'"><span class="nm">'+esc(l.name)+'</span><span class="pill">›</span></a>').join('')+'</div>';
+}
+
+function viewLeague(slug){
+  const rows = D.tables[slug];
+  const ms = D.matches.filter(m=>m.lg===slug);
+  const tod = ms.filter(m=>dkey(m.kick)===today && m.st!=='post');
+  const done = ms.filter(m=>m.st==='post');
+  let h='<h1>'+esc(lgName(slug))+'</h1>';
+  if(rows) h += '<h2>جدول الترتيب</h2>'+tableHTML(rows);
+  else h += '<div class="empty">جدول الترتيب مش متاح للدوري ده من المصدر المجاني.</div>';
+  h += '<h2>الهدافون</h2>'+scorersHTML(slug);
+  if(tod.length) h += '<h2>مباريات اليوم</h2><div class="grid g2">'+tod.map(matchCard).join('')+'</div>';
+  if(done.length) h += '<h2>آخر النتائج</h2><div class="grid g2">'+done.map(matchCard).join('')+'</div>';
+  return h;
+}
+
+function viewTeam(slug,id){
+  const rows = (D.tables[slug]||[]);
+  const idx = rows.findIndex(r=>r.id===id);
+  const r = idx>=0?rows[idx]:null;
+  const ms = D.matches.filter(m=>m.lg===slug&&(m.hid===id||m.aid===id));
+  let h = r? '<div class="hdr">'+(r.logo?'<img src="'+r.logo+'" alt="">':'')+'<div><div class="t">'+esc(r.n)+'</div><div class="small">'+esc(lgName(slug))+(idx>=0?' · المركز '+(idx+1):'')+'</div></div></div>' : '<h1>'+esc(lgName(slug))+'</h1>';
+  if(r) h += '<div class="card"><div class="legd"><span>لعب '+(r.gp|0)+'</span><span>فوز '+(r.w|0)+'</span><span>تعادل '+(r.d|0)+'</span><span>خسارة '+(r.l|0)+'</span><span>له '+(r.gf|0)+'</span><span>عليه '+(r.ga|0)+'</span><span>نقاط '+(r.pts|0)+'</span></div></div>';
+  h += '<h2>مباريات الفريق</h2>'+(ms.length?'<div class="grid g2">'+ms.map(matchCard).join('')+'</div>':'<div class="empty">مفيش مباريات في الفترة المعروضة.</div>');
+  return h;
+}
+
+function viewMatch(id){
+  const m = D.matches.find(x=>x.id===id);
+  if(!m) return '<div class="empty">المباراة مش موجودة في البيانات الحالية.</div>';
+  const p = m.pr;
+  let h = '<div class="card"><div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span>'+(m.st==='in'?'<span class="stt live">'+esc(m.dt||'مباشر')+'</span>':'<span class="kick">'+fmt(m.kick)+'</span>')+'</div>'+
+   '<div class="mrow" style="margin:16px 0"><div class="tm">'+(m.hl?'<img src="'+m.hl+'" style="width:48px;height:48px" alt="">':'')+'<span>'+esc(m.h)+'</span></div>'+
+   '<div class="mid"><div class="sc" style="font-size:26px">'+(m.st==='pre'?'VS':((m.hs??'-')+' - '+(m.as??'-')))+'</div><div class="small">'+fmt(m.kick)+' بتوقيت القاهرة</div></div>'+
+   '<div class="tm">'+(m.al?'<img src="'+m.al+'" style="width:48px;height:48px" alt="">':'')+'<span>'+esc(m.a)+'</span></div></div></div>';
+  if(p){
+    h += '<h2>التوقع</h2><div class="card"><div class="bar"><i class="b1" style="width:'+(p.hp*100).toFixed(1)+'%"></i><i class="b2" style="width:'+(p.dp*100).toFixed(1)+'%"></i><i class="b3" style="width:'+(p.ap*100).toFixed(1)+'%"></i></div>'+
+     '<div class="legd"><span>'+esc(m.h)+' '+Math.round(p.hp*100)+'%</span><span>تعادل '+Math.round(p.dp*100)+'%</span><span>'+esc(m.a)+' '+Math.round(p.ap*100)+'%</span></div>'+
+     '<div style="margin-top:12px"><b>'+esc(p.pick)+'</b> · النتيجة المتوقعة '+p.score+' · الثقة '+p.conf+'%</div>'+
+     '<div class="small" style="margin-top:8px">'+(p.why||[]).map(w=>'· '+esc(w)).join('<br>')+'</div></div>';
+    if(p.stats) h += '<h2>إحصائيات الفريقين</h2>'+statsHTML(p.stats, m.h, m.a);
+    else if(p.chips) h += '<div class="chips"><div class="chip"><span class="ic">🚩</span><b>ركنيات متوقعة</b><span class="cv">'+p.chips[0]+' · '+p.chips[1]+'</span></div><div class="chip"><span class="ic">🟨</span><b>كروت صفراء</b><span class="cv">'+p.chips[2]+' · '+p.chips[3]+'</span></div></div>';
+    h += '<div class="warn">التوقع تحليلي مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>';
+  }
+  return h;
+}
+
+function statsHTML(rows,h,a){
+  return '<div class="card"><div class="legd" style="margin-bottom:6px"><span>'+esc(h)+'</span><span>متوسط آخر ٥ مباريات</span><span>'+esc(a)+'</span></div>'+
+   rows.map(r=>'<div class="srow"><div class="sv">'+r[0]+'</div><div class="strack"><i class="sh" style="width:'+r[2]+'%"></i><i class="sa" style="width:'+(100-r[2])+'%"></i></div><div class="sv">'+r[1]+'</div><div class="slab">'+esc(r[3])+'</div></div>').join('')+'</div>';
+}
+
+function viewNews(){
+  const n = D.news||[];
+  if(!n.length) return '<h1>أخبار</h1><div class="empty">مفيش أخبار موثوقة النهاردة.</div>';
+  return '<h1>أخبار</h1><div class="card news">'+n.map(x=>'<div class="n"><div class="ttl">'+esc(x.t)+'</div><div class="body">'+esc(x.b)+'</div><div class="src">المصدر: '+esc(x.s)+'</div></div>').join('')+'</div>';
+}
+
+function viewPredictions(){
+  const list = D.matches.filter(m=>m.pr).sort((a,b)=>b.pr.conf-a.pr.conf);
+  if(!list.length) return '<div class="empty">مفيش توقعات متاحة دلوقتي.</div>';
+  return '<h1>التوقعات</h1><div class="warn">توقعات تحليلية مبنية على نتائج الفريقين وإحصائياتهما، مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>'+
+    '<div class="grid g2">'+list.map(m=>{
+      const p=m.pr;
+      return '<a class="card" href="#/match/'+m.id+'"><div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span><span class="pill">ثقة '+p.conf+'%</span></div>'+
+      '<div class="mrow" style="margin-top:10px"><div class="tm">'+(m.hl?'<img src="'+m.hl+'" alt="">':'')+'<span>'+esc(m.h)+'</span></div>'+
+      '<div class="mid"><div class="sc">'+p.score+'</div><div class="small">'+esc(p.pick)+'</div></div>'+
+      '<div class="tm">'+(m.al?'<img src="'+m.al+'" alt="">':'')+'<span>'+esc(m.a)+'</span></div></div>'+
+      '<div class="bar"><i class="b1" style="width:'+(p.hp*100).toFixed(1)+'%"></i><i class="b2" style="width:'+(p.dp*100).toFixed(1)+'%"></i><i class="b3" style="width:'+(p.ap*100).toFixed(1)+'%"></i></div>'+
+      '<div class="legd"><span>'+Math.round(p.hp*100)+'%</span><span>تعادل '+Math.round(p.dp*100)+'%</span><span>'+Math.round(p.ap*100)+'%</span></div></a>';
+    }).join('')+'</div>';
+}
+
+function route(){
+  const h = location.hash.replace(/^#/,'') || '/';
+  const parts = h.split('/').filter(Boolean);
+  let out;
+  if(!parts.length) out = viewHome();
+  else if(parts[0]==='leagues') out = viewLeagues();
+  else if(parts[0]==='league') out = viewLeague(parts[1]);
+  else if(parts[0]==='team') out = viewTeam(parts[1],parts[2]);
+  else if(parts[0]==='match') out = viewMatch(parts[1]);
+  else if(parts[0]==='news') out = viewNews();
+  else if(parts[0]==='predictions') out = viewPredictions();
+  else out = viewHome();
+  document.getElementById('app').innerHTML = out;
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on', a.getAttribute('href')==='#'+h));
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+route();
+"""
+
+def render(data, news=None):
+    data = dict(data)
+    data["news"] = news or []
+    payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    nav = [("#/", "الرئيسية"), ("#/leagues", "الدوريات"), ("#/news", "أخبار"), ("#/predictions", "التوقعات")]
+    navhtml = "".join('<a href="%s">%s</a>' % (u, t) for u, t in nav)
+    return """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كورة لايف · مباريات ونتائج وجداول</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>%s</style></head><body>
+<div class="top"><div class="topin"><div class="brand">كورة<span>لايف</span></div><nav class="nav">%s</nav></div></div>
+<div class="wrap"><main id="app"></main>
+<footer>بيانات من ESPN و365Scores · بتوقيت القاهرة · التوقعات تحليلية مش ضمان<br>آخر تحديث: %s</footer></div>
+<script id="site-data" type="application/json">%s</script>
+<script>%s</script></body></html>""" % (CSS, navhtml, data.get("built", ""), payload, JS)
