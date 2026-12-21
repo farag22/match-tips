@@ -541,6 +541,23 @@ def card(m, stats_map, league_avgs):
     pick_name = hn if pr["pick"] == "home" else (an if pr["pick"] == "away" else "تعادل")
     pick_label = ("فوز " + pick_name) if pr["pick"] != "draw" else "التعادل"
     sh, sa = pr["score"]
+    ts_h = TEAM_STATS.get(f'{m["league"]}:{m["home"]["id"]}')
+    ts_a = TEAM_STATS.get(f'{m["league"]}:{m["away"]["id"]}')
+    if ts_h and ts_a:
+        pr["corners"] = (ts_h["corners"], ts_a["corners"])
+        pr["cards"] = (ts_h["cards"], ts_a["cards"])
+    try:
+        ASSIST.append({"h": hn, "a": an, "lg": m.get("lname", ""), "kick": fmt_time(m["kick"]),
+                       "state": m.get("state"), "pick": pick_label, "conf": round(pr["conf"]*100),
+                       "score": f'{sh}-{sa}',
+                       "hp": round(pr["h"], 3), "dp": round(pr["d"], 3), "ap": round(pr["a"], 3),
+                       "lh": round(pr["lh"], 2), "la": round(pr["la"], 2),
+                       "ch": pr["corners"][0], "ca": pr["corners"][1],
+                       "kh": pr["cards"][0], "ka": pr["cards"][1],
+                       "why": " ".join(reasons(mm, pr)),
+                       "sh": m["home"].get("score"), "sa": m["away"].get("score")})
+    except Exception:
+        pass
     lname = m.get("lname", "")
     if m.get("state") == "post" or m.get("completed"):
         rsh = m["home"].get("score"); rsa = m["away"].get("score")
@@ -563,11 +580,7 @@ def card(m, stats_map, league_avgs):
 <div class="wp"><span>فرصة فوز {hn} {round(pr["h"]*100)}%</span><span>تعادل {round(pr["d"]*100)}%</span><span>فوز {an} {round(pr["a"]*100)}%</span></div>
 <div class="verdict live">توقعنا {pick_label} ({round(pr["p"]*100)}%)</div>
 <div class="ev"></div></article>'''
-    ts_h = TEAM_STATS.get(f'{m["league"]}:{m["home"]["id"]}')
-    ts_a = TEAM_STATS.get(f'{m["league"]}:{m["away"]["id"]}')
-    if ts_h and ts_a:
-        pr["corners"] = (ts_h["corners"], ts_a["corners"])
-        pr["cards"] = (ts_h["cards"], ts_a["cards"])
+
     why = "".join(f"<li>{r}</li>" for r in reasons(mm, pr))
     conf_txt = "ثقة عالية" if pr["conf"] >= 0.12 else ("ثقة متوسطة" if pr["conf"] >= 0.08 else "ثقة منخفضة")
     return f'''<article class="card">
@@ -586,11 +599,7 @@ def card(m, stats_map, league_avgs):
 <div class="pred"><div class="prh">التوقع</div><div class="prb"><b>{pick_label}</b><span>{round(pr["p"]*100)}% احتمال · {conf_txt}</span></div></div>
 <div class="blk"><ul class="why">{why}</ul></div>
 </article>'''
-    ASSIST.append({"h": hn, "a": an, "lg": lname, "kick": fmt_time(m["kick"]), "state": m.get("state"),
-                   "pick": pick_label, "conf": round(pr["conf"]*100), "score": f"{sh}-{sa}",
-                   "hp": pr["h"], "dp": pr["d"], "ap": pr["a"], "lh": round(pr["lh"],2), "la": round(pr["la"],2),
-                   "ch": pr["corners"][0], "ca": pr["corners"][1], "kh": pr["cards"][0], "ka": pr["cards"][1],
-                   "why": " ".join(reasons(mm, pr))})
+
 
 def collect(d):
     matches, stats_map, league_avgs = [], {}, {}
