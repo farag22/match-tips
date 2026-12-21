@@ -77,7 +77,32 @@ ESPN_LEAGUES = [
     ("esp.1", "الدوري الإسباني"),
     ("ita.1", "الدوري الإيطالي"),
     ("ger.1", "الدوري الألماني"),
+    ("fra.1", "الدوري الفرنسي"),
     ("uefa.champions", "دوري أبطال أوروبا"),
+    ("uefa.europa", "الدوري الأوروبي"),
+    ("uefa.europa.conf", "دوري المؤتمر الأوروبي"),
+    ("ksa.1", "الدوري السعودي"),
+    ("eng.fa", "كأس إنجلترا"),
+    ("eng.league_cup", "كأس الرابطة الإنجليزية"),
+    ("esp.copa_del_rey", "كأس ملك إسبانيا"),
+    ("ita.coppa_italia", "كأس إيطاليا"),
+    ("ger.dfb_pokal", "كأس ألمانيا"),
+    ("ksa.kings.cup", "كأس خادم الحرمين الشريفين"),
+    ("caf.champions", "دوري أبطال أفريقيا"),
+    ("caf.confed", "كأس الكونفدرالية الأفريقية"),
+    ("afc.champions", "دوري أبطال آسيا"),
+    ("afc.cup", "دوري أبطال آسيا ٢"),
+    ("ned.1", "الدوري الهولندي"),
+    ("por.1", "الدوري البرتغالي"),
+    ("tur.1", "الدوري التركي"),
+    ("bel.1", "الدوري البلجيكي"),
+    ("sco.1", "الدوري الاسكتلندي"),
+    ("mex.1", "الدوري المكسيكي"),
+    ("bra.1", "الدوري البرازيلي"),
+    ("arg.1", "الدوري الأرجنتيني"),
+    ("uefa.nations", "دوري الأمم الأوروبية"),
+    ("uefa.super_cup", "كأس السوبر الأوروبي"),
+    ("fifa.intercontinental_cup", "كأس القارات للأندية"),
 ]
 EGY_NAME = "الدوري المصري"
 
@@ -334,31 +359,51 @@ details.method summary{font-weight:700;color:#0b1b33;cursor:pointer}
 @media(min-width:560px){h1{font-size:30px}.card{padding:16px}}
 """
 
-def _sections(matches, titles, order, stats_map, league_avgs):
-    groups = {}
-    for m in matches:
-        groups.setdefault(m["league"], []).append(m)
-    out = []
-    for lg in order:
-        ms = groups.get(lg)
-        if not ms: continue
-        ms.sort(key=lambda x: x["kick"])
-        out.append(f'<section class="league"><h2>{titles[lg]} <span class="count">{len(ms)}</span></h2>')
-        for m in ms:
-            out.append(card(m, stats_map, league_avgs))
-        out.append("</section>")
+def _league_block(ms, titles, stats_map, league_avgs):
+    ms = sorted(ms, key=lambda x: x["kick"])
+    lg = ms[0]["league"]
+    out = [f'<section class="league"><h2>{titles.get(lg, lg)} <span class="count">{len(ms)}</span></h2>']
+    for m in ms:
+        out.append(card(m, stats_map, league_avgs))
+    out.append("</section>")
     return "".join(out)
+
+def _grouped(ms, titles, order, stats_map, league_avgs):
+    groups = {}
+    for m in ms:
+        groups.setdefault(m["league"], []).append(m)
+    seq = [x for x in order if x in groups] + [x for x in groups if x not in order]
+    return "".join(_league_block(groups[lg], titles, stats_map, league_avgs) for lg in seq)
+
+def _verdict_icon(ok):
+    return '<span class="ico ok">✓</span>' if ok else '<span class="ico no">✗</span>'
 
 def render(day, matches, stats_map, league_avgs, updated, tomorrow=None, tday=None):
     order = [x for x, _ in ESPN_LEAGUES] + ["egy"]
     titles = {x: t for x, t in ESPN_LEAGUES}; titles["egy"] = EGY_NAME
+    live = [m for m in matches if m.get("state") == "in"]
+    pre = [m for m in matches if m.get("state") == "pre"]
+    post = [m for m in matches if m.get("state") == "post" or m.get("completed")]
+    correct = sum(1 for m in post if m.get("hit"))
     body = []
+    if live:
+        body.append(f'<section class="liveblock"><h2><span class="dot"></span>مباشر الآن <span class="count">{len(live)}</span></h2>')
+        for m in sorted(live, key=lambda x: x["kick"]):
+            body.append(card(m, stats_map, league_avgs))
+        body.append("</section>")
+    if pre:
+        body.append(_grouped(pre, titles, order, stats_map, league_avgs))
+    if post:
+        cards = [card(m, stats_map, league_avgs) for m in sorted(post, key=lambda x: x["kick"])]
+        correct = sum(1 for m in post if m.get("hit"))
+        body.append(f'<section class="finblock"><h2>انتهت النهاردة <span class="count">{len(post)}</span></h2>'
+                    f'<div class="stat">توقعاتنا اللي طلعت صح: <b>{correct}</b> من <b>{len(post)}</b></div>'
+                    + "".join(cards) + "</section>")
     if not matches:
-        body.append('<div class="empty">مفيش مباريات في الدوريات الكبيرة النهاردة.</div>')
-    body.append(_sections(matches, titles, order, stats_map, league_avgs))
+        body.append('<div class="empty">مفيش مباريات في البطولات المتابَعة النهاردة.</div>')
     if tomorrow:
         body.append(f'<div class="sep"><h2>مباريات بكرة · {long_date(tday)}</h2></div>')
-        body.append(_sections(tomorrow, titles, order, stats_map, league_avgs))
+        body.append(_grouped(tomorrow, titles, order, stats_map, league_avgs))
     return f"""<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -366,7 +411,7 @@ def render(day, matches, stats_map, league_avgs, updated, tomorrow=None, tday=No
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1b33">
 <title>توقعات مباريات اليوم — {day.day} {AR_MONTHS[day.month-1]} {day.year}</title>
-<meta name="description" content="توقعات تحليلية لمباريات اليوم في الدوريات المصرية والإنجليزية والإسبانية والإيطالية والألمانية ودوري أبطال أوروبا، بتوقيت القاهرة.">
+<meta name="description" content="توقعات تحليلية لمباريات اليوم في الدوريات الكبيرة والعربية والأوروبية، بتوقيت القاهرة.">
 <style>{CSS}</style>
 </head>
 <body>
@@ -383,8 +428,9 @@ def render(day, matches, stats_map, league_avgs, updated, tomorrow=None, tday=No
 <p class="src">مصادر البيانات: ESPN و365Scores.</p>
 </details>
 <div class="warn bottom">توقعات تحليلية مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>
-<footer>آخر تحديث: {updated}<br>الصفحة بتتحدّث لوحدها كل يوم الساعة ٧:١٠ الصبح و٣:١٠ العصر <span class="src">· بتوقيت القاهرة</span></footer>
+<footer>آخر تحديث: {updated}<br>الصفحة بتتحدّث لوحدها كل ١٠ دقايق وقت المباريات <span class="src">· بتوقيت القاهرة</span></footer>
 </div>
+<script>setTimeout(function(){{location.reload();}}, 300000);</script>
 </body></html>"""
 
 def card(m, stats_map, league_avgs):
@@ -394,41 +440,39 @@ def card(m, stats_map, league_avgs):
     hform = m["home"].get("form") or (hst or {}).get("form")
     aform = m["away"].get("form") or (ast or {}).get("form")
     pr = predict(hst, ast, hform, aform, league_avgs.get(m["league"]))
-    m = dict(m)
-    m["home"] = dict(m["home"], form=hform)
-    m["away"] = dict(m["away"], form=aform)
+    mm = dict(m); mm["home"] = dict(m["home"], form=hform); mm["away"] = dict(m["away"], form=aform)
     def team_html(t, nm):
         if t.get("logo"):
             return f'<div class="team"><img src="{t["logo"]}" alt="{nm}" loading="lazy" onerror="this.style.display=\'none\'"><span class="nm">{nm}</span></div>'
         ini = (t.get("abbr") or nm[:3]).upper()
         return f'<div class="team"><div class="ini">{ini}</div><span class="nm">{nm}</span></div>'
-    if m["state"] == "post" or m.get("completed"):
+    pick_name = hn if pr["pick"] == "home" else (an if pr["pick"] == "away" else "تعادل")
+    pick_label = ("فوز " + pick_name) if pr["pick"] != "draw" else "التعادل"
+    if m.get("state") == "post" or m.get("completed"):
         sh = m["home"].get("score"); sa = m["away"].get("score")
         try: sh = int(float(sh)); sa = int(float(sa))
         except Exception: sh = sa = None
-        sc = f'<div class="score">{sh} - {sa}</div>' if sh is not None and sa is not None else '<div class="vs">انتهت</div>'
-        pick_name = hn if pr["pick"] == "home" else (an if pr["pick"] == "away" else "التعادل")
-        hit = (pr["pick"] == "home" and sh is not None and sa is not None and sh > sa) or \
-              (pr["pick"] == "away" and sh is not None and sa is not None and sa > sh) or \
-              (pr["pick"] == "draw" and sh is not None and sa is not None and sh == sa)
-        vtxt = f'توقعنا {pick_name} ({round(pr["p"]*100)}%) — ' + ("التوقع صح" if hit else "التوقع ما جابش")
-        vcls = "hit" if hit else "miss"
+        ok = False
+        if sh is not None and sa is not None:
+            ok = (pr["pick"] == "home" and sh > sa) or (pr["pick"] == "away" and sa > sh) or (pr["pick"] == "draw" and sh == sa)
+            m["hit"] = ok
+        sc = f'<div class="score">{sh} - {sa}</div>' if sh is not None else '<div class="vs">انتهت</div>'
         return f'''<article class="card"><div class="mtop"><span class="time">{fmt_time(m["kick"])}</span><span class="st">انتهت</span></div>
 <div class="teams">{team_html(m["home"], hn)}{sc}{team_html(m["away"], an)}</div>
-<div class="verdict {vcls}">{vtxt}</div></article>'''
-    if m["state"] == "in":
+<div class="verdict {'hit' if ok else 'miss'}">{_verdict_icon(ok)} توقعنا {pick_label} ({round(pr["p"]*100)}%)</div></article>'''
+    if m.get("state") == "in":
         sh = m["home"].get("score"); sa = m["away"].get("score")
-        sc = f'<div class="score">{int(float(sh))} - {int(float(sa))}</div>' if sh not in (None, "") else '<div class="vs">جارية</div>'
-        return f'''<article class="card"><div class="mtop"><span class="time">{fmt_time(m["kick"])}</span><span class="st live">{m.get("detail") or "جارية"}</span></div>
+        try: sc = f'<div class="score">{int(float(sh))} - {int(float(sa))}</div>'
+        except Exception: sc = '<div class="vs">جارية</div>'
+        return f'''<article class="card"><div class="mtop"><span class="time">{fmt_time(m["kick"])}</span><span class="st live">{m.get("detail") or "مباشر"}</span></div>
 <div class="teams">{team_html(m["home"], hn)}{sc}{team_html(m["away"], an)}</div>
-<div class="verdict live">توقعنا {hn if pr["pick"]=="home" else (an if pr["pick"]=="away" else "التعادل")} ({round(pr["p"]*100)}%) — المباراة شغالة</div></article>'''
-    pick_name = hn if pr["pick"] == "home" else (an if pr["pick"] == "away" else "تعادل")
+<div class="verdict live">توقعنا {pick_label} ({round(pr["p"]*100)}%)</div></article>'''
     badge_cls = "" if pr["p"] >= 0.45 else " mid"
-    why = "".join(f"<li>{r}</li>" for r in reasons(m, pr))
+    why = "".join(f"<li>{r}</li>" for r in reasons(mm, pr))
     return f'''<article class="card">
 <div class="mtop"><span class="time">{fmt_time(m["kick"])}</span><span class="st">لم تبدأ</span></div>
 <div class="teams">{team_html(m["home"], hn)}<div class="vs">VS</div>{team_html(m["away"], an)}</div>
-<div class="pick"><span class="badge{badge_cls}">{strength_word(pr["p"])}</span><span>التوقع: <b>{("فوز " + pick_name) if pr["pick"] != "draw" else "تعادل"}</b> — {round(pr["p"]*100)}%</span></div>
+<div class="pick"><span class="badge{badge_cls}">{strength_word(pr["p"])}</span><span>التوقع: <b>{pick_label}</b> — {round(pr["p"]*100)}%</span></div>
 <div class="bars"><i class="b1" style="width:{pr["h"]*100:.1f}%"></i><i class="b2" style="width:{pr["d"]*100:.1f}%"></i><i class="b3" style="width:{pr["a"]*100:.1f}%"></i></div>
 <div class="legend"><span>{hn} {round(pr["h"]*100)}%</span><span>تعادل {round(pr["d"]*100)}%</span><span>{an} {round(pr["a"]*100)}%</span></div>
 <ul class="why">{why}</ul>
@@ -437,16 +481,19 @@ def card(m, stats_map, league_avgs):
 def collect(d):
     matches, stats_map, league_avgs = [], {}, {}
     for slug, _ in ESPN_LEAGUES:
+        ms = espn_matches(slug, d)
+        if not ms: continue
+        matches += ms
         st = espn_standings(slug)
         stats_map[slug] = st
-        gfs = [s["gf"]/s["gp"] for s in st.values() if s.get("gp") and s.get("gf") is not None and s["gp"] >= 5]
+        gfs = [x["gf"]/x["gp"] for x in st.values() if x.get("gp") and x.get("gf") is not None and x["gp"] >= 5]
         league_avgs[slug] = (sum(gfs)/len(gfs)) if gfs else 1.35
-        matches += espn_matches(slug, d)
     egy, egy_stats = egypt_data(d)
-    stats_map["egy"] = egy_stats
-    gfs = [s["gf"]/s["gp"] for s in egy_stats.values() if s.get("gp") and s.get("gf") is not None and s["gp"] >= 3]
-    league_avgs["egy"] = (sum(gfs)/len(gfs)) if gfs else 1.35
-    matches += egy
+    if egy:
+        stats_map["egy"] = egy_stats
+        gfs = [x["gf"]/x["gp"] for x in egy_stats.values() if x.get("gp") and x.get("gf") is not None and x["gp"] >= 3]
+        league_avgs["egy"] = (sum(gfs)/len(gfs)) if gfs else 1.35
+        matches += egy
     return matches, stats_map, league_avgs
 
 def main():
