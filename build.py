@@ -5,7 +5,7 @@ import json, math, os, sys, datetime, urllib.request
 from zoneinfo import ZoneInfo
 
 AR = {
-    "FC Porto": "بورتو", "Porto": "بورتو", "Famalicão": "فاماليكاو", "Famalicao": "فاماليكاو", "Famicailao": "فاماليكاو", "Famalicão": "فاماليكاو",
+    "FC Porto": "بورتو", "Porto": "بورتو", "Famalicão": "فاماليكاو", "Famalicao": "فاماليكاو", "Famicailao": "فاماليكاو", "FC Famalicão": "فاماليكاو", "FC Famalicao": "فاماليكاو", "Famalicão": "فاماليكاو",
     "Sporting CP": "سبورتينج لشبونة", "Estoril": "إستوريل", "Braga": "براغا",
     "Vitoria de Guimaraes": "فيتوريا غيماريش", "Benfica": "بنفيكا", "Gil Vicente": "جيل فيسنتي",
     "Rio Ave": "ريو أفي", "Moreirense": "موريرينزي", "Arouca": "أروكا", "Casa Pia": "كازا بيا",
@@ -792,4 +792,15 @@ def main():
     print(f"today={len(matches)} upcoming={len(upcoming)} tomorrow={len(tomorrow or [])} bytes={len(html)}")
 
 if __name__ == "__main__":
-    main()
+    # ١) الموقع الكامل (الرئيسية + الدوريات + الجداول + المباريات + التوقعات)
+    try:
+        import sitelib, site_html
+        data = sitelib.build_data()
+        try:
+            news = json.load(open("news.json", encoding="utf-8"))
+        except Exception:
+            news = []
+        open("index.html", "w", encoding="utf-8").write(site_html.render(data, news))
+        print("site: matches %d tables %d" % (len(data["matches"]), len(data["tables"])))
+    except Exception as e:
+        print("site build failed:", e)
