@@ -1,311 +1,230 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1b33">
-<title>توقعات مباريات اليوم — 22 ديسمبر 2026</title>
-<meta name="description" content="توقعات تحليلية لمباريات اليوم في الدوريات الكبيرة والعربية والأوروبية، بتوقيت القاهرة.">
+<title>كورة لايف · مباريات ونتائج وجداول</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
-*{box-sizing:border-box;margin:0}
-body{font-family:Cairo,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#06170f;color:#eaf7f0;line-height:1.6;-webkit-text-size-adjust:100%}
-a{color:inherit}
-.hero{background:radial-gradient(120% 100% at 50% 0%,#0f5132 0%,#072a1c 55%,#04150e 100%);padding:22px 16px 26px;position:relative;overflow:hidden}
-.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 49.6%,rgba(255,255,255,.06) 49.6%,rgba(255,255,255,.06) 50.4%,transparent 50.4%),radial-gradient(circle at 50% 118%,transparent 58px,rgba(255,255,255,.08) 59px,rgba(255,255,255,.08) 60px,transparent 61px);pointer-events:none}
-.hero .in{max-width:760px;margin:0 auto;position:relative}
-.brand{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:13px;color:#8ff0c0}
-.brand .g{color:#f0c869}
-h1{font-size:27px;line-height:1.25;margin:10px 0 4px;font-weight:900;color:#fff}
-.sub{font-size:13px;color:#9dc4b3}
-.pill{display:inline-block;margin-top:12px;background:rgba(240,200,105,.14);border:1px solid rgba(240,200,105,.35);color:#f6d98b;font-size:11.5px;padding:6px 12px;border-radius:999px;font-weight:700}
-.wrap{max-width:760px;margin:0 auto;padding:16px 14px 40px}
-.league h2,.liveblock h2,.finblock h2{font-size:16px;margin:22px 0 10px;display:flex;align-items:center;gap:8px;color:#8ff0c0;font-weight:800}
-.count{font-size:11.5px;font-weight:700;color:#0b3d2a;background:#8ff0c0;border-radius:20px;padding:2px 9px}
-.dot{width:8px;height:8px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 0 4px rgba(255,77,109,.18);display:inline-block}
-.stat{background:linear-gradient(120deg,#123c2a,#0a2419);border:1px solid #245c42;border-radius:14px;padding:12px 14px;font-size:13px;color:#cfe9dc;margin:0 0 12px}
-.stat b{color:#8ff0c0;font-size:16px}
-.card{background:linear-gradient(180deg,#0e2a20,#0a2118);border:1px solid #1b4632;border-radius:18px;padding:13px;margin:0 0 12px;box-shadow:0 10px 24px -16px #000}
-.card.live{border-color:#2c6a4d}
-.mh{display:flex;justify-content:space-between;font-size:11.5px;color:#84a898;margin-bottom:9px}
-.stt{font-weight:700;color:#a9d6c1}
-.stt.live{color:#ff8fa3;font-weight:800}
-.row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}
-.tm{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12.5px;font-weight:700;text-align:center;color:#e6f6ee}
-.tm img{width:40px;height:40px;object-fit:contain}
-.tm .lg{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;background:linear-gradient(160deg,#1b4a35,#0d2a1f);border:1px solid #2a6349;color:#c8f5df}
-.mid{text-align:center}
-.sc{font-size:23px;font-weight:900;letter-spacing:.5px;color:#fff}
-.pre{font-size:10.5px;color:#f0c869;font-weight:700;margin-top:1px}
-.bars{display:flex;height:8px;border-radius:6px;overflow:hidden;margin:11px 0 5px;background:#12301f}
-.bars i{display:block;height:100%}
-.bars .b1{background:linear-gradient(90deg,#12a97b,#8ff0c0)}
-.bars .b2{background:#5b7a6b}
-.bars .b3{background:linear-gradient(90deg,#3b82f6,#93c5fd)}
-.lgd{display:flex;justify-content:space-between;font-size:10.5px;color:#84a898}
-.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:11px 0 0}
-.nums>div{background:#0b2419;border:1px solid #17402e;border-radius:11px;padding:7px 4px;text-align:center}
-.nums b{display:block;font-size:13.5px;color:#8ff0c0;font-weight:900}
-.nums span{display:block;font-size:9.5px;color:#7fa593;line-height:1.35}
-.pick2{margin:10px 0 0;font-size:12.5px;color:#cfe9dc}
-.pick2 b{color:#f0c869}
-.why{margin:8px 0 0;padding:0;list-style:none;font-size:11.5px;color:#8fb8a5}
-.why li{padding-right:12px;position:relative;margin:2px 0}
-.why li:before{content:"•";position:absolute;right:0;color:#f0c869}
-.verdict{margin:10px 0 0;font-size:12.5px;font-weight:800;border-radius:10px;padding:7px 10px}
-.verdict.hit{background:rgba(143,240,192,.12);color:#8ff0c0}
-.verdict.miss{background:rgba(255,77,109,.12);color:#ff9fb0}
-.verdict.live{background:rgba(255,255,255,.06);color:#cfe9dc}
-.ico{font-weight:900}
-.sep{margin:26px 0 4px;padding-top:10px;border-top:1px solid #17402e}
-.sep h2{font-size:17px;color:#f0c869;margin:0}
-.empty{background:#0b2419;border:1px dashed #245c42;border-radius:14px;padding:18px;text-align:center;color:#9dc4b3;font-size:13px}
-details.method{background:#0b2419;border:1px solid #17402e;border-radius:14px;padding:12px 14px;font-size:12.5px;color:#a9d6c1;margin:20px 0 0}
-details.method summary{font-weight:800;color:#8ff0c0;cursor:pointer}
-footer{margin:22px 0 0;font-size:11.5px;color:#7fa593;text-align:center;line-height:1.9}
-footer .src{color:#5d7d6d}
-.warn{margin:14px 0 0;background:rgba(240,200,105,.12);border:1px solid rgba(240,200,105,.3);color:#f6d98b;border-radius:12px;padding:9px 12px;font-size:12px;font-weight:700}
-.warn.bottom{background:rgba(255,77,109,.10);border-color:rgba(255,77,109,.3);color:#ffc2cc}
-@media(min-width:640px){h1{font-size:32px}.wrap,.hero .in{max-width:900px}}
-
-.ev{margin-top:9px}
-.evrow{display:flex;gap:8px;font-size:11px;color:#a9d6c1;padding:5px 0;border-top:1px solid #17402e;line-height:1.5}
-.evm{color:#f0c869;font-weight:800;min-width:28px}
-.wp{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:#cfe9dc;background:#0b2419;border:1px solid #17402e;border-radius:10px;padding:6px 10px;margin-top:9px}
-.askbtn{position:fixed;bottom:14px;left:14px;z-index:40;background:linear-gradient(180deg,#f0c869,#d9a83c);color:#20160a;border:0;border-radius:999px;padding:9px 13px;font-family:inherit;font-weight:900;font-size:11.5px;opacity:.96;box-shadow:0 10px 24px -8px rgba(0,0,0,.7);cursor:pointer}
-.sheet{position:fixed;inset:0;background:rgba(3,12,8,.78);z-index:50;display:none;flex-direction:column;justify-content:flex-end;padding:14px}
-.sheet.open{display:flex}
-.sh{display:flex;justify-content:space-between;align-items:center;padding:0 4px 8px;color:#8ff0c0;font-weight:900;font-size:14px}
-.shx{font-size:12px;color:#a9d6c1;cursor:pointer;font-weight:700}
-#shb{background:#0b2419;border:1px solid #17402e;border-radius:16px 16px 0 0;padding:14px;max-height:52vh;overflow:auto;color:#cfe9dc;font-size:12.5px}
-.shf{display:flex;gap:8px;background:#0b2419;border:1px solid #17402e;border-top:0;border-radius:0 0 16px 16px;padding:10px}
-.shf input{flex:1;background:#06170f;border:1px solid #1b4632;border-radius:10px;padding:10px;color:#eaf7f0;font-family:inherit;font-size:13px}
-.shf button{background:#f0c869;color:#20160a;border:0;border-radius:10px;padding:10px 14px;font-family:inherit;font-weight:900;font-size:13px}
-.msg{color:#a9d6c1;line-height:1.8}
-.ansh{font-weight:900;color:#fff;font-size:14px;margin-bottom:3px}
-.ansl{font-size:11px;color:#84a898;margin-bottom:8px}
-.ansr{margin:6px 0;color:#cfe9dc}
-.ansg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
-.ansg>div{background:#0e2a20;border:1px solid #17402e;border-radius:10px;padding:6px;text-align:center}
-.ansg b{display:block;color:#8ff0c0;font-size:13px}
-.ansg span{font-size:9.5px;color:#7fa593}
-.answhy{font-size:11.5px;color:#8fb8a5;margin-top:8px;line-height:1.7}
-.ansd{font-size:10.5px;color:#5d7d6d;margin-top:8px}
-.wrap{padding-bottom:86px}
-
-.blk{margin-top:10px}
-.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
-.tile{background:#0b2419;border:1px solid #17402e;border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
-.tile .ic{font-size:15px;line-height:1;margin-bottom:3px}
-.tile b{font-size:15px;color:#8ff0c0;font-weight:900}
-.tile span{font-size:10px;color:#7fa593}
-.ic.flag{width:16px;height:16px;background:linear-gradient(135deg,#f0c869 50%,#d9a83c 50%);clip-path:polygon(0 0,100% 18%,100% 82%,0 100%)}
-.ic.cardic{width:12px;height:16px;border-radius:2px;background:linear-gradient(180deg,#ffd84d,#e0a800)}
-.pred{margin-top:10px;background:linear-gradient(120deg,#123c2a,#0a2419);border:1px solid #245c42;border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.pred .prh{font-size:11px;color:#9dc4b3;font-weight:700}
-.pred .prb{text-align:left}
-.pred .prb b{display:block;color:#f0c869;font-size:14px;font-weight:900}
-.pred .prb span{font-size:10.5px;color:#a9d6c1}
-
-.stats{margin-top:10px;background:#0b2419;border:1px solid #17402e;border-radius:14px;padding:10px 12px}
-.shd{display:flex;justify-content:space-between;gap:6px;font-size:10px;color:#7fa593;margin-bottom:8px}
-.shd span:nth-child(2){color:#8ff0c0;font-weight:700}
-.srow{display:grid;grid-template-columns:34px 1fr 34px;align-items:center;gap:8px;margin:7px 0}
-.sv{font-size:12px;font-weight:800;color:#cfe9dc;text-align:center}
-.strack{display:flex;height:7px;border-radius:6px;overflow:hidden;background:#12301f}
-.strack .sh{background:linear-gradient(90deg,#12a97b,#8ff0c0)}
-.strack .sa{background:linear-gradient(90deg,#3b82f6,#93c5fd)}
-.slab{grid-column:1/4;text-align:center;font-size:10px;color:#7fa593;margin-top:-3px}
-
-.topblock{margin:6px 0 4px}
-.topblock h2{font-size:16px;margin:6px 0 10px;display:flex;align-items:center;gap:8px;color:#f0c869;font-weight:800}
-.tbox{background:#0b2419;border:1px solid #245c42;border-radius:16px;padding:10px 12px}
-.thd{display:grid;grid-template-columns:1fr auto 46px;gap:8px;font-size:10px;color:#7fa593;padding-bottom:6px;border-bottom:1px solid #17402e}
-.thd span:nth-child(2),.thd span:nth-child(3){text-align:center}
-.trow{display:grid;grid-template-columns:1fr auto 46px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #12301f}
-.trow:last-child{border:0}
-.tt{font-size:12.5px;color:#e6f6ee;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
-.tt span{color:#5d7d6d;font-size:10px}
-.tp{font-size:11px;color:#a9d6c1;text-align:center;white-space:nowrap}
-.tc{font-size:12px;font-weight:900;color:#8ff0c0;text-align:center}
-.tnote{font-size:10px;color:#7fa593;margin-top:7px;text-align:center}
-
-.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-.chip{background:#0c2118;border:1px solid #1e4a35;border-radius:14px;padding:9px 10px;display:flex;flex-direction:column;gap:3px;align-items:center}
-.chip .ic{font-size:15px;line-height:1}
-.chip b{font-size:10.5px;color:#9fc7b3;font-weight:600}
-.chip .cv{font-size:12.5px;color:#eaf7f0;font-weight:800;direction:ltr}
-.stats{margin:10px 0;background:#0b2419;border:1px solid #1e4a35;border-radius:14px;padding:8px 10px}
-.shd{display:grid;grid-template-columns:1fr auto 1fr;font-size:10px;color:#8fb5a2;padding-bottom:6px;border-bottom:1px solid #173a2b;text-align:center}
-.srow{display:grid;grid-template-columns:34px 1fr 34px;grid-template-areas:"hv track av" "lab lab lab";gap:3px 8px;padding:6px 0;border-bottom:1px solid #12301f;align-items:center}
+:root{--bg:#04120c;--card:#0b2419;--card2:#0c2118;--line:#1e4a35;--gold:#f0c869;--green:#4fd1a0;--txt:#e9f6ef;--mut:#8fb5a2}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,#0d3324 0%,#04120c 60%);color:var(--txt);font-family:'Cairo',system-ui,sans-serif;direction:rtl;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.top{position:sticky;top:0;z-index:30;background:rgba(4,18,12,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topin{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 14px}
+.brand{font-weight:900;font-size:17px;color:var(--gold);white-space:nowrap}
+.brand span{color:var(--green)}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.nav::-webkit-scrollbar{display:none}
+.nav a{padding:7px 11px;border-radius:10px;font-size:12.5px;color:#bcd9ca;white-space:nowrap}
+.nav a.on,.nav a:hover{background:#0e2c1f;color:#fff}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 14px 60px}
+h1{font-size:22px;margin:6px 0 14px}
+h2{font-size:16px;margin:22px 0 10px;display:flex;align-items:center;gap:8px;color:var(--gold)}
+h2 .cnt{background:#0e2c1f;color:var(--green);font-size:11px;border-radius:999px;padding:2px 8px}
+.grid{display:grid;gap:10px}
+.g2{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.card{background:linear-gradient(180deg,#0c2419,#0a2015);border:1px solid var(--line);border-radius:16px;padding:12px}
+.card:hover{border-color:#2f7a57}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tm{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:78px;font-size:12px;text-align:center}
+.tm img{width:30px;height:30px;object-fit:contain}
+.sc{font-size:19px;font-weight:900;letter-spacing:1px}
+.mid{text-align:center;flex:1}
+.stt{font-size:11px;color:var(--mut)}
+.stt.live{color:#ff6b8a;font-weight:800}
+.lg2{font-size:10.5px;color:var(--mut)}
+.kick{color:var(--gold);font-size:11.5px;font-weight:700}
+.pill{display:inline-block;background:#0e2c1f;border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:11px;color:#bfe0cf}
+.bar{display:flex;height:7px;border-radius:7px;overflow:hidden;margin:9px 0 5px;background:#102a1e}
+.bar i{display:block;height:100%}
+.b1{background:var(--gold)}.b2{background:#5b7d8c}.b3{background:var(--green)}
+.legd{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{font-size:10.5px;color:var(--mut);font-weight:600;padding:8px 6px;text-align:center;border-bottom:1px solid var(--line)}
+td{padding:8px 6px;text-align:center;border-bottom:1px solid #12301f}
+tr:last-child td{border:0}
+td.nm{text-align:right;display:flex;align-items:center;gap:7px}
+td.nm img{width:18px;height:18px}
+tr.zone1 td{background:rgba(79,209,160,.06)}
+tr.zone2 td{background:rgba(240,200,105,.05)}
+.lgrid a{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lgrid .nm{font-size:13px;font-weight:700}
+.hdr{display:flex;gap:12px;align-items:center;margin:8px 0 16px}
+.hdr img{width:54px;height:54px}
+.hdr .t{font-size:20px;font-weight:900}
+.small{font-size:11.5px;color:var(--mut)}
+.warn{background:rgba(240,200,105,.08);border:1px solid rgba(240,200,105,.35);border-radius:12px;padding:9px 12px;font-size:11.5px;color:#f4dfae;margin:14px 0}
+.news .n{border-bottom:1px solid #12301f;padding:12px 0}
+.news .n:last-child{border:0}
+.news .ttl{font-size:14px;font-weight:800;margin-bottom:5px}
+.news .body{font-size:12.5px;color:#cfe6da;line-height:1.75}
+.news .src{font-size:10.5px;color:var(--mut);margin-top:6px}
+.srow{display:grid;grid-template-columns:38px 1fr 38px;grid-template-areas:"hv tr av" "lb lb lb";gap:3px 8px;padding:6px 0;border-bottom:1px solid #12301f;align-items:center}
 .srow:last-child{border:0}
-.sv{font-size:11px;color:#dff3e8;font-weight:800;text-align:center;direction:ltr}
-.srow .sv:first-child{grid-area:hv}
-.srow .sv:last-of-type{grid-area:av}
-.strack{grid-area:track;display:flex;height:6px;border-radius:6px;overflow:hidden;background:#102a1e}
-.strack .sh{background:#f0c869;height:100%}
-.strack .sa{background:#4fd1a0;height:100%}
-.slab{grid-area:lab;font-size:9.5px;color:#8fb5a2;text-align:center}
-</style>
-</head>
-<body>
-<header class="top"><div class="inner">
-<p class="kicker">تحليل المباريات · بتوقيت القاهرة</p>
-<h1>توقعات مباريات اليوم</h1>
-<p class="date">الثلاثاء 22 ديسمبر 2026</p>
-<div class="warn">توقعات تحليلية مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>
-</div></header>
-<div class="wrap">
-<main><section class="league"><h2>الدوري البرتغالي <span class="count">2</span></h2><article class="card">
-<div class="mh"><span class="lg2">الدوري البرتغالي</span><span class="stt">8:45 م</span></div>
-<div class="row"><div class="tm"><div class="lg">SCB</div><span>براغا</span></div><div class="mid"><div class="sc">1 - 0</div><div class="pre">ثقة عالية · 15%</div></div><div class="tm"><div class="lg">ACV</div><span>أكاديميكو دي فيزيو</span></div></div>
-<div class="blk">
-<div class="bars"><i class="b1" style="width:45.9%"></i><i class="b2" style="width:27.9%"></i><i class="b3" style="width:26.2%"></i></div>
-<div class="lgd"><span>براغا 46%</span><span>تعادل 28%</span><span>أكاديميكو دي فيزيو 26%</span></div>
-</div>
-<div class="stats"><div class="shd"><span>براغا</span><span>متوسط آخر ٥ مباريات</span><span>أكاديميكو دي فيزيو</span></div><div class="srow"><div class="sv">2.4</div><div class="strack"><i class="sh" style="width:48.0%"></i><i class="sa" style="width:52.0%"></i></div><div class="sv">2.6</div><div class="slab">مجموع الأهداف</div></div><div class="srow"><div class="sv">1.4</div><div class="strack"><i class="sh" style="width:58.3%"></i><i class="sa" style="width:41.7%"></i></div><div class="sv">1.0</div><div class="slab">الأهداف المسجلة</div></div><div class="srow"><div class="sv">1.0</div><div class="strack"><i class="sh" style="width:38.5%"></i><i class="sa" style="width:61.5%"></i></div><div class="sv">1.6</div><div class="slab">الأهداف المستقبلة</div></div><div class="srow"><div class="sv">61%</div><div class="strack"><i class="sh" style="width:56.0%"></i><i class="sa" style="width:44.0%"></i></div><div class="sv">48%</div><div class="slab">الاستحواذ</div></div><div class="srow"><div class="sv">13.4</div><div class="strack"><i class="sh" style="width:59.3%"></i><i class="sa" style="width:40.7%"></i></div><div class="sv">9.2</div><div class="slab">إجمالي التسديدات</div></div><div class="srow"><div class="sv">5.0</div><div class="strack"><i class="sh" style="width:64.1%"></i><i class="sa" style="width:35.9%"></i></div><div class="sv">2.8</div><div class="slab">على المرمى</div></div><div class="srow"><div class="sv">4.8</div><div class="strack"><i class="sh" style="width:50.0%"></i><i class="sa" style="width:50.0%"></i></div><div class="sv">4.8</div><div class="slab">خارج المرمى</div></div><div class="srow"><div class="sv">3.8</div><div class="strack"><i class="sh" style="width:59.4%"></i><i class="sa" style="width:40.6%"></i></div><div class="sv">2.6</div><div class="slab">ركنيات</div></div><div class="srow"><div class="sv">1.8</div><div class="strack"><i class="sh" style="width:40.9%"></i><i class="sa" style="width:59.1%"></i></div><div class="sv">2.6</div><div class="slab">بطاقات صفراء</div></div></div>
-<div class="pred"><div class="prh">التوقع</div><div class="prb"><b>فوز براغا</b><span>46% احتمال · ثقة عالية</span></div></div>
-<div class="blk"><ul class="why"><li>براغا آخر 5: 2 فوز وتعادل و2 خسارة · أكاديميكو دي فيزيو آخر 5: فوز وتعادل و3 خسارة</li><li>براغا يسجل 1.4 ويستقبل 1.2 في المباراة، وأكاديميكو دي فيزيو يسجل 1.3 ويستقبل 1.4</li></ul></div>
-</article><article class="card">
-<div class="mh"><span class="lg2">الدوري البرتغالي</span><span class="stt">10:45 م</span></div>
-<div class="row"><div class="tm"><div class="lg">SCP</div><span>سبورتينج لشبونة</span></div><div class="mid"><div class="sc">2 - 0</div><div class="pre">ثقة عالية · 16%</div></div><div class="tm"><div class="lg">EPF</div><span>إستوريل</span></div></div>
-<div class="blk">
-<div class="bars"><i class="b1" style="width:74.5%"></i><i class="b2" style="width:15.8%"></i><i class="b3" style="width:9.6%"></i></div>
-<div class="lgd"><span>سبورتينج لشبونة 75%</span><span>تعادل 16%</span><span>إستوريل 10%</span></div>
-</div>
-<div class="stats"><div class="shd"><span>سبورتينج لشبونة</span><span>متوسط آخر ٥ مباريات</span><span>إستوريل</span></div><div class="srow"><div class="sv">3.8</div><div class="strack"><i class="sh" style="width:67.9%"></i><i class="sa" style="width:32.1%"></i></div><div class="sv">1.8</div><div class="slab">مجموع الأهداف</div></div><div class="srow"><div class="sv">2.8</div><div class="strack"><i class="sh" style="width:87.5%"></i><i class="sa" style="width:12.5%"></i></div><div class="sv">0.4</div><div class="slab">الأهداف المسجلة</div></div><div class="srow"><div class="sv">1.0</div><div class="strack"><i class="sh" style="width:41.7%"></i><i class="sa" style="width:58.3%"></i></div><div class="sv">1.4</div><div class="slab">الأهداف المستقبلة</div></div><div class="srow"><div class="sv">60%</div><div class="strack"><i class="sh" style="width:56.9%"></i><i class="sa" style="width:43.1%"></i></div><div class="sv">45%</div><div class="slab">الاستحواذ</div></div><div class="srow"><div class="sv">13.6</div><div class="strack"><i class="sh" style="width:51.9%"></i><i class="sa" style="width:48.1%"></i></div><div class="sv">12.6</div><div class="slab">إجمالي التسديدات</div></div><div class="srow"><div class="sv">6.6</div><div class="strack"><i class="sh" style="width:57.9%"></i><i class="sa" style="width:42.1%"></i></div><div class="sv">4.8</div><div class="slab">على المرمى</div></div><div class="srow"><div class="sv">4.8</div><div class="strack"><i class="sh" style="width:49.0%"></i><i class="sa" style="width:51.0%"></i></div><div class="sv">5.0</div><div class="slab">خارج المرمى</div></div><div class="srow"><div class="sv">5.4</div><div class="strack"><i class="sh" style="width:51.9%"></i><i class="sa" style="width:48.1%"></i></div><div class="sv">5.0</div><div class="slab">ركنيات</div></div><div class="srow"><div class="sv">2.0</div><div class="strack"><i class="sh" style="width:50.0%"></i><i class="sa" style="width:50.0%"></i></div><div class="sv">2.0</div><div class="slab">بطاقات صفراء</div></div></div>
-<div class="pred"><div class="prh">التوقع</div><div class="prb"><b>فوز سبورتينج لشبونة</b><span>75% احتمال · ثقة عالية</span></div></div>
-<div class="blk"><ul class="why"><li>سبورتينج لشبونة آخر 5: 3 فوز وتعادل وخسارة · إستوريل آخر 5: 2 تعادل و3 خسارة</li><li>سبورتينج لشبونة يسجل 2.2 ويستقبل 1.1 في المباراة، وإستوريل يسجل 0.6 ويستقبل 1.8</li></ul></div>
-</article></section><section class="league"><h2>الدوري المصري <span class="count">4</span></h2><article class="card">
-<div class="mh"><span class="lg2">الدوري المصري</span><span class="stt">5:00 م</span></div>
-<div class="row"><div class="tm"><div class="lg">ASY</div><span>بترول أسيوط</span></div><div class="mid"><div class="sc">0 - 1</div><div class="pre">ثقة عالية · 14%</div></div><div class="tm"><div class="lg">ENP</div><span>إنبي</span></div></div>
-<div class="blk">
-<div class="bars"><i class="b1" style="width:23.9%"></i><i class="b2" style="width:25.5%"></i><i class="b3" style="width:50.6%"></i></div>
-<div class="lgd"><span>بترول أسيوط 24%</span><span>تعادل 25%</span><span>إنبي 51%</span></div>
-</div>
-<div class="chips"><div class="chip"><span class="ic">🚩</span><b>الركنيات المتوقعة</b><span class="cv">5.2 · 5.9</span></div><div class="chip"><span class="ic">🟨</span><b>الكروت الصفراء</b><span class="cv">2.4 · 2.3</span></div></div>
-<div class="pred"><div class="prh">التوقع</div><div class="prb"><b>فوز إنبي</b><span>51% احتمال · ثقة عالية</span></div></div>
-<div class="blk"><ul class="why"><li>بترول أسيوط آخر 5: تعادل و4 خسارة · إنبي آخر 5: 3 فوز وتعادل وخسارة</li><li>بترول أسيوط يسجل 0.5 ويستقبل 1.5 في المباراة، وإنبي يسجل 1.4 ويستقبل 1.6</li></ul></div>
-</article><article class="card">
-<div class="mh"><span class="lg2">الدوري المصري</span><span class="stt">5:00 م</span></div>
-<div class="row"><div class="tm"><div class="lg">AQS</div><span>أبوقير للأسمدة</span></div><div class="mid"><div class="sc">0 - 1</div><div class="pre">ثقة عالية · 16%</div></div><div class="tm"><div class="lg">WAD</div><span>وادي دجلة</span></div></div>
-<div class="blk">
-<div class="bars"><i class="b1" style="width:32.0%"></i><i class="b2" style="width:32.1%"></i><i class="b3" style="width:35.9%"></i></div>
-<div class="lgd"><span>أبوقير للأسمدة 32%</span><span>تعادل 32%</span><span>وادي دجلة 36%</span></div>
-</div>
-<div class="chips"><div class="chip"><span class="ic">🚩</span><b>الركنيات المتوقعة</b><span class="cv">5.1 · 5.4</span></div><div class="chip"><span class="ic">🟨</span><b>الكروت الصفراء</b><span class="cv">2.3 · 2.2</span></div></div>
-<div class="pred"><div class="prh">التوقع</div><div class="prb"><b>فوز وادي دجلة</b><span>36% احتمال · ثقة عالية</span></div></div>
-<div class="blk"><ul class="why"><li>أبوقير للأسمدة آخر 5: فوز و3 تعادل وخسارة · وادي دجلة آخر 5: 4 تعادل وخسارة</li><li>أبوقير للأسمدة يسجل 0.5 ويستقبل 1.2 في المباراة، ووادي دجلة يسجل 1.0 ويستقبل 1.2</li></ul></div>
-</article><article class="card">
-<div class="mh"><span class="lg2">الدوري المصري</span><span class="stt">8:00 م</span></div>
-<div class="row"><div class="tm"><div class="lg">GHA</div><span>غزل المحلة</span></div><div class="mid"><div class="sc">0 - 1</div><div class="pre">ثقة متوسطة · 11%</div></div><div class="tm"><div class="lg">MOK</div><span>المقاولون العرب</span></div></div>
-<div class="blk">
-<div class="bars"><i class="b1" style="width:34.2%"></i><i class="b2" style="width:26.9%"></i><i class="b3" style="width:39.0%"></i></div>
-<div class="lgd"><span>غزل المحلة 34%</span><span>تعادل 27%</span><span>المقاولون العرب 39%</span></div>
-</div>
-<div class="chips"><div class="chip"><span class="ic">🚩</span><b>الركنيات المتوقعة</b><span class="cv">5.5 · 5.8</span></div><div class="chip"><span class="ic">🟨</span><b>الكروت الصفراء</b><span class="cv">2.3 · 2.2</span></div></div>
-<div class="pred"><div class="prh">التوقع</div><div class="prb"><b>فوز المقاولون العرب</b><span>39% احتمال · ثقة متوسطة</span></div></div>
-<div class="blk"><ul class="why"><li>غزل المحلة آخر 5: 3 فوز وتعادل وخسارة · المقاولون العرب آخر 5: 2 فوز وتعادل و2 خسارة</li><li>غزل المحلة يسجل 0.8 ويستقبل 1.4 في المباراة، والمقاولون العرب يسجل 1.3 ويستقبل 1.1</li></ul></div>
-</article><article class="card">
-<div class="mh"><span class="lg2">الدوري المصري</span><span class="stt">8:00 م</span></div>
-<div class="row"><div class="tm"><div class="lg">NBE</div><span>البنك الأهلي</span></div><div class="mid"><div class="sc">1 - 0</div><div class="pre">ثقة عالية · 14%</div></div><div class="tm"><div class="lg">ELQ</div><span>القناة</span></div></div>
-<div class="blk">
-<div class="bars"><i class="b1" style="width:52.1%"></i><i class="b2" style="width:25.7%"></i><i class="b3" style="width:22.1%"></i></div>
-<div class="lgd"><span>البنك الأهلي 52%</span><span>تعادل 26%</span><span>القناة 22%</span></div>
-</div>
-<div class="chips"><div class="chip"><span class="ic">🚩</span><b>الركنيات المتوقعة</b><span class="cv">6.0 · 5.4</span></div><div class="chip"><span class="ic">🟨</span><b>الكروت الصفراء</b><span class="cv">2.3 · 2.4</span></div></div>
-<div class="pred"><div class="prh">التوقع</div><div class="prb"><b>فوز البنك الأهلي</b><span>52% احتمال · ثقة عالية</span></div></div>
-<div class="blk"><ul class="why"><li>البنك الأهلي آخر 5: فوز و3 تعادل وخسارة · القناة آخر 5: 2 تعادل و3 خسارة</li><li>البنك الأهلي يسجل 1.2 ويستقبل 1.1 في المباراة، والقناة يسجل 1.0 ويستقبل 1.5</li></ul></div>
-</article></section><section class="topblock"><h2>أعلى ثقة <span class="count">4</span></h2><div class="tbox"><div class="thd"><span>المباراة</span><span>التوقع</span><span>الثقة</span></div><div class="trow"><div class="tt"><b>سبورتينج لشبونة</b><span>×</span><b>إستوريل</b></div><div class="tp">فوز سبورتينج لشبونة · 2-0</div><div class="tc">16%</div></div><div class="trow"><div class="tt"><b>أبوقير للأسمدة</b><span>×</span><b>وادي دجلة</b></div><div class="tp">فوز وادي دجلة · 0-1</div><div class="tc">16%</div></div><div class="trow"><div class="tt"><b>براغا</b><span>×</span><b>أكاديميكو دي فيزيو</b></div><div class="tp">فوز براغا · 1-0</div><div class="tc">15%</div></div><div class="trow"><div class="tt"><b>بترول أسيوط</b><span>×</span><b>إنبي</b></div><div class="tp">فوز إنبي · 0-1</div><div class="tc">14%</div></div></div><div class="tnote">المباريات اللي أرقامها أوضح. الثقة تقدير من البيانات مش وعد بنتيجة.</div></section></main>
-<details class="method"><summary>إزاي بنحسب التوقع؟</summary>
-<p>التوقع مبني على فورمة كل فريق في آخر ٥ مباريات، ومعدل الأهداف اللي بيسجلها ويستقبلها في الموسم، وأفضلية الملعب. بنحوّل ده لأرقام احتمال لكل نتيجة (فوز الفريق الأول / تعادل / فوز الفريق التاني). الأرقام تقديرية ومش ضمان، ومفيش أي محتوى بيشجع على المراهنات.</p>
-<p class="src">مصادر البيانات: ESPN و365Scores.</p>
-</details>
-<div class="warn bottom">توقعات تحليلية مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>
-<footer>آخر تحديث: 22/12/2026 12:02 ص<br>الصفحة بتتحدّث لوحدها كل ١٠ دقايق وقت المباريات <span class="src">· بتوقيت القاهرة</span></footer>
-</div>
-<script id="mt-data" type="application/json">[{"h": "براغا", "a": "أكاديميكو دي فيزيو", "lg": "الدوري البرتغالي", "kick": "8:45 م", "state": "pre", "pick": "فوز براغا", "conf": 15, "score": "1-0", "hp": 0.459, "dp": 0.279, "ap": 0.262, "lh": 1.31, "la": 0.89, "ch": 3.8, "ca": 2.6, "kh": 1.8, "ka": 2.6, "why": "براغا آخر 5: 2 فوز وتعادل و2 خسارة · أكاديميكو دي فيزيو آخر 5: فوز وتعادل و3 خسارة براغا يسجل 1.4 ويستقبل 1.2 في المباراة، وأكاديميكو دي فيزيو يسجل 1.3 ويستقبل 1.4", "sh": "0", "sa": "0"}, {"h": "سبورتينج لشبونة", "a": "إستوريل", "lg": "الدوري البرتغالي", "kick": "10:45 م", "state": "pre", "pick": "فوز سبورتينج لشبونة", "conf": 16, "score": "2-0", "hp": 0.745, "dp": 0.158, "ap": 0.096, "lh": 2.43, "la": 0.51, "ch": 5.4, "ca": 5.0, "kh": 2.0, "ka": 2.0, "why": "سبورتينج لشبونة آخر 5: 3 فوز وتعادل وخسارة · إستوريل آخر 5: 2 تعادل و3 خسارة سبورتينج لشبونة يسجل 2.2 ويستقبل 1.1 في المباراة، وإستوريل يسجل 0.6 ويستقبل 1.8", "sh": "0", "sa": "0"}, {"h": "بترول أسيوط", "a": "إنبي", "lg": "الدوري المصري", "kick": "5:00 م", "state": "pre", "pick": "فوز إنبي", "conf": 14, "score": "0-1", "hp": 0.239, "dp": 0.255, "ap": 0.506, "lh": 0.87, "la": 1.57, "ch": 5.2, "ca": 5.9, "kh": 2.4, "ka": 2.3, "why": "بترول أسيوط آخر 5: تعادل و4 خسارة · إنبي آخر 5: 3 فوز وتعادل وخسارة بترول أسيوط يسجل 0.5 ويستقبل 1.5 في المباراة، وإنبي يسجل 1.4 ويستقبل 1.6", "sh": null, "sa": null}, {"h": "أبوقير للأسمدة", "a": "وادي دجلة", "lg": "الدوري المصري", "kick": "5:00 م", "state": "pre", "pick": "فوز وادي دجلة", "conf": 16, "score": "0-1", "hp": 0.32, "dp": 0.321, "ap": 0.359, "lh": 0.83, "la": 0.95, "ch": 5.1, "ca": 5.4, "kh": 2.3, "ka": 2.2, "why": "أبوقير للأسمدة آخر 5: فوز و3 تعادل وخسارة · وادي دجلة آخر 5: 4 تعادل وخسارة أبوقير للأسمدة يسجل 0.5 ويستقبل 1.2 في المباراة، ووادي دجلة يسجل 1.0 ويستقبل 1.2", "sh": null, "sa": null}, {"h": "غزل المحلة", "a": "المقاولون العرب", "lg": "الدوري المصري", "kick": "8:00 م", "state": "pre", "pick": "فوز المقاولون العرب", "conf": 11, "score": "0-1", "hp": 0.342, "dp": 0.269, "ap": 0.39, "lh": 1.17, "la": 1.32, "ch": 5.5, "ca": 5.8, "kh": 2.3, "ka": 2.2, "why": "غزل المحلة آخر 5: 3 فوز وتعادل وخسارة · المقاولون العرب آخر 5: 2 فوز وتعادل و2 خسارة غزل المحلة يسجل 0.8 ويستقبل 1.4 في المباراة، والمقاولون العرب يسجل 1.3 ويستقبل 1.1", "sh": null, "sa": null}, {"h": "البنك الأهلي", "a": "القناة", "lg": "الدوري المصري", "kick": "8:00 م", "state": "pre", "pick": "فوز البنك الأهلي", "conf": 14, "score": "1-0", "hp": 0.521, "dp": 0.257, "ap": 0.221, "lh": 1.54, "la": 0.84, "ch": 6.0, "ca": 5.4, "kh": 2.3, "ka": 2.4, "why": "البنك الأهلي آخر 5: فوز و3 تعادل وخسارة · القناة آخر 5: 2 تعادل و3 خسارة البنك الأهلي يسجل 1.2 ويستقبل 1.1 في المباراة، والقناة يسجل 1.0 ويستقبل 1.5", "sh": null, "sa": null}]</script>
+.sv{font-size:11px;font-weight:800;text-align:center;direction:ltr}
+.strack{grid-area:tr;display:flex;height:6px;border-radius:6px;overflow:hidden;background:#102a1e}
+.strack .sh{background:var(--gold);height:100%}.strack .sa{background:var(--green);height:100%}
+.slab{grid-area:lb;font-size:9.5px;color:var(--mut);text-align:center}
+.srow .sv:first-child{grid-area:hv}.srow .sv:last-of-type{grid-area:av}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:9px;text-align:center;font-size:11px}
+.chip b{display:block;color:var(--mut);font-weight:600;font-size:10px;margin:3px 0}
+.chip .cv{font-weight:900;direction:ltr;font-size:12.5px}
+footer{border-top:1px solid var(--line);margin-top:26px;padding:18px 0;font-size:11px;color:var(--mut);text-align:center}
+.empty{color:var(--mut);font-size:12.5px;padding:16px;text-align:center}
+@media(max-width:520px){h1{font-size:19px}.brand{font-size:15px}.tm{min-width:64px;font-size:11px}}
+</style></head><body>
+<div class="top"><div class="topin"><div class="brand">كورة<span>لايف</span></div><nav class="nav"><a href="#/">الرئيسية</a><a href="#/leagues">الدوريات</a><a href="#/news">أخبار</a><a href="#/predictions">التوقعات</a></nav></div></div>
+<div class="wrap"><main id="app"></main>
+<footer>بيانات من ESPN و365Scores · بتوقيت القاهرة · التوقعات تحليلية مش ضمان<br>آخر تحديث: 2026-12-22 00:20</footer></div>
+<script id="site-data" type="application/json">{"built": "2026-12-22 00:20", "today": "2026-12-22", "leagues": [{"slug": "eng.1", "name": "الدوري الإنجليزي الممتاز"}, {"slug": "esp.1", "name": "الدوري الإسباني"}, {"slug": "ita.1", "name": "الدوري الإيطالي"}, {"slug": "ger.1", "name": "الدوري الألماني"}, {"slug": "fra.1", "name": "الدوري الفرنسي"}, {"slug": "uefa.champions", "name": "دوري أبطال أوروبا"}, {"slug": "uefa.europa", "name": "الدوري الأوروبي"}, {"slug": "uefa.europa.conf", "name": "دوري المؤتمر الأوروبي"}, {"slug": "ksa.1", "name": "الدوري السعودي"}, {"slug": "eng.fa", "name": "كأس إنجلترا"}, {"slug": "eng.league_cup", "name": "كأس الرابطة الإنجليزية"}, {"slug": "esp.copa_del_rey", "name": "كأس ملك إسبانيا"}, {"slug": "ita.coppa_italia", "name": "كأس إيطاليا"}, {"slug": "ger.dfb_pokal", "name": "كأس ألمانيا"}, {"slug": "ksa.kings.cup", "name": "كأس خادم الحرمين الشريفين"}, {"slug": "caf.champions", "name": "دوري أبطال أفريقيا"}, {"slug": "caf.confed", "name": "كأس الكونفدرالية الأفريقية"}, {"slug": "afc.champions", "name": "دوري أبطال آسيا"}, {"slug": "afc.cup", "name": "دوري أبطال آسيا ٢"}, {"slug": "ned.1", "name": "الدوري الهولندي"}, {"slug": "por.1", "name": "الدوري البرتغالي"}, {"slug": "tur.1", "name": "الدوري التركي"}, {"slug": "bel.1", "name": "الدوري البلجيكي"}, {"slug": "sco.1", "name": "الدوري الاسكتلندي"}, {"slug": "mex.1", "name": "الدوري المكسيكي"}, {"slug": "bra.1", "name": "الدوري البرازيلي"}, {"slug": "arg.1", "name": "الدوري الأرجنتيني"}, {"slug": "uefa.nations", "name": "دوري الأمم الأوروبية"}, {"slug": "uefa.super_cup", "name": "كأس السوبر الأوروبي"}, {"slug": "fifa.intercontinental_cup", "name": "كأس القارات للأندية"}, {"slug": "egy", "name": "الدوري المصري"}], "matches": [{"id": "401879202", "lg": "eng.1", "lgn": "الدوري الإنجليزي الممتاز", "h": "تشيلسي", "a": "أستون فيلا", "hid": "363", "aid": "362", "hl": "", "al": "", "hs": "0", "as": "2", "st": "post", "dt": "FT", "kick": "2026-12-21T22:00:00+02:00", "pr": {"hp": 0.403, "dp": 0.237, "ap": 0.36, "pick": "فوز تشيلسي", "score": "2-1", "conf": 9, "why": [], "chips": [6.3, 6.1, 2.4, 2.3], "stats": [["4.4", "2.6", 62.9, "مجموع الأهداف"], ["2.0", "0.8", 71.4, "الأهداف المسجلة"], ["2.4", "1.8", 57.1, "الأهداف المستقبلة"], ["47%", "46%", 50.8, "الاستحواذ"], ["14.4", "9.6", 60.0, "إجمالي التسديدات"], ["5.2", "2.4", 68.4, "على المرمى"], ["4.6", "5.0", 47.9, "خارج المرمى"], ["6.8", "3.0", 69.4, "ركنيات"], ["1.8", "2.2", 45.0, "بطاقات صفراء"]]}}, {"id": "401882765", "lg": "esp.1", "lgn": "الدوري الإسباني", "h": "أتلتيك بلباو", "a": "ريال بيتيس", "hid": "93", "aid": "244", "hl": "", "al": "", "hs": "2", "as": "1", "st": "post", "dt": "FT", "kick": "2026-12-21T22:00:00+02:00", "pr": {"hp": 0.464, "dp": 0.271, "ap": 0.265, "pick": "فوز أتلتيك بلباو", "score": "1-0", "conf": 13, "why": [], "chips": [6.0, 5.7, 2.2, 2.3], "stats": [["2.6", "2.6", 50.0, "مجموع الأهداف"], ["1.4", "1.4", 50.0, "الأهداف المسجلة"], ["1.2", "1.2", 50.0, "الأهداف المستقبلة"], ["49%", "49%", 49.9, "الاستحواذ"], ["14.0", "17.8", 44.0, "إجمالي التسديدات"], ["4.4", "6.6", 40.0, "على المرمى"], ["7.6", "6.2", 55.1, "خارج المرمى"], ["6.4", "4.8", 57.1, "ركنيات"], ["2.2", "1.6", 57.9, "بطاقات صفراء"]]}}, {"id": "401900900", "lg": "ksa.1", "lgn": "الدوري السعودي", "h": "الرياض", "a": "الهلال", "hid": "21965", "aid": "929", "hl": "", "al": "", "hs": "0", "as": "4", "st": "post", "dt": "FT", "kick": "2026-12-21T16:45:00+02:00", "pr": {"hp": 0.12, "dp": 0.166, "ap": 0.714, "pick": "فوز الهلال", "score": "0-2", "conf": 15, "why": [], "chips": [5.0, 6.9, 2.6, 2.1], "stats": [["4.4", "4.0", 52.4, "مجموع الأهداف"], ["1.2", "3.4", 26.1, "الأهداف المسجلة"], ["3.2", "0.6", 84.2, "الأهداف المستقبلة"], ["38%", "56%", 40.1, "الاستحواذ"], ["10.4", "20.0", 34.2, "إجمالي التسديدات"], ["2.6", "7.2", 26.5, "على المرمى"], ["4.6", "9.6", 32.4, "خارج المرمى"], ["3.2", "6.2", 34.0, "ركنيات"], ["2.2", "0.8", 73.3, "بطاقات صفراء"]]}}, {"id": "401900903", "lg": "ksa.1", "lgn": "الدوري السعودي", "h": "اتحاد جدة", "a": "الشباب", "hid": "2276", "aid": "793", "hl": "", "al": "", "hs": "4", "as": "4", "st": "post", "dt": "FT", "kick": "2026-12-21T19:00:00+02:00", "pr": {"hp": 0.467, "dp": 0.259, "ap": 0.274, "pick": "فوز اتحاد جدة", "score": "1-0", "conf": 12, "why": [], "chips": [6.2, 5.9, 2.2, 2.3], "stats": [["2.2", "2.8", 44.0, "مجموع الأهداف"], ["1.4", "1.0", 58.3, "الأهداف المسجلة"], ["0.8", "1.8", 30.8, "الأهداف المستقبلة"], ["49%", "51%", 48.8, "الاستحواذ"], ["14.8", "13.4", 52.5, "إجمالي التسديدات"], ["4.6", "4.8", 48.9, "على المرمى"], ["4.8", "4.6", 51.1, "خارج المرمى"], ["4.6", "6.8", 40.4, "ركنيات"], ["2.6", "1.4", 65.0, "بطاقات صفراء"]]}}, {"id": "401885360", "lg": "por.1", "lgn": "الدوري البرتغالي", "h": "ريو آفي", "a": "بنفيكا", "hid": "3822", "aid": "1929", "hl": "", "al": "", "hs": "2", "as": "5", "st": "post", "dt": "FT", "kick": "2026-12-21T20:45:00+02:00", "pr": {"hp": 0.133, "dp": 0.154, "ap": 0.713, "pick": "فوز بنفيكا", "score": "0-2", "conf": 10, "why": [], "chips": [5.4, 7.5, 2.6, 2.2], "stats": [["2.6", "4.2", 38.2, "مجموع الأهداف"], ["0.4", "3.6", 10.0, "الأهداف المسجلة"], ["2.2", "0.6", 78.6, "الأهداف المستقبلة"], ["42%", "65%", 39.2, "الاستحواذ"], ["6.6", "21.0", 23.9, "إجمالي التسديدات"], ["1.8", "8.4", 17.6, "على المرمى"], ["3.4", "7.0", 32.7, "خارج المرمى"], ["3.0", "6.8", 30.6, "ركنيات"], ["1.4", "1.4", 50.0, "بطاقات صفراء"]]}}, {"id": "401885362", "lg": "por.1", "lgn": "الدوري البرتغالي", "h": "فاماليكاو", "a": "بورتو", "hid": "12698", "aid": "437", "hl": "", "al": "", "hs": "3", "as": "4", "st": "in", "dt": "71'", "kick": "2026-12-21T22:45:00+02:00", "pr": {"hp": 0.218, "dp": 0.236, "ap": 0.547, "pick": "فوز بورتو", "score": "0-1", "conf": 12, "why": [], "chips": [5.7, 6.7, 2.4, 2.1], "stats": [["2.0", "2.4", 45.5, "مجموع الأهداف"], ["0.8", "2.2", 26.7, "الأهداف المسجلة"], ["1.2", "0.2", 85.7, "الأهداف المستقبلة"], ["60%", "54%", 52.5, "الاستحواذ"], ["10.0", "15.0", 40.0, "إجمالي التسديدات"], ["2.8", "6.6", 29.8, "على المرمى"], ["4.4", "4.8", 47.8, "خارج المرمى"], ["6.2", "7.0", 47.0, "ركنيات"], ["2.0", "0.4", 83.3, "بطاقات صفراء"]]}}, {"id": "401885363", "lg": "por.1", "lgn": "الدوري البرتغالي", "h": "براغا", "a": "أكاديميكو دي فيزيو", "hid": "2994", "aid": "21607", "hl": "", "al": "", "hs": "0", "as": "0", "st": "pre", "dt": "Scheduled", "kick": "2026-12-22T20:45:00+02:00", "pr": {"hp": 0.44, "dp": 0.277, "ap": 0.283, "pick": "فوز براغا", "score": "1-0", "conf": 13, "why": [], "chips": [5.8, 5.4, 2.2, 2.3], "stats": [["2.4", "2.6", 48.0, "مجموع الأهداف"], ["1.4", "1.0", 58.3, "الأهداف المسجلة"], ["1.0", "1.6", 38.5, "الأهداف المستقبلة"], ["61%", "48%", 56.0, "الاستحواذ"], ["13.4", "9.2", 59.3, "إجمالي التسديدات"], ["5.0", "2.8", 64.1, "على المرمى"], ["4.8", "4.8", 50.0, "خارج المرمى"], ["3.8", "2.6", 59.4, "ركنيات"], ["1.8", "2.6", 40.9, "بطاقات صفراء"]]}}, {"id": "401885358", "lg": "por.1", "lgn": "الدوري البرتغالي", "h": "سبورتينج لشبونة", "a": "إستوريل", "hid": "2250", "aid": "12216", "hl": "", "al": "", "hs": "0", "as": "0", "st": "pre", "dt": "Scheduled", "kick": "2026-12-22T22:45:00+02:00", "pr": {"hp": 0.7, "dp": 0.182, "ap": 0.118, "pick": "فوز سبورتينج لشبونة", "score": "2-0", "conf": 15, "why": [], "chips": [6.8, 4.8, 2.1, 2.4], "stats": [["3.8", "1.8", 67.9, "مجموع الأهداف"], ["2.8", "0.4", 87.5, "الأهداف المسجلة"], ["1.0", "1.4", 41.7, "الأهداف المستقبلة"], ["60%", "45%", 56.9, "الاستحواذ"], ["13.6", "12.6", 51.9, "إجمالي التسديدات"], ["6.6", "4.8", 57.9, "على المرمى"], ["4.8", "5.0", 49.0, "خارج المرمى"], ["5.4", "5.0", 51.9, "ركنيات"], ["2.0", "2.0", 50.0, "بطاقات صفراء"]]}}, {"id": "401888220", "lg": "tur.1", "lgn": "الدوري التركي", "h": "طرابزون سبور", "a": "كوجالي سبور", "hid": "997", "aid": "995", "hl": "", "al": "", "hs": "0", "as": "1", "st": "post", "dt": "FT", "kick": "2026-12-21T19:00:00+02:00", "pr": {"hp": 0.474, "dp": 0.303, "ap": 0.223, "pick": "فوز طرابزون سبور", "score": "1-0", "conf": 19, "why": [], "chips": [6.2, 5.2, 2.1, 2.2], "stats": [["2.8", "1.8", 60.9, "مجموع الأهداف"], ["1.8", "1.0", 64.3, "الأهداف المسجلة"], ["1.0", "0.8", 55.6, "الأهداف المستقبلة"], ["59%", "46%", 55.7, "الاستحواذ"], ["15.6", "11.0", 58.6, "إجمالي التسديدات"], ["7.0", "3.8", 64.8, "على المرمى"], ["5.0", "4.0", 55.6, "خارج المرمى"], ["6.6", "3.2", 67.3, "ركنيات"], ["2.4", "1.4", 63.2, "بطاقات صفراء"]]}}, {"id": "", "lg": "egy", "lgn": "الدوري المصري", "h": "بترول أسيوط", "a": "إنبي", "hid": "12254", "aid": "8300", "hl": "", "al": "", "hs": null, "as": null, "st": "pre", "dt": "Scheduled", "kick": "2026-12-22T17:00:00+02:00", "pr": {"hp": 0.436, "dp": 0.263, "ap": 0.3, "pick": "فوز بترول أسيوط", "score": "1-0", "conf": 11, "why": [], "chips": [5.8, 5.6, 2.3, 2.3], "stats": null}}, {"id": "", "lg": "egy", "lgn": "الدوري المصري", "h": "أبوقير للأسمدة", "a": "وادي دجلة", "hid": "19480", "aid": "8311", "hl": "", "al": "", "hs": null, "as": null, "st": "pre", "dt": "Scheduled", "kick": "2026-12-22T17:00:00+02:00", "pr": {"hp": 0.436, "dp": 0.263, "ap": 0.3, "pick": "فوز أبوقير للأسمدة", "score": "1-0", "conf": 11, "why": [], "chips": [5.8, 5.6, 2.3, 2.3], "stats": null}}, {"id": "", "lg": "egy", "lgn": "الدوري المصري", "h": "غزل المحلة", "a": "المقاولون العرب", "hid": "8610", "aid": "8310", "hl": "", "al": "", "hs": null, "as": null, "st": "pre", "dt": "Scheduled", "kick": "2026-12-22T20:00:00+02:00", "pr": {"hp": 0.436, "dp": 0.263, "ap": 0.3, "pick": "فوز غزل المحلة", "score": "1-0", "conf": 11, "why": [], "chips": [5.8, 5.6, 2.3, 2.3], "stats": null}}, {"id": "", "lg": "egy", "lgn": "الدوري المصري", "h": "البنك الأهلي", "a": "القناة", "hid": "50527", "aid": "12252", "hl": "", "al": "", "hs": null, "as": null, "st": "pre", "dt": "Scheduled", "kick": "2026-12-22T20:00:00+02:00", "pr": {"hp": 0.436, "dp": 0.263, "ap": 0.3, "pick": "فوز البنك الأهلي", "score": "1-0", "conf": 11, "why": [], "chips": [5.8, 5.6, 2.3, 2.3], "stats": null}}], "tables": {"eng.1": [{"id": "359", "n": "أرسنال", "gp": 16.0, "w": 11.0, "d": 4.0, "l": 1.0, "gf": 28.0, "ga": 14.0, "pts": 37.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png"}, {"id": "382", "n": "مانشستر سيتي", "gp": 16.0, "w": 9.0, "d": 4.0, "l": 3.0, "gf": 32.0, "ga": 21.0, "pts": 31.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png"}, {"id": "331", "n": "برايتون", "gp": 16.0, "w": 9.0, "d": 3.0, "l": 4.0, "gf": 32.0, "ga": 11.0, "pts": 30.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/331.png"}, {"id": "364", "n": "ليفربول", "gp": 16.0, "w": 8.0, "d": 5.0, "l": 3.0, "gf": 23.0, "ga": 16.0, "pts": 29.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png"}, {"id": "357", "n": "ليدز يونايتد", "gp": 16.0, "w": 7.0, "d": 6.0, "l": 3.0, "gf": 22.0, "ga": 12.0, "pts": 27.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/357.png"}, {"id": "337", "n": "برينتفورد", "gp": 16.0, "w": 6.0, "d": 7.0, "l": 3.0, "gf": 29.0, "ga": 17.0, "pts": 25.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/337.png"}, {"id": "362", "n": "أستون فيلا", "gp": 16.0, "w": 6.0, "d": 7.0, "l": 3.0, "gf": 29.0, "ga": 23.0, "pts": 25.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/362.png"}, {"id": "361", "n": "نيوكاسل يونايتد", "gp": 16.0, "w": 7.0, "d": 4.0, "l": 5.0, "gf": 25.0, "ga": 21.0, "pts": 25.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/361.png"}, {"id": "306", "n": "Hull City", "gp": 16.0, "w": 6.0, "d": 6.0, "l": 4.0, "gf": 22.0, "ga": 16.0, "pts": 24.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/306.png"}, {"id": "363", "n": "تشيلسي", "gp": 16.0, "w": 7.0, "d": 2.0, "l": 7.0, "gf": 30.0, "ga": 29.0, "pts": 23.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png"}, {"id": "349", "n": "AFC Bournemouth", "gp": 16.0, "w": 6.0, "d": 5.0, "l": 5.0, "gf": 22.0, "ga": 22.0, "pts": 23.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/349.png"}, {"id": "367", "n": "توتنهام", "gp": 16.0, "w": 5.0, "d": 5.0, "l": 6.0, "gf": 17.0, "ga": 17.0, "pts": 20.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/367.png"}, {"id": "393", "n": "نوتينجهام فورست", "gp": 16.0, "w": 4.0, "d": 6.0, "l": 6.0, "gf": 17.0, "ga": 21.0, "pts": 18.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/393.png"}, {"id": "368", "n": "إيفرتون", "gp": 16.0, "w": 4.0, "d": 6.0, "l": 6.0, "gf": 18.0, "ga": 23.0, "pts": 18.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/368.png"}, {"id": "388", "n": "Coventry City", "gp": 16.0, "w": 5.0, "d": 1.0, "l": 10.0, "gf": 17.0, "ga": 34.0, "pts": 16.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/388.png"}, {"id": "366", "n": "سندرلاند", "gp": 16.0, "w": 3.0, "d": 5.0, "l": 8.0, "gf": 14.0, "ga": 25.0, "pts": 14.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/366.png"}, {"id": "370", "n": "فولهام", "gp": 16.0, "w": 2.0, "d": 7.0, "l": 7.0, "gf": 15.0, "ga": 23.0, "pts": 13.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/370.png"}, {"id": "384", "n": "كريستال بالاس", "gp": 16.0, "w": 3.0, "d": 3.0, "l": 10.0, "gf": 22.0, "ga": 38.0, "pts": 12.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/384.png"}, {"id": "373", "n": "إبسويتش تاون", "gp": 16.0, "w": 3.0, "d": 3.0, "l": 10.0, "gf": 18.0, "ga": 35.0, "pts": 12.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/373.png"}, {"id": "360", "n": "مانشستر يونايتد", "gp": 16.0, "w": 2.0, "d": 5.0, "l": 9.0, "gf": 21.0, "ga": 35.0, "pts": 11.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png"}], "esp.1": [{"id": "83", "n": "برشلونة", "gp": 18.0, "w": 17.0, "d": 0.0, "l": 1.0, "gf": 71.0, "ga": 18.0, "pts": 51.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png"}, {"id": "86", "n": "ريال مدريد", "gp": 18.0, "w": 14.0, "d": 1.0, "l": 3.0, "gf": 47.0, "ga": 14.0, "pts": 43.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png"}, {"id": "1068", "n": "أتلتيكو مدريد", "gp": 18.0, "w": 12.0, "d": 2.0, "l": 4.0, "gf": 39.0, "ga": 22.0, "pts": 38.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png"}, {"id": "244", "n": "ريال بيتيس", "gp": 17.0, "w": 9.0, "d": 4.0, "l": 4.0, "gf": 29.0, "ga": 25.0, "pts": 31.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/244.png"}, {"id": "243", "n": "إشبيلية", "gp": 17.0, "w": 8.0, "d": 5.0, "l": 4.0, "gf": 32.0, "ga": 23.0, "pts": 29.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/243.png"}, {"id": "93", "n": "أتلتيك بلباو", "gp": 17.0, "w": 7.0, "d": 6.0, "l": 4.0, "gf": 28.0, "ga": 18.0, "pts": 27.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/93.png"}, {"id": "102", "n": "فياريال", "gp": 17.0, "w": 8.0, "d": 3.0, "l": 6.0, "gf": 29.0, "ga": 21.0, "pts": 27.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/102.png"}, {"id": "89", "n": "ريال سوسييداد", "gp": 18.0, "w": 8.0, "d": 1.0, "l": 9.0, "gf": 28.0, "ga": 37.0, "pts": 25.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/89.png"}, {"id": "96", "n": "ألافيس", "gp": 17.0, "w": 6.0, "d": 6.0, "l": 5.0, "gf": 27.0, "ga": 24.0, "pts": 24.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/96.png"}, {"id": "88", "n": "إسبانيول", "gp": 17.0, "w": 5.0, "d": 6.0, "l": 6.0, "gf": 19.0, "ga": 17.0, "pts": 21.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/88.png"}, {"id": "101", "n": "رايو فاييكانو", "gp": 17.0, "w": 6.0, "d": 3.0, "l": 8.0, "gf": 21.0, "ga": 32.0, "pts": 21.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/101.png"}, {"id": "87", "n": "Racing Santander", "gp": 17.0, "w": 6.0, "d": 3.0, "l": 8.0, "gf": 25.0, "ga": 40.0, "pts": 21.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/87.png"}, {"id": "90", "n": "Deportivo", "gp": 17.0, "w": 4.0, "d": 7.0, "l": 6.0, "gf": 20.0, "ga": 27.0, "pts": 19.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/90.png"}, {"id": "97", "n": "أوساسونا", "gp": 17.0, "w": 5.0, "d": 4.0, "l": 8.0, "gf": 17.0, "ga": 32.0, "pts": 19.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/97.png"}, {"id": "94", "n": "فالنسيا", "gp": 17.0, "w": 4.0, "d": 5.0, "l": 8.0, "gf": 15.0, "ga": 25.0, "pts": 17.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png"}, {"id": "2922", "n": "خيتافي", "gp": 17.0, "w": 4.0, "d": 4.0, "l": 9.0, "gf": 9.0, "ga": 26.0, "pts": 16.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2922.png"}, {"id": "85", "n": "سيلتا فيجو", "gp": 17.0, "w": 2.0, "d": 8.0, "l": 7.0, "gf": 14.0, "ga": 21.0, "pts": 14.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/85.png"}, {"id": "1538", "n": "ليفانتي", "gp": 17.0, "w": 2.0, "d": 7.0, "l": 8.0, "gf": 22.0, "ga": 31.0, "pts": 13.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1538.png"}, {"id": "3751", "n": "إلتشي", "gp": 17.0, "w": 2.0, "d": 6.0, "l": 9.0, "gf": 17.0, "ga": 28.0, "pts": 12.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3751.png"}, {"id": "99", "n": "Málaga", "gp": 17.0, "w": 0.0, "d": 5.0, "l": 12.0, "gf": 15.0, "ga": 43.0, "pts": 5.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/99.png"}], "ita.1": [{"id": "112", "n": "لاتسيو", "gp": 16.0, "w": 13.0, "d": 3.0, "l": 0.0, "gf": 40.0, "ga": 15.0, "pts": 42.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/112.png"}, {"id": "110", "n": "إنتر ميلان", "gp": 16.0, "w": 11.0, "d": 4.0, "l": 1.0, "gf": 48.0, "ga": 25.0, "pts": 37.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/110.png"}, {"id": "103", "n": "ميلان", "gp": 16.0, "w": 10.0, "d": 5.0, "l": 1.0, "gf": 32.0, "ga": 16.0, "pts": 35.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/103.png"}, {"id": "104", "n": "AS Roma", "gp": 16.0, "w": 10.0, "d": 3.0, "l": 3.0, "gf": 41.0, "ga": 17.0, "pts": 33.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/104.png"}, {"id": "2572", "n": "كومو", "gp": 16.0, "w": 10.0, "d": 3.0, "l": 3.0, "gf": 26.0, "ga": 14.0, "pts": 33.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2572.png"}, {"id": "111", "n": "يوفنتوس", "gp": 16.0, "w": 8.0, "d": 3.0, "l": 5.0, "gf": 27.0, "ga": 17.0, "pts": 27.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/111.png"}, {"id": "4057", "n": "فروزينوني", "gp": 16.0, "w": 8.0, "d": 3.0, "l": 5.0, "gf": 37.0, "ga": 32.0, "pts": 27.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/4057.png"}, {"id": "107", "n": "بولونيا", "gp": 16.0, "w": 7.0, "d": 4.0, "l": 5.0, "gf": 22.0, "ga": 18.0, "pts": 25.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/107.png"}, {"id": "105", "n": "أتالانتا", "gp": 16.0, "w": 6.0, "d": 5.0, "l": 5.0, "gf": 30.0, "ga": 29.0, "pts": 23.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/105.png"}, {"id": "114", "n": "نابولي", "gp": 16.0, "w": 5.0, "d": 6.0, "l": 5.0, "gf": 22.0, "ga": 18.0, "pts": 21.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/114.png"}, {"id": "239", "n": "تورينو", "gp": 16.0, "w": 5.0, "d": 4.0, "l": 7.0, "gf": 22.0, "ga": 25.0, "pts": 19.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/239.png"}, {"id": "4007", "n": "مونزا", "gp": 16.0, "w": 6.0, "d": 1.0, "l": 9.0, "gf": 26.0, "ga": 31.0, "pts": 19.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/4007.png"}, {"id": "2925", "n": "كالياري", "gp": 16.0, "w": 5.0, "d": 2.0, "l": 9.0, "gf": 11.0, "ga": 22.0, "pts": 17.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2925.png"}, {"id": "3263", "n": "جنوى", "gp": 16.0, "w": 5.0, "d": 2.0, "l": 9.0, "gf": 15.0, "ga": 27.0, "pts": 17.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3263.png"}, {"id": "3997", "n": "ساسولو", "gp": 16.0, "w": 4.0, "d": 3.0, "l": 9.0, "gf": 22.0, "ga": 34.0, "pts": 15.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3997.png"}, {"id": "113", "n": "ليتشي", "gp": 16.0, "w": 4.0, "d": 1.0, "l": 11.0, "gf": 15.0, "ga": 33.0, "pts": 13.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/113.png"}, {"id": "109", "n": "فيورنتينا", "gp": 16.0, "w": 3.0, "d": 3.0, "l": 10.0, "gf": 21.0, "ga": 34.0, "pts": 12.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/109.png"}, {"id": "118", "n": "أودينيزي", "gp": 16.0, "w": 3.0, "d": 3.0, "l": 10.0, "gf": 18.0, "ga": 33.0, "pts": 12.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/118.png"}, {"id": "17530", "n": "Venezia", "gp": 16.0, "w": 3.0, "d": 2.0, "l": 11.0, "gf": 11.0, "ga": 28.0, "pts": 11.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/17530.png"}, {"id": "115", "n": "بارما", "gp": 16.0, "w": 3.0, "d": 2.0, "l": 11.0, "gf": 12.0, "ga": 30.0, "pts": 11.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/115.png"}], "ger.1": [{"id": "131", "n": "باير ليفركوزن", "gp": 14.0, "w": 10.0, "d": 1.0, "l": 3.0, "gf": 36.0, "ga": 20.0, "pts": 31.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/131.png"}, {"id": "126", "n": "فرايبورج", "gp": 14.0, "w": 9.0, "d": 3.0, "l": 2.0, "gf": 30.0, "ga": 15.0, "pts": 30.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/126.png"}, {"id": "124", "n": "بوروسيا دورتموند", "gp": 14.0, "w": 9.0, "d": 3.0, "l": 2.0, "gf": 23.0, "ga": 13.0, "pts": 30.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/124.png"}, {"id": "132", "n": "بايرن ميونخ", "gp": 14.0, "w": 8.0, "d": 5.0, "l": 1.0, "gf": 34.0, "ga": 13.0, "pts": 29.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/132.png"}, {"id": "11420", "n": "لايبزيج", "gp": 14.0, "w": 8.0, "d": 1.0, "l": 5.0, "gf": 38.0, "ga": 23.0, "pts": 25.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/11420.png"}, {"id": "3841", "n": "أوجسبورج", "gp": 14.0, "w": 6.0, "d": 3.0, "l": 5.0, "gf": 34.0, "ga": 27.0, "pts": 21.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3841.png"}, {"id": "10388", "n": "SV Elversberg", "gp": 14.0, "w": 6.0, "d": 2.0, "l": 6.0, "gf": 27.0, "ga": 28.0, "pts": 20.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/10388.png"}, {"id": "125", "n": "أينتراخت فرانكفورت", "gp": 14.0, "w": 5.0, "d": 5.0, "l": 4.0, "gf": 23.0, "ga": 29.0, "pts": 20.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/125.png"}, {"id": "7911", "n": "هوفنهايم", "gp": 14.0, "w": 6.0, "d": 1.0, "l": 7.0, "gf": 25.0, "ga": 25.0, "pts": 19.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7911.png"}, {"id": "137", "n": "فيردر بريمن", "gp": 14.0, "w": 5.0, "d": 4.0, "l": 5.0, "gf": 25.0, "ga": 25.0, "pts": 19.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/137.png"}, {"id": "122", "n": "FC Cologne", "gp": 14.0, "w": 4.0, "d": 5.0, "l": 5.0, "gf": 22.0, "ga": 20.0, "pts": 17.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/122.png"}, {"id": "2950", "n": "ماينز", "gp": 14.0, "w": 5.0, "d": 2.0, "l": 7.0, "gf": 27.0, "ga": 30.0, "pts": 17.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2950.png"}, {"id": "134", "n": "شتوتجارت", "gp": 14.0, "w": 5.0, "d": 2.0, "l": 7.0, "gf": 22.0, "ga": 25.0, "pts": 17.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/134.png"}, {"id": "127", "n": "Hamburg SV", "gp": 14.0, "w": 5.0, "d": 2.0, "l": 7.0, "gf": 14.0, "ga": 29.0, "pts": 17.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/127.png"}, {"id": "3307", "n": "SC Paderborn 07", "gp": 14.0, "w": 3.0, "d": 4.0, "l": 7.0, "gf": 19.0, "ga": 24.0, "pts": 13.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3307.png"}, {"id": "133", "n": "Schalke 04", "gp": 14.0, "w": 3.0, "d": 4.0, "l": 7.0, "gf": 11.0, "ga": 22.0, "pts": 13.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/133.png"}, {"id": "598", "n": "1. FC Union Berlin", "gp": 14.0, "w": 1.0, "d": 4.0, "l": 9.0, "gf": 12.0, "ga": 37.0, "pts": 7.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/598.png"}, {"id": "268", "n": "بوروسيا مونشنغلادباخ", "gp": 14.0, "w": 1.0, "d": 3.0, "l": 10.0, "gf": 19.0, "ga": 36.0, "pts": 6.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/268.png"}], "fra.1": [{"id": "160", "n": "باريس سان جيرمان", "gp": 14.0, "w": 11.0, "d": 2.0, "l": 1.0, "gf": 31.0, "ga": 12.0, "pts": 35.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/160.png"}, {"id": "176", "n": "مارسيليا", "gp": 14.0, "w": 9.0, "d": 0.0, "l": 5.0, "gf": 29.0, "ga": 18.0, "pts": 27.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/176.png"}, {"id": "6851", "n": "Paris FC", "gp": 14.0, "w": 7.0, "d": 3.0, "l": 4.0, "gf": 21.0, "ga": 13.0, "pts": 24.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6851.png"}, {"id": "167", "n": "ليون", "gp": 14.0, "w": 7.0, "d": 2.0, "l": 5.0, "gf": 20.0, "ga": 15.0, "pts": 23.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/167.png"}, {"id": "174", "n": "AS Monaco", "gp": 14.0, "w": 6.0, "d": 5.0, "l": 3.0, "gf": 21.0, "ga": 18.0, "pts": 23.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/174.png"}, {"id": "169", "n": "Stade Rennais", "gp": 14.0, "w": 7.0, "d": 2.0, "l": 5.0, "gf": 32.0, "ga": 30.0, "pts": 23.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/169.png"}, {"id": "166", "n": "ليل", "gp": 14.0, "w": 6.0, "d": 4.0, "l": 4.0, "gf": 16.0, "ga": 13.0, "pts": 22.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/166.png"}, {"id": "273", "n": "Lorient", "gp": 14.0, "w": 6.0, "d": 4.0, "l": 4.0, "gf": 14.0, "ga": 11.0, "pts": 22.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/273.png"}, {"id": "6997", "n": "Brest", "gp": 14.0, "w": 6.0, "d": 3.0, "l": 5.0, "gf": 23.0, "ga": 17.0, "pts": 21.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6997.png"}, {"id": "175", "n": "Lens", "gp": 14.0, "w": 6.0, "d": 2.0, "l": 6.0, "gf": 25.0, "ga": 20.0, "pts": 20.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/175.png"}, {"id": "2502", "n": "Nice", "gp": 14.0, "w": 6.0, "d": 2.0, "l": 6.0, "gf": 22.0, "ga": 19.0, "pts": 20.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2502.png"}, {"id": "179", "n": "Toulouse", "gp": 14.0, "w": 4.0, "d": 6.0, "l": 4.0, "gf": 20.0, "ga": 20.0, "pts": 18.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/179.png"}, {"id": "2697", "n": "Le Mans", "gp": 14.0, "w": 3.0, "d": 6.0, "l": 5.0, "gf": 17.0, "ga": 24.0, "pts": 15.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2697.png"}, {"id": "170", "n": "Troyes", "gp": 14.0, "w": 4.0, "d": 2.0, "l": 8.0, "gf": 13.0, "ga": 24.0, "pts": 14.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/170.png"}, {"id": "180", "n": "Strasbourg", "gp": 14.0, "w": 4.0, "d": 1.0, "l": 9.0, "gf": 21.0, "ga": 27.0, "pts": 13.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/180.png"}, {"id": "172", "n": "AJ Auxerre", "gp": 14.0, "w": 3.0, "d": 4.0, "l": 7.0, "gf": 16.0, "ga": 29.0, "pts": 13.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/172.png"}, {"id": "7868", "n": "Angers", "gp": 14.0, "w": 3.0, "d": 2.0, "l": 9.0, "gf": 13.0, "ga": 30.0, "pts": 11.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7868.png"}, {"id": "3236", "n": "Le Havre AC", "gp": 14.0, "w": 2.0, "d": 2.0, "l": 10.0, "gf": 14.0, "ga": 28.0, "pts": 8.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3236.png"}], "uefa.champions": [{"id": "86", "n": "ريال مدريد", "gp": 6.0, "w": 6.0, "d": 0.0, "l": 0.0, "gf": 22.0, "ga": 10.0, "pts": 18.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png"}, {"id": "83", "n": "برشلونة", "gp": 6.0, "w": 5.0, "d": 0.0, "l": 1.0, "gf": 20.0, "ga": 8.0, "pts": 15.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png"}, {"id": "160", "n": "باريس سان جيرمان", "gp": 6.0, "w": 4.0, "d": 2.0, "l": 0.0, "gf": 23.0, "ga": 8.0, "pts": 14.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/160.png"}, {"id": "2572", "n": "كومو", "gp": 6.0, "w": 4.0, "d": 1.0, "l": 1.0, "gf": 20.0, "ga": 6.0, "pts": 13.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2572.png"}, {"id": "244", "n": "ريال بيتيس", "gp": 6.0, "w": 4.0, "d": 1.0, "l": 1.0, "gf": 10.0, "ga": 6.0, "pts": 13.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/244.png"}, {"id": "124", "n": "بوروسيا دورتموند", "gp": 6.0, "w": 4.0, "d": 1.0, "l": 1.0, "gf": 10.0, "ga": 7.0, "pts": 13.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/124.png"}, {"id": "364", "n": "ليفربول", "gp": 6.0, "w": 4.0, "d": 0.0, "l": 2.0, "gf": 18.0, "ga": 12.0, "pts": 12.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png"}, {"id": "2250", "n": "سبورتينج لشبونة", "gp": 6.0, "w": 3.0, "d": 2.0, "l": 1.0, "gf": 10.0, "ga": 6.0, "pts": 11.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2250.png"}, {"id": "359", "n": "أرسنال", "gp": 6.0, "w": 3.0, "d": 2.0, "l": 1.0, "gf": 11.0, "ga": 8.0, "pts": 11.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png"}, {"id": "362", "n": "أستون فيلا", "gp": 6.0, "w": 3.0, "d": 1.0, "l": 2.0, "gf": 13.0, "ga": 8.0, "pts": 10.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/362.png"}, {"id": "382", "n": "مانشستر سيتي", "gp": 6.0, "w": 3.0, "d": 1.0, "l": 2.0, "gf": 15.0, "ga": 11.0, "pts": 10.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png"}, {"id": "432", "n": "غلطة سراي", "gp": 6.0, "w": 3.0, "d": 1.0, "l": 2.0, "gf": 12.0, "ga": 12.0, "pts": 10.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/432.png"}, {"id": "110", "n": "إنتر ميلان", "gp": 6.0, "w": 3.0, "d": 0.0, "l": 3.0, "gf": 11.0, "ga": 8.0, "pts": 9.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/110.png"}, {"id": "437", "n": "بورتو", "gp": 6.0, "w": 3.0, "d": 0.0, "l": 3.0, "gf": 9.0, "ga": 8.0, "pts": 9.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/437.png"}, {"id": "570", "n": "كلوب بروج", "gp": 6.0, "w": 3.0, "d": 0.0, "l": 3.0, "gf": 12.0, "ga": 12.0, "pts": 9.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/570.png"}, {"id": "102", "n": "فياريال", "gp": 6.0, "w": 3.0, "d": 0.0, "l": 3.0, "gf": 13.0, "ga": 16.0, "pts": 9.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/102.png"}, {"id": "436", "n": "فنربخشة", "gp": 6.0, "w": 2.0, "d": 3.0, "l": 1.0, "gf": 9.0, "ga": 13.0, "pts": 9.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/436.png"}, {"id": "132", "n": "بايرن ميونخ", "gp": 6.0, "w": 2.0, "d": 2.0, "l": 2.0, "gf": 16.0, "ga": 12.0, "pts": 8.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/132.png"}, {"id": "1068", "n": "أتلتيكو مدريد", "gp": 6.0, "w": 2.0, "d": 2.0, "l": 2.0, "gf": 7.0, "ga": 6.0, "pts": 8.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png"}, {"id": "360", "n": "مانشستر يونايتد", "gp": 6.0, "w": 2.0, "d": 2.0, "l": 2.0, "gf": 11.0, "ga": 11.0, "pts": 8.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png"}, {"id": "493", "n": "شاختار دونيتسك", "gp": 6.0, "w": 2.0, "d": 1.0, "l": 3.0, "gf": 7.0, "ga": 5.0, "pts": 7.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/493.png"}, {"id": "4411", "n": "LASK Linz", "gp": 6.0, "w": 2.0, "d": 1.0, "l": 3.0, "gf": 12.0, "ga": 12.0, "pts": 7.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/4411.png"}, {"id": "134", "n": "شتوتجارت", "gp": 6.0, "w": 2.0, "d": 1.0, "l": 3.0, "gf": 7.0, "ga": 7.0, "pts": 7.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/134.png"}, {"id": "510", "n": "Viking FK", "gp": 6.0, "w": 2.0, "d": 1.0, "l": 3.0, "gf": 12.0, "ga": 14.0, "pts": 7.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/510.png"}, {"id": "114", "n": "نابولي", "gp": 6.0, "w": 2.0, "d": 1.0, "l": 3.0, "gf": 10.0, "ga": 14.0, "pts": 7.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/114.png"}, {"id": "11420", "n": "لايبزيج", "gp": 6.0, "w": 2.0, "d": 1.0, "l": 3.0, "gf": 9.0, "ga": 13.0, "pts": 7.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/11420.png"}, {"id": "166", "n": "ليل", "gp": 6.0, "w": 2.0, "d": 1.0, "l": 3.0, "gf": 7.0, "ga": 11.0, "pts": 7.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/166.png"}, {"id": "2980", "n": "بودو جليمت", "gp": 6.0, "w": 2.0, "d": 1.0, "l": 3.0, "gf": 5.0, "ga": 13.0, "pts": 7.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2980.png"}, {"id": "104", "n": "AS Roma", "gp": 6.0, "w": 1.0, "d": 3.0, "l": 2.0, "gf": 12.0, "ga": 10.0, "pts": 6.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/104.png"}, {"id": "175", "n": "Lens", "gp": 6.0, "w": 2.0, "d": 0.0, "l": 4.0, "gf": 9.0, "ga": 19.0, "pts": 6.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/175.png"}, {"id": "148", "n": "بي إس في", "gp": 6.0, "w": 1.0, "d": 2.0, "l": 3.0, "gf": 5.0, "ga": 10.0, "pts": 5.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/148.png"}, {"id": "494", "n": "سلافيا براغ", "gp": 6.0, "w": 1.0, "d": 1.0, "l": 4.0, "gf": 10.0, "ga": 13.0, "pts": 4.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/494.png"}, {"id": "887", "n": "AEK Athens", "gp": 6.0, "w": 1.0, "d": 1.0, "l": 4.0, "gf": 8.0, "ga": 15.0, "pts": 4.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/887.png"}, {"id": "142", "n": "Feyenoord Rotterdam", "gp": 6.0, "w": 1.0, "d": 0.0, "l": 5.0, "gf": 6.0, "ga": 15.0, "pts": 3.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/142.png"}, {"id": "21922", "n": "Sabah FK", "gp": 6.0, "w": 1.0, "d": 0.0, "l": 5.0, "gf": 7.0, "ga": 18.0, "pts": 3.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21922.png"}, {"id": "521", "n": "Slovan Bratislava", "gp": 6.0, "w": 0.0, "d": 0.0, "l": 6.0, "gf": 1.0, "ga": 22.0, "pts": 0.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/521.png"}], "ksa.1": [{"id": "929", "n": "الهلال", "gp": 16.0, "w": 14.0, "d": 1.0, "l": 1.0, "gf": 45.0, "ga": 12.0, "pts": 43.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/929.png"}, {"id": "817", "n": "النصر", "gp": 16.0, "w": 13.0, "d": 1.0, "l": 2.0, "gf": 37.0, "ga": 17.0, "pts": 40.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/817.png"}, {"id": "22022", "n": "القادسية", "gp": 16.0, "w": 12.0, "d": 1.0, "l": 3.0, "gf": 42.0, "ga": 15.0, "pts": 37.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/22022.png"}, {"id": "8346", "n": "أهلي جدة", "gp": 16.0, "w": 11.0, "d": 1.0, "l": 4.0, "gf": 40.0, "ga": 24.0, "pts": 34.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/8346.png"}, {"id": "2276", "n": "اتحاد جدة", "gp": 16.0, "w": 9.0, "d": 6.0, "l": 1.0, "gf": 31.0, "ga": 18.0, "pts": 33.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2276.png"}, {"id": "793", "n": "الشباب", "gp": 16.0, "w": 6.0, "d": 6.0, "l": 4.0, "gf": 31.0, "ga": 23.0, "pts": 24.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/793.png"}, {"id": "130899", "n": "Neom SC", "gp": 16.0, "w": 7.0, "d": 2.0, "l": 7.0, "gf": 21.0, "ga": 18.0, "pts": 23.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/130899.png"}, {"id": "22028", "n": "الخلود", "gp": 16.0, "w": 6.0, "d": 5.0, "l": 5.0, "gf": 27.0, "ga": 32.0, "pts": 23.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/22028.png"}, {"id": "8363", "n": "الاتفاق", "gp": 16.0, "w": 6.0, "d": 4.0, "l": 6.0, "gf": 22.0, "ga": 25.0, "pts": 22.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/8363.png"}, {"id": "131746", "n": "Al Diriyah", "gp": 16.0, "w": 5.0, "d": 5.0, "l": 6.0, "gf": 18.0, "ga": 20.0, "pts": 20.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/131746.png"}, {"id": "21829", "n": "الخليج", "gp": 16.0, "w": 3.0, "d": 7.0, "l": 6.0, "gf": 19.0, "ga": 31.0, "pts": 16.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21829.png"}, {"id": "21827", "n": "الفيحاء", "gp": 16.0, "w": 3.0, "d": 6.0, "l": 7.0, "gf": 22.0, "ga": 28.0, "pts": 15.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21827.png"}, {"id": "21446", "n": "Al Faisaly", "gp": 16.0, "w": 3.0, "d": 5.0, "l": 8.0, "gf": 19.0, "ga": 31.0, "pts": 14.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21446.png"}, {"id": "21964", "n": "الحزم", "gp": 16.0, "w": 3.0, "d": 4.0, "l": 9.0, "gf": 22.0, "ga": 31.0, "pts": 13.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21964.png"}, {"id": "21965", "n": "الرياض", "gp": 16.0, "w": 3.0, "d": 4.0, "l": 9.0, "gf": 13.0, "ga": 38.0, "pts": 13.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21965.png"}, {"id": "18459", "n": "التعاون", "gp": 16.0, "w": 2.0, "d": 6.0, "l": 8.0, "gf": 11.0, "ga": 24.0, "pts": 12.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/18459.png"}, {"id": "13033", "n": "الفتح", "gp": 16.0, "w": 2.0, "d": 3.0, "l": 11.0, "gf": 14.0, "ga": 32.0, "pts": 9.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/13033.png"}, {"id": "21833", "n": "Abha", "gp": 16.0, "w": 0.0, "d": 5.0, "l": 11.0, "gf": 9.0, "ga": 24.0, "pts": 5.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21833.png"}], "por.1": [{"id": "1929", "n": "بنفيكا", "gp": 15.0, "w": 13.0, "d": 1.0, "l": 1.0, "gf": 46.0, "ga": 14.0, "pts": 40.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1929.png"}, {"id": "437", "n": "بورتو", "gp": 14.0, "w": 13.0, "d": 1.0, "l": 0.0, "gf": 34.0, "ga": 9.0, "pts": 40.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/437.png"}, {"id": "2250", "n": "سبورتينج لشبونة", "gp": 14.0, "w": 9.0, "d": 3.0, "l": 2.0, "gf": 31.0, "ga": 15.0, "pts": 30.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2250.png"}, {"id": "12215", "n": "سانتا كلارا", "gp": 15.0, "w": 7.0, "d": 5.0, "l": 3.0, "gf": 21.0, "ga": 13.0, "pts": 26.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/12215.png"}, {"id": "3699", "n": "جيل فيسنتي", "gp": 15.0, "w": 7.0, "d": 3.0, "l": 5.0, "gf": 15.0, "ga": 14.0, "pts": 24.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3699.png"}, {"id": "15784", "n": "أروكا", "gp": 15.0, "w": 6.0, "d": 5.0, "l": 4.0, "gf": 17.0, "ga": 13.0, "pts": 23.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/15784.png"}, {"id": "2994", "n": "براغا", "gp": 14.0, "w": 6.0, "d": 3.0, "l": 5.0, "gf": 19.0, "ga": 17.0, "pts": 21.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2994.png"}, {"id": "21607", "n": "أكاديميكو دي فيزيو", "gp": 14.0, "w": 6.0, "d": 3.0, "l": 5.0, "gf": 18.0, "ga": 19.0, "pts": 21.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21607.png"}, {"id": "21613", "n": "ألفيركا", "gp": 15.0, "w": 5.0, "d": 3.0, "l": 7.0, "gf": 21.0, "ga": 21.0, "pts": 18.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21613.png"}, {"id": "12698", "n": "فاماليكاو", "gp": 14.0, "w": 4.0, "d": 5.0, "l": 5.0, "gf": 20.0, "ga": 21.0, "pts": 17.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/12698.png"}, {"id": "3472", "n": "C.D. Nacional", "gp": 15.0, "w": 5.0, "d": 2.0, "l": 8.0, "gf": 15.0, "ga": 25.0, "pts": 17.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3472.png"}, {"id": "3696", "n": "موريرينسي", "gp": 15.0, "w": 4.0, "d": 4.0, "l": 7.0, "gf": 18.0, "ga": 27.0, "pts": 16.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3696.png"}, {"id": "5309", "n": "Vitória de Guimaraes", "gp": 15.0, "w": 3.0, "d": 6.0, "l": 6.0, "gf": 15.0, "ga": 15.0, "pts": 15.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/5309.png"}, {"id": "21610", "n": "Estrela", "gp": 15.0, "w": 3.0, "d": 6.0, "l": 6.0, "gf": 22.0, "ga": 27.0, "pts": 15.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21610.png"}, {"id": "3822", "n": "ريو آفي", "gp": 15.0, "w": 3.0, "d": 3.0, "l": 9.0, "gf": 15.0, "ga": 32.0, "pts": 12.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3822.png"}, {"id": "21581", "n": "كازا بيا", "gp": 15.0, "w": 2.0, "d": 5.0, "l": 8.0, "gf": 10.0, "ga": 25.0, "pts": 11.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/21581.png"}, {"id": "552", "n": "Maritimo", "gp": 14.0, "w": 2.0, "d": 3.0, "l": 9.0, "gf": 14.0, "ga": 29.0, "pts": 9.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/552.png"}, {"id": "12216", "n": "إستوريل", "gp": 13.0, "w": 1.0, "d": 3.0, "l": 9.0, "gf": 8.0, "ga": 23.0, "pts": 6.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/12216.png"}], "tur.1": [{"id": "432", "n": "غلطة سراي", "gp": 16.0, "w": 12.0, "d": 3.0, "l": 1.0, "gf": 38.0, "ga": 20.0, "pts": 39.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/432.png"}, {"id": "1895", "n": "بشكتاش", "gp": 16.0, "w": 11.0, "d": 2.0, "l": 3.0, "gf": 40.0, "ga": 18.0, "pts": 35.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1895.png"}, {"id": "997", "n": "طرابزون سبور", "gp": 16.0, "w": 11.0, "d": 1.0, "l": 4.0, "gf": 32.0, "ga": 12.0, "pts": 34.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/997.png"}, {"id": "132335", "n": "Amed SFK", "gp": 16.0, "w": 10.0, "d": 3.0, "l": 3.0, "gf": 38.0, "ga": 19.0, "pts": 33.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/132335.png"}, {"id": "995", "n": "كوجالي سبور", "gp": 16.0, "w": 9.0, "d": 3.0, "l": 4.0, "gf": 21.0, "ga": 14.0, "pts": 30.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/995.png"}, {"id": "436", "n": "فنربخشة", "gp": 16.0, "w": 8.0, "d": 4.0, "l": 4.0, "gf": 39.0, "ga": 15.0, "pts": 28.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/436.png"}, {"id": "6870", "n": "قاسم باشا", "gp": 16.0, "w": 7.0, "d": 7.0, "l": 2.0, "gf": 23.0, "ga": 16.0, "pts": 28.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6870.png"}, {"id": "7914", "n": "Istanbul Basaksehir", "gp": 16.0, "w": 7.0, "d": 4.0, "l": 5.0, "gf": 31.0, "ga": 25.0, "pts": 25.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7914.png"}, {"id": "7656", "n": "Caykur Rizespor", "gp": 16.0, "w": 7.0, "d": 2.0, "l": 7.0, "gf": 22.0, "ga": 24.0, "pts": 23.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7656.png"}, {"id": "789", "n": "جوزتيبي", "gp": 16.0, "w": 6.0, "d": 4.0, "l": 6.0, "gf": 27.0, "ga": 25.0, "pts": 22.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/789.png"}, {"id": "996", "n": "Genclerbirligi", "gp": 16.0, "w": 5.0, "d": 3.0, "l": 8.0, "gf": 17.0, "ga": 27.0, "pts": 18.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/996.png"}, {"id": "7648", "n": "قونيا سبور", "gp": 16.0, "w": 5.0, "d": 2.0, "l": 9.0, "gf": 14.0, "ga": 22.0, "pts": 17.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7648.png"}, {"id": "132334", "n": "Çorum FK", "gp": 16.0, "w": 5.0, "d": 1.0, "l": 10.0, "gf": 24.0, "ga": 35.0, "pts": 16.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/132334.png"}, {"id": "19267", "n": "Erzurum BB", "gp": 16.0, "w": 4.0, "d": 4.0, "l": 8.0, "gf": 13.0, "ga": 25.0, "pts": 16.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/19267.png"}, {"id": "9078", "n": "ألانيا سبور", "gp": 16.0, "w": 3.0, "d": 5.0, "l": 8.0, "gf": 14.0, "ga": 26.0, "pts": 14.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9078.png"}, {"id": "11429", "n": "سامسون سبور", "gp": 16.0, "w": 4.0, "d": 2.0, "l": 10.0, "gf": 20.0, "ga": 37.0, "pts": 14.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/11429.png"}, {"id": "20070", "n": "Gaziantep FK", "gp": 16.0, "w": 2.0, "d": 3.0, "l": 11.0, "gf": 12.0, "ga": 28.0, "pts": 9.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/20070.png"}, {"id": "20729", "n": "أيوب سبور", "gp": 16.0, "w": 1.0, "d": 1.0, "l": 14.0, "gf": 4.0, "ga": 41.0, "pts": 4.0, "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/20729.png"}]}, "scorers": {"eng.1": [{"name": "Erling Haaland", "goals": 15, "photo": ""}, {"name": "Dominic Calvert-Lewin", "goals": 9, "photo": ""}, {"name": "Nicolas Jackson", "goals": 9, "photo": ""}, {"name": "Harvey Barnes", "goals": 8, "photo": ""}, {"name": "Thierno Barry", "goals": 7, "photo": ""}, {"name": "Bruno Fernandes", "goals": 7, "photo": ""}], "esp.1": [{"name": "Raphinha", "goals": 24, "photo": ""}, {"name": "Kylian Mbappé", "goals": 17, "photo": ""}, {"name": "Yassir Zabiri", "goals": 13, "photo": ""}, {"name": "Lamine Yamal", "goals": 12, "photo": ""}, {"name": "Ante Budimir", "goals": 10, "photo": ""}, {"name": "Fermín López", "goals": 10, "photo": ""}], "ita.1": [{"name": "Donyell Malen", "goals": 14, "photo": "https://a.espncdn.com/i/headshots/soccer/players/full/259481.png"}, {"name": "Gustavo Varela", "goals": 13, "photo": ""}, {"name": "Nikola Krstovic", "goals": 11, "photo": ""}, {"name": "Marcus Thuram", "goals": 10, "photo": ""}, {"name": "Pio Esposito", "goals": 9, "photo": ""}, {"name": "Antonio Raimondo", "goals": 9, "photo": ""}], "ger.1": [{"name": "Patrik Schick", "goals": 14, "photo": ""}, {"name": "Niclas Füllkrug", "goals": 11, "photo": ""}, {"name": "Phillip Tietz", "goals": 9, "photo": ""}, {"name": "Igor Matanovic", "goals": 8, "photo": ""}, {"name": "Younes Ebnoutalib", "goals": 8, "photo": ""}, {"name": "Michael Gregoritsch", "goals": 8, "photo": ""}], "fra.1": [{"name": "Esteban Lepaul", "goals": 12, "photo": ""}, {"name": "Amine Gouiri", "goals": 11, "photo": ""}, {"name": "Lassine Sinayoko", "goals": 9, "photo": ""}, {"name": "Elye Wahi", "goals": 9, "photo": ""}, {"name": "Cameron Archer", "goals": 7, "photo": ""}, {"name": "Boulaye Dia", "goals": 7, "photo": ""}], "ksa.1": [{"name": "Ivan Toney", "goals": 20, "photo": ""}, {"name": "Cristiano Ronaldo", "goals": 12, "photo": ""}, {"name": "Youssef En-Nesyri", "goals": 12, "photo": ""}, {"name": "Julien Domingues", "goals": 10, "photo": ""}, {"name": "Ollie Watkins", "goals": 10, "photo": ""}, {"name": "Alexandre Mendy", "goals": 9, "photo": ""}]}, "news": []}</script>
 <script>
-(function(){
-  var API='https://site.api.espn.com/apis/site/v2/sports/soccer/';
-  function poisson(k,l){var p=Math.exp(-l);for(var i=1;i<=k;i++)p*=l/i;return p;}
-  function probs(lh,la){var ph=0,pd=0,pa=0;for(var i=0;i<=8;i++){for(var j=0;j<=8;j++){var p=poisson(i,lh)*poisson(j,la);if(i>j)ph+=p;else if(i===j)pd+=p;else pa+=p;}}var t=ph+pd+pa;return [ph/t,pd/t,pa/t];}
-  function liveProbs(lh,la,minute,sh,sa){
-    var frac=Math.max(0.06,Math.min(1,(90-Math.max(0,minute))/90));
-    var ph=0,pd=0,pa=0;
-    for(var i=0;i<=6;i++){for(var j=0;j<=6;j++){var p=poisson(i,lh*frac)*poisson(j,la*frac);
-      var H=sh+i,A=sa+j;if(H>A)ph+=p;else if(H===A)pd+=p;else pa+=p;}}
-    var t=ph+pd+pa;return [ph/t,pd/t,pa/t];
-  }
-  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
-  function refresh(card){
-    var ev=card.getAttribute('data-ev'),lg=card.getAttribute('data-lg');
-    if(!ev||!lg)return;
-    var lh=parseFloat(card.getAttribute('data-lh')),la=parseFloat(card.getAttribute('data-la'));
-    fetch(API+lg+'/summary?event='+ev).then(function(r){return r.json();}).then(function(d){
-      var hdr=d.header||{}, comps=(hdr.competitions||[{}])[0];
-      var st=(comps.status||{}).type||{};
-      var minute=parseInt(((comps.status||{}).displayClock||'0'),10)||0;
-      var sc=[0,0];
-      (comps.competitors||[]).forEach(function(c){if(c.homeAway==='home')sc[0]=parseInt(c.score,10)||0;else sc[1]=parseInt(c.score,10)||0;});
-      var mEl=card.querySelector('.sc'); if(mEl) mEl.textContent=sc[0]+' - '+sc[1];
-      var stEl=card.querySelector('.stt');
-      if(stEl){stEl.textContent=(st.shortDetail||st.detail||'مباشر');}
-      var ke=(d.keyEvents||[]).slice(-12).filter(function(e){var t=((e.type||{}).text)||'';return /Goal|Card|Substitution|Penalty/i.test(t);});
-      var box=card.querySelector('.ev');
-      if(box){box.innerHTML='';
-        ke.slice(-4).reverse().forEach(function(e){
-          var row=el('div','evrow');
-          row.appendChild(el('span','evm',(e.clock||{}).displayValue||''));
-          row.appendChild(el('span','evt',((e.type||{}).text||'')+' · '+((e.text||'').slice(0,90))));
-          box.appendChild(row);
-        });
-      }
-      var wp=card.querySelector('.wp');
-      if(wp){
-        var p=liveProbs(lh,la,minute,sc[0],sc[1]);
-        wp.innerHTML='<span>فرصة فوز '+card.getAttribute('data-h')+' '+Math.round(p[0]*100)+'%</span>'+
-                     '<span>تعادل '+Math.round(p[1]*100)+'%</span>'+
-                     '<span>فوز '+card.getAttribute('data-a')+' '+Math.round(p[2]*100)+'%</span>';
-      }
-    }).catch(function(){});
-  }
-  function pollAll(){document.querySelectorAll('.card.live[data-ev]').forEach(refresh);}
-  if(document.querySelector('.card.live[data-ev]')){pollAll();setInterval(function(){if(!document.hidden)pollAll();},15000);document.addEventListener('visibilitychange',function(){if(!document.hidden)pollAll();});}
+const D = JSON.parse(document.getElementById('site-data').textContent);
+const AR_T = {pre:'لم تبدأ',in:'مباشر',post:'انتهت'};
+const fmt = iso => { const d=new Date(iso); return d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'}); };
+const dkey = iso => new Date(iso).toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+const today = D.today;
+const esc = s => (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lgName = s => (D.leagues.find(l=>l.slug===s)||{}).name||s;
 
-  /* المساعد */
-  var data=[];
-  try{data=JSON.parse(document.getElementById('mt-data').textContent);}catch(e){data=[];}
-  var btn=el('button','askbtn','المساعد الذكي');btn.type='button';document.body.appendChild(btn);
-  var sheet=el('div','sheet');
-  sheet.innerHTML='<div class="sh"><div class="sht">المساعد الذكي</div><div class="shx">إغلاق</div></div>'+
-   '<div class="shb" id="shb"></div>'+
-   '<form class="shf"><input type="text" placeholder="اكتب اسم فريق أو مباراة… مثال: الأهلي"><button type="submit">اسأل</button></form>';
-  document.body.appendChild(sheet);
-  var body=sheet.querySelector('#shb'), input=sheet.querySelector('input');
-  function close(){sheet.classList.remove('open');}
-  btn.onclick=function(){sheet.classList.add('open');input.focus();if(!body.dataset.init){body.dataset.init='1';body.innerHTML='<div class="msg">اسألني عن أي مباراة النهاردة: اكتب اسم فريق، وأنا أقولك التوقع والاحتمالات والركنيات والكروت والسبب.</div>';}};
-  sheet.querySelector('.shx').onclick=close;
-  function norm(s){return (s||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();}
-  function answer(q){
-    var nq=norm(q);
-    var hit=data.filter(function(m){return norm(m.h).indexOf(nq)>-1||norm(m.a).indexOf(nq)>-1||nq.indexOf(norm(m.h))>-1||nq.indexOf(norm(m.a))>-1;});
-    if(!hit.length){return '<div class="msg">مش لاقي مباراة بالاسم ده النهاردة. جرّب اسم تاني من أسماء الفرق في الصفحة.</div>';}
-    var m=hit[0];
-    var out='<div class="ans"><div class="ansh">'+m.h+' × '+m.a+'</div>';
-    out+='<div class="ansl">'+(m.lg||'')+' · '+(m.kick||'')+'</div>';
-    if(m.state==='post'){out+='<div class="ansr">النتيجة النهائية: '+m.sh+' - '+m.sa+'</div>';}
-    out+='<div class="ansr">التوقع: <b>'+m.pick+'</b> · ثقة '+m.conf+'% · النتيجة الأكثر ترجيحًا '+m.score+'</div>';
-    out+='<div class="ansg"><div><b>'+Math.round(m.hp*100)+'%</b><span>فوز '+m.h+'</span></div><div><b>'+Math.round(m.dp*100)+'%</b><span>تعادل</span></div><div><b>'+Math.round(m.ap*100)+'%</b><span>فوز '+m.a+'</span></div></div>';
-    out+='<div class="ansg"><div><b>'+m.lh+'</b><span>أهداف '+m.h+'</span></div><div><b>'+m.la+'</b><span>أهداف '+m.a+'</span></div><div><b>'+m.ch+' - '+m.ca+'</b><span>ركنيات</span></div><div><b>'+m.kh+' - '+m.ka+'</b><span>كروت</span></div></div>';
-    out+='<div class="answhy">'+m.why+'</div>';
-    out+='<div class="ansd">تقديرات مبنية على فورمة آخر ٥ مباريات ومعدلات الأهداف والركنيات والكروت وأرض الملعب. مش ضمان.</div></div>';
-    return out;
-  }
-  sheet.querySelector('form').onsubmit=function(e){e.preventDefault();var q=input.value.trim();if(!q)return;
-    body.innerHTML=answer(q);body.scrollTop=0;};
-})();
-</script>
+function matchCard(m){
+  const live = m.st==='in';
+  const score = (m.st==='pre') ? 'VS' : ((m.hs??'-')+' - '+(m.as??'-'));
+  const stt = live ? ('<span class="stt live">'+esc(m.dt||'مباشر')+'</span>') : (m.st==='post'?'<span class="stt">انتهت</span>':'<span class="kick">'+fmt(m.kick)+'</span>');
+  return '<a class="card" href="#/match/'+m.id+'"><div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span>'+stt+'</div>'+
+   '<div class="mrow" style="margin-top:10px"><div class="tm">'+(m.hl?'<img src="'+m.hl+'" loading="lazy" alt="">':'')+'<span>'+esc(m.h)+'</span></div>'+
+   '<div class="mid"><div class="sc">'+score+'</div></div>'+
+   '<div class="tm">'+(m.al?'<img src="'+m.al+'" loading="lazy" alt="">':'')+'<span>'+esc(m.a)+'</span></div></div></a>';
+}
 
-<script>setTimeout(function(){location.reload();}, 3600000);</script>
-</body></html>
+function matchList(list){
+  if(!list.length) return '<div class="empty">مفيش مباريات في الفترة دي.</div>';
+  const byLg = {};
+  list.forEach(m=>{(byLg[m.lg]=byLg[m.lg]||[]).push(m)});
+  return Object.keys(byLg).map(slug=>'<h2>'+esc(lgName(slug))+' <span class="cnt">'+byLg[slug].length+'</span></h2><div class="grid g2">'+byLg[slug].map(matchCard).join('')+'</div>').join('');
+}
+
+function tableHTML(rows){
+  return '<div class="card" style="padding:6px 4px"><table><thead><tr><th>#</th><th style="text-align:right">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>له</th><th>عليه</th><th>نقاط</th></tr></thead><tbody>'+
+   rows.map((r,i)=>'<tr class="'+(i<4?'zone1':(i<6?'zone2':''))+'"><td>'+(i+1)+'</td><td class="nm"><img src="'+(r.logo||'')+'" loading="lazy" alt="">'+esc(r.n)+'</td><td>'+(r.gp|0)+'</td><td>'+(r.w|0)+'</td><td>'+(r.d|0)+'</td><td>'+(r.l|0)+'</td><td>'+(r.gf|0)+'</td><td>'+(r.ga|0)+'</td><td><b>'+(r.pts|0)+'</b></td></tr>').join('')+
+   '</tbody></table></div>';
+}
+
+function scorersHTML(slug){
+  const s=(D.scorers||{})[slug]||[];
+  if(!s.length) return '<div class="empty">ترتيب الهدافين مش متاح للدوري ده من المصدر المجاني.</div>';
+  return '<div class="card" style="padding:6px 4px"><table><thead><tr><th>#</th><th style="text-align:right">اللاعب</th><th>أهداف</th></tr></thead><tbody>'+
+   s.map((p,i)=>'<tr><td>'+(i+1)+'</td><td class="nm">'+(p.photo?'<img src="'+p.photo+'" loading="lazy" alt="">':'')+esc(p.name)+'</td><td><b>'+p.goals+'</b></td></tr>').join('')+'</tbody></table></div>';
+}
+
+function viewHome(){
+  const live = D.matches.filter(m=>m.st==='in');
+  const tod = D.matches.filter(m=>dkey(m.kick)===today && m.st!=='post');
+  const done = D.matches.filter(m=>m.st==='post');
+  const nxt = D.matches.filter(m=>dkey(m.kick)>today);
+  let h = '<h1>مباريات النهاردة</h1>';
+  if(live.length) h += '<h2>مباشر الآن <span class="cnt">'+live.length+'</span></h2><div class="grid g2">'+live.map(matchCard).join('')+'</div>';
+  h += matchList(tod.filter(m=>m.st!=='in'));
+  if(done.length) h += '<h2>نتائج <span class="cnt">'+done.length+'</span></h2><div class="grid g2">'+done.map(matchCard).join('')+'</div>';
+  if(nxt.length) h += '<h2>مباريات قادمة</h2><div class="grid g2">'+nxt.map(matchCard).join('')+'</div>';
+  h += '<h2>الدوريات</h2><div class="grid g3 lgrid">'+D.leagues.slice(0,18).map(l=>'<a class="card" href="#/league/'+l.slug+'"><span class="nm">'+esc(l.name)+'</span><span class="pill">›</span></a>').join('')+'</div>';
+  const tl = D.tables['eng.1'] || D.tables[Object.keys(D.tables)[0]];
+  if(tl) h += '<h2>جدول '+(D.tables['eng.1']?'الدوري الإنجليزي':esc(lgName(Object.keys(D.tables)[0])))+'</h2>'+tableHTML(tl.slice(0,8));
+  h += '<div class="warn">الأرقام والتوقعات تحليلية ومش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>';
+  return h;
+}
+
+function viewLeagues(){
+  return '<h1>الدوريات والبطولات</h1><div class="grid g3 lgrid">'+D.leagues.map(l=>'<a class="card" href="#/league/'+l.slug+'"><span class="nm">'+esc(l.name)+'</span><span class="pill">›</span></a>').join('')+'</div>';
+}
+
+function viewLeague(slug){
+  const rows = D.tables[slug];
+  const ms = D.matches.filter(m=>m.lg===slug);
+  const tod = ms.filter(m=>dkey(m.kick)===today && m.st!=='post');
+  const done = ms.filter(m=>m.st==='post');
+  let h='<h1>'+esc(lgName(slug))+'</h1>';
+  if(rows) h += '<h2>جدول الترتيب</h2>'+tableHTML(rows);
+  else h += '<div class="empty">جدول الترتيب مش متاح للدوري ده من المصدر المجاني.</div>';
+  h += '<h2>الهدافون</h2>'+scorersHTML(slug);
+  if(tod.length) h += '<h2>مباريات اليوم</h2><div class="grid g2">'+tod.map(matchCard).join('')+'</div>';
+  if(done.length) h += '<h2>آخر النتائج</h2><div class="grid g2">'+done.map(matchCard).join('')+'</div>';
+  return h;
+}
+
+function viewTeam(slug,id){
+  const rows = (D.tables[slug]||[]);
+  const idx = rows.findIndex(r=>r.id===id);
+  const r = idx>=0?rows[idx]:null;
+  const ms = D.matches.filter(m=>m.lg===slug&&(m.hid===id||m.aid===id));
+  let h = r? '<div class="hdr">'+(r.logo?'<img src="'+r.logo+'" alt="">':'')+'<div><div class="t">'+esc(r.n)+'</div><div class="small">'+esc(lgName(slug))+(idx>=0?' · المركز '+(idx+1):'')+'</div></div></div>' : '<h1>'+esc(lgName(slug))+'</h1>';
+  if(r) h += '<div class="card"><div class="legd"><span>لعب '+(r.gp|0)+'</span><span>فوز '+(r.w|0)+'</span><span>تعادل '+(r.d|0)+'</span><span>خسارة '+(r.l|0)+'</span><span>له '+(r.gf|0)+'</span><span>عليه '+(r.ga|0)+'</span><span>نقاط '+(r.pts|0)+'</span></div></div>';
+  h += '<h2>مباريات الفريق</h2>'+(ms.length?'<div class="grid g2">'+ms.map(matchCard).join('')+'</div>':'<div class="empty">مفيش مباريات في الفترة المعروضة.</div>');
+  return h;
+}
+
+function viewMatch(id){
+  const m = D.matches.find(x=>x.id===id);
+  if(!m) return '<div class="empty">المباراة مش موجودة في البيانات الحالية.</div>';
+  const p = m.pr;
+  let h = '<div class="card"><div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span>'+(m.st==='in'?'<span class="stt live">'+esc(m.dt||'مباشر')+'</span>':'<span class="kick">'+fmt(m.kick)+'</span>')+'</div>'+
+   '<div class="mrow" style="margin:16px 0"><div class="tm">'+(m.hl?'<img src="'+m.hl+'" style="width:48px;height:48px" alt="">':'')+'<span>'+esc(m.h)+'</span></div>'+
+   '<div class="mid"><div class="sc" style="font-size:26px">'+(m.st==='pre'?'VS':((m.hs??'-')+' - '+(m.as??'-')))+'</div><div class="small">'+fmt(m.kick)+' بتوقيت القاهرة</div></div>'+
+   '<div class="tm">'+(m.al?'<img src="'+m.al+'" style="width:48px;height:48px" alt="">':'')+'<span>'+esc(m.a)+'</span></div></div></div>';
+  if(p){
+    h += '<h2>التوقع</h2><div class="card"><div class="bar"><i class="b1" style="width:'+(p.hp*100).toFixed(1)+'%"></i><i class="b2" style="width:'+(p.dp*100).toFixed(1)+'%"></i><i class="b3" style="width:'+(p.ap*100).toFixed(1)+'%"></i></div>'+
+     '<div class="legd"><span>'+esc(m.h)+' '+Math.round(p.hp*100)+'%</span><span>تعادل '+Math.round(p.dp*100)+'%</span><span>'+esc(m.a)+' '+Math.round(p.ap*100)+'%</span></div>'+
+     '<div style="margin-top:12px"><b>'+esc(p.pick)+'</b> · النتيجة المتوقعة '+p.score+' · الثقة '+p.conf+'%</div>'+
+     '<div class="small" style="margin-top:8px">'+(p.why||[]).map(w=>'· '+esc(w)).join('<br>')+'</div></div>';
+    if(p.stats) h += '<h2>إحصائيات الفريقين</h2>'+statsHTML(p.stats, m.h, m.a);
+    else if(p.chips) h += '<div class="chips"><div class="chip"><span class="ic">🚩</span><b>ركنيات متوقعة</b><span class="cv">'+p.chips[0]+' · '+p.chips[1]+'</span></div><div class="chip"><span class="ic">🟨</span><b>كروت صفراء</b><span class="cv">'+p.chips[2]+' · '+p.chips[3]+'</span></div></div>';
+    h += '<div class="warn">التوقع تحليلي مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>';
+  }
+  return h;
+}
+
+function statsHTML(rows,h,a){
+  return '<div class="card"><div class="legd" style="margin-bottom:6px"><span>'+esc(h)+'</span><span>متوسط آخر ٥ مباريات</span><span>'+esc(a)+'</span></div>'+
+   rows.map(r=>'<div class="srow"><div class="sv">'+r[0]+'</div><div class="strack"><i class="sh" style="width:'+r[2]+'%"></i><i class="sa" style="width:'+(100-r[2])+'%"></i></div><div class="sv">'+r[1]+'</div><div class="slab">'+esc(r[3])+'</div></div>').join('')+'</div>';
+}
+
+function viewNews(){
+  const n = D.news||[];
+  if(!n.length) return '<h1>أخبار</h1><div class="empty">مفيش أخبار موثوقة النهاردة.</div>';
+  return '<h1>أخبار</h1><div class="card news">'+n.map(x=>'<div class="n"><div class="ttl">'+esc(x.t)+'</div><div class="body">'+esc(x.b)+'</div><div class="src">المصدر: '+esc(x.s)+'</div></div>').join('')+'</div>';
+}
+
+function viewPredictions(){
+  const list = D.matches.filter(m=>m.pr).sort((a,b)=>b.pr.conf-a.pr.conf);
+  if(!list.length) return '<div class="empty">مفيش توقعات متاحة دلوقتي.</div>';
+  return '<h1>التوقعات</h1><div class="warn">توقعات تحليلية مبنية على نتائج الفريقين وإحصائياتهما، مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>'+
+    '<div class="grid g2">'+list.map(m=>{
+      const p=m.pr;
+      return '<a class="card" href="#/match/'+m.id+'"><div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span><span class="pill">ثقة '+p.conf+'%</span></div>'+
+      '<div class="mrow" style="margin-top:10px"><div class="tm">'+(m.hl?'<img src="'+m.hl+'" alt="">':'')+'<span>'+esc(m.h)+'</span></div>'+
+      '<div class="mid"><div class="sc">'+p.score+'</div><div class="small">'+esc(p.pick)+'</div></div>'+
+      '<div class="tm">'+(m.al?'<img src="'+m.al+'" alt="">':'')+'<span>'+esc(m.a)+'</span></div></div>'+
+      '<div class="bar"><i class="b1" style="width:'+(p.hp*100).toFixed(1)+'%"></i><i class="b2" style="width:'+(p.dp*100).toFixed(1)+'%"></i><i class="b3" style="width:'+(p.ap*100).toFixed(1)+'%"></i></div>'+
+      '<div class="legd"><span>'+Math.round(p.hp*100)+'%</span><span>تعادل '+Math.round(p.dp*100)+'%</span><span>'+Math.round(p.ap*100)+'%</span></div></a>';
+    }).join('')+'</div>';
+}
+
+function route(){
+  const h = location.hash.replace(/^#/,'') || '/';
+  const parts = h.split('/').filter(Boolean);
+  let out;
+  if(!parts.length) out = viewHome();
+  else if(parts[0]==='leagues') out = viewLeagues();
+  else if(parts[0]==='league') out = viewLeague(parts[1]);
+  else if(parts[0]==='team') out = viewTeam(parts[1],parts[2]);
+  else if(parts[0]==='match') out = viewMatch(parts[1]);
+  else if(parts[0]==='news') out = viewNews();
+  else if(parts[0]==='predictions') out = viewPredictions();
+  else out = viewHome();
+  document.getElementById('app').innerHTML = out;
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on', a.getAttribute('href')==='#'+h));
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+route();
+</script></body></html>
