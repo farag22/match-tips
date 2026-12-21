@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""يبني موقع كامل (صفحة واحدة بـhash routing) من نفس مصادر build.py المجانية."""
+import json, datetime, sys, os, urllib.request
+import build as B
+
+CAIRO = B.CAIRO
+MAIN = ["eng.1", "esp.1", "ita.1", "ger.1", "fra.1", "ksa.1", "por.1", "tur.1", "uefa.champions", "egy"]
+SCORER_LEAGUES = ["eng.1", "esp.1", "ita.1", "ger.1", "fra.1", "ksa.1"]
+
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.load(r)
+
+def scorers():
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scorers.json")
+    try:
+        d = json.load(open(path, encoding="utf-8"))
+        if (datetime.datetime.now().timestamp() - d.get("_ts", 0)) < 86400:
+            return d.get("leagues", {})
+    except Exception:
+        d = {}
+    out = {}
+    year = datetime.datetime.now(CAIRO).year
+    for slug in SCORER_LEAGUES:
+        try:
+            j = get("https://sports.core.api.espn.com/v2/sports/soccer/leagues/%s/seasons/%d/types/1/leaders" % (slug, year))
+            cat = next((c for c in j.get("categories", []) if c.get("name") == "goalsLeaders"), None)
+            if not cat:
+                continue
+            rows = []
+            for l in cat.get("leaders", [])[:6]:
+                ref = l.get("athlete", {}).get("$ref", "")
+                if not ref:
+                    continue
+                a = get(ref.replace("http://", "https://"))
+                rows.append({"name": a.get("displayName", ""), "goals": int(l.get("value") or 0),
+                             "photo": (a.get("headshot") or {}).get("href", "")})
+            if rows:
+                out[slug] = rows
+        except Exception:
+            continue
+    json.dump({"_ts": datetime.datetime.now().timestamp(), "leagues": out}, open(path, "w", encoding="utf-8"), ensure_ascii=False)
+    return out
+
+def match_obj(m, lg_name):
+    hn, an = B.ar(m["home"]["name"]), B.ar(m["away"]["name"])
+    hst = None
+    return {
+        "id": str(m.get("eid") or ""),
+        "lg": m["league"], "lgn": lg_name,
+        "h": hn, "a": an,
+        "hid": str(m["home"]["id"]), "aid": str(m["away"]["id"]),
+        "hl": m["home"].get("logo") or "", "al": m["away"].get("logo") or "",
+        "hs": m["home"].get("score"), "as": m["away"].get("score"),
+        "st": m.get("state"), "dt": m.get("detail") or "",
+        "kick": m["kick"].isoformat() if hasattr(m["kick"], "isoformat") else str(m["kick"]),
+    }
+
+def build_data():
+    B.load_teamstats()
+    today = datetime.datetime.now(CAIRO).date()
+    leagues = []
+    for slug, name in B.ESPN_LEAGUES:
+        leagues.append({"slug": slug, "name": name})
+    leagues.append({"slug": "egy", "name": "الدوري المصري"})
+    lname = {l["slug"]: l["name"] for l in leagues}
+
+    matches = []
+    days = [today - datetime.timedelta(days=1), today, today + datetime.timedelta(days=1)]
+    for slug, _ in B.ESPN_LEAGUES:
+        for d in days:
+            if d != today and slug not in MAIN:
+                continue
+            try:
+                for m in B.espn_matches(slug, d):
+                    matches.append(match_obj(m, lname.get(slug, slug)))
+            except Exception:
+                continue
+    try:
+        egy, _ = B.egypt_data(today)
+        for m in egy:
+            matches.append(match_obj(m, "الدوري المصري"))
+    except Exception:
+        pass
+
+    tables = {}
+    for slug, _ in B.ESPN_LEAGUES:
+        if slug not in MAIN:
+            continue
+        try:
+            st = B.espn_standings(slug)
+            rows = []
+            for tid, s in st.items():
+                if not s.get("gp"):
+                    continue
+                rows.append({"id": str(tid), "n": B.ar(s["name"]), "gp": s.get("gp"), "w": s.get("w"), "d": s.get("d"),
+                             "l": s.get("l"), "gf": s.get("gf"), "ga": s.get("ga"), "pts": s.get("pts"),
+                             "logo": s.get("logo") or ""})
+            rows.sort(key=lambda x: (-(x["pts"] or 0), -((x["gf"] or 0) - (x["ga"] or 0))))
+            if rows:
+                tables[slug] = rows
+        except Exception:
+            continue
+
+    # predictions per match
+    for m in matches:
+        rows = tables.get(m["lg"]) or []
+        def row(tid):
+            for r in rows:
+                if r["id"] == tid:
+                    return r
+            return None
+        hr, ar_ = row(m["hid"]), row(m["aid"])
+        hst = {"gp": hr["gp"], "gf": hr["gf"], "ga": hr["ga"], "pts": hr["pts"]} if hr and hr.get("gp") else None
+        ast = {"gp": ar_["gp"], "gf": ar_["gf"], "ga": ar_["ga"], "pts": ar_["pts"]} if ar_ and ar_.get("gp") else None
+        avg = 1.35
+        if rows:
+            g = [r["gf"]/r["gp"] for r in rows if r.get("gp") and r.get("gf") is not None and r["gp"] >= 5]
+            if g:
+                avg = sum(g)/len(g)
+        pr = B.predict(hst, ast, None, None, avg)
+        pick_name = m["h"] if pr["pick"] == "home" else (m["a"] if pr["pick"] == "away" else "تعادل")
+        pick = ("فوز " + pick_name) if pr["pick"] != "draw" else "التعادل"
+        m["pr"] = {"hp": round(pr["h"], 3), "dp": round(pr["d"], 3), "ap": round(pr["a"], 3),
+                   "pick": pick, "score": "%d-%d" % pr["score"], "conf": round(pr["conf"]*100),
+                   "why": [], "chips": None, "stats": None}
+        th = B.TEAM_STATS.get("%s:%s" % (m["lg"], m["hid"])) or {}
+        ta = B.TEAM_STATS.get("%s:%s" % (m["lg"], m["aid"])) or {}
+        m["pr"]["chips"] = [pr["corners"][0], pr["corners"][1], pr["cards"][0], pr["cards"][1]]
+        if th and ta:
+            specs = [("مجموع الأهداف", ("gf", "ga"), False), ("الأهداف المسجلة", ("gf",), False),
+                     ("الأهداف المستقبلة", ("ga",), False), ("الاستحواذ", ("poss",), True),
+                     ("إجمالي التسديدات", ("shots",), False), ("على المرمى", ("sot",), False),
+                     ("خارج المرمى", ("soff",), False), ("ركنيات", ("corners",), False),
+                     ("بطاقات صفراء", ("cards",), False)]
+            out = []
+            for label, keys, pct in specs:
+                def val(t):
+                    vs = [t.get(k) for k in keys if t.get(k) is not None]
+                    return sum(float(v) for v in vs) if len(vs) == len(keys) else None
+                hv, av = val(th), val(ta)
+                if hv is None or av is None:
+                    continue
+                tot = hv + av
+                hw = 50.0 if tot <= 0 else hv/tot*100.0
+                f = (lambda x: "%.0f%%" % x) if pct else (lambda x: "%.1f" % x)
+                out.append([f(hv), f(av), round(hw, 1), label])
+            if out:
+                m["pr"]["stats"] = out
+
+    return {"built": datetime.datetime.now(CAIRO).strftime("%Y-%m-%d %H:%M"),
+            "today": today.isoformat(), "leagues": leagues, "matches": matches,
+            "tables": tables, "scorers": scorers()}
+
+if __name__ == "__main__":
+    d = build_data()
+    json.dump(d, open("site-data.json", "w", encoding="utf-8"), ensure_ascii=False)
+    print("leagues", len(d["leagues"]), "matches", len(d["matches"]), "tables", len(d["tables"]), "scorers", len(d["scorers"]))
