@@ -22,6 +22,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: إحصائيات الفرق (كاش ١٢ ساعة)
+        run: |
+          python3 teamstats.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add team_stats.json
+          git diff --cached --quiet || git commit -m "team stats $(date -u +%F-%H)"
+          git push || true
       - name: توليد الصفحة
         run: python3 build.py
       - name: تجهيز النشر
