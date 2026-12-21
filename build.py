@@ -258,20 +258,32 @@ def predict(home_st, away_st, home_form, away_form, league_avg):
     if af: la *= 1 + 0.03 * (af["pts"] - 7)
     lh = max(0.35, min(3.6, lh)); la = max(0.30, min(3.6, la))
     ph = pd = pa = 0.0
+    best = (0, 0, 0.0)
     for i in range(9):
         for j in range(9):
             p = pois(i, lh) * pois(j, la)
             if i > j: ph += p
             elif i == j: pd += p
             else: pa += p
+            if p > best[2]: best = (i, j, p)
     tot = ph + pd + pa
     ph, pd, pa = ph/tot, pd/tot, pa/tot
     w = 0.14
     ph = ph*(1-w) + 0.42*w; pd = pd*(1-w) + 0.26*w; pa = pa*(1-w) + 0.32*w
     tot = ph + pd + pa; ph, pd, pa = ph/tot, pd/tot, pa/tot
     pick = max((("home", ph), ("draw", pd), ("away", pa)), key=lambda x: x[1])
+    att_h = (hr["sgf"]/avg) if hr else 1.0
+    att_a = (ar_["sgf"]/avg) if ar_ else 1.0
+    def_c = (hr["sga"]/avg) if hr else 1.0
+    def_a = (ar_["sga"]/avg) if ar_ else 1.0
+    ch = max(2.2, min(8.5, 4.6 * (0.72 + 0.45*att_h + 0.10*def_a)))
+    ca = max(2.0, min(8.5, 4.6 * (0.66 + 0.45*att_a + 0.10*def_c)))
+    kh = max(0.8, min(4.2, 1.95 * (0.85 + 0.22*def_c + 0.10*att_a)))
+    ka = max(0.8, min(4.2, 1.95 * (0.85 + 0.22*def_a + 0.10*att_h)))
     return {"h": ph, "d": pd, "a": pa, "pick": pick[0], "p": pick[1], "lh": lh, "la": la,
-            "have": bool(hr and ar_), "hr": hr, "ar": ar_}
+            "have": bool(hr and ar_), "hr": hr, "ar": ar_,
+            "score": (best[0], best[1]), "conf": best[2],
+            "corners": (round(ch, 1), round(ca, 1)), "cards": (round(kh, 1), round(ka, 1))}
 
 def form_words(fs):
     if not fs: return None
@@ -307,56 +319,66 @@ def strength_word(p):
 
 # ---------- الرسم ----------
 CSS = """
-*{box-sizing:border-box}
-body{margin:0;background:#f3f5fa;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Kufi Arabic","Helvetica Neue",Arial,sans-serif;line-height:1.65;-webkit-text-size-adjust:100%}
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+*{box-sizing:border-box;margin:0}
+body{font-family:Cairo,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#06170f;color:#eaf7f0;line-height:1.6;-webkit-text-size-adjust:100%}
 a{color:inherit}
-.wrap{max-width:720px;margin:0 auto;padding:0 14px 40px}
-header.top{background:linear-gradient(160deg,#0b1b33 0%,#12304f 55%,#0b1b33 100%);color:#fff;padding:22px 14px 26px;position:relative;overflow:hidden}
-header.top:after{content:"";position:absolute;inset:auto 0 0 0;height:4px;background:linear-gradient(90deg,#c9a227,#0f766e,#c9a227)}
-header .inner{max-width:720px;margin:0 auto}
-.kicker{font-size:12px;letter-spacing:.5px;color:#c9d3e0;margin:0 0 6px}
-h1{margin:0;font-size:25px;line-height:1.3;font-weight:800}
-.date{margin:8px 0 0;font-size:14px;color:#cfe0ee}
-.warn{background:#fff7e6;border:1px solid #f2d38b;color:#6b4a00;border-radius:12px;padding:10px 12px;font-size:13px;margin:14px 0 0;font-weight:600}
-.warn.bottom{margin:26px 0 0;background:#fff1f1;border-color:#f3b8b8;color:#7a1c1c}
-main{padding-top:16px}
-.league{margin:22px 0 0}
-.league h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:8px;color:#0b1b33}
-.league h2 span.count{font-size:12px;font-weight:600;color:#64748b;background:#e8edf6;border-radius:20px;padding:2px 9px}
-.card{background:#fff;border:1px solid #e6eaf2;border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
-.mtop{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#64748b;margin-bottom:10px}
-.mtop .time{font-weight:700;color:#0b1b33;background:#eef2f9;border-radius:8px;padding:3px 8px}
-.mtop .st.live{color:#b91c1c;font-weight:700}
-.teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
-.team{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
-.team img{width:38px;height:38px;object-fit:contain}
-.team .ini{width:38px;height:38px;border-radius:50%;background:#eef2f9;display:flex;align-items:center;justify-content:center;font-weight:800;color:#334155;font-size:14px}
-.team .nm{font-size:14px;font-weight:700;line-height:1.3}
-.vs{font-size:12px;color:#94a3b8;font-weight:700}
-.score{font-size:22px;font-weight:800;color:#0b1b33}
-.pick{margin:12px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
-.pick b{font-size:15px}
-.badge{font-size:11px;font-weight:700;border-radius:20px;padding:3px 9px;background:#e7f5f0;color:#0f766e}
-.badge.mid{background:#eef2f9;color:#475569}
-.bars{display:flex;height:9px;border-radius:6px;overflow:hidden;margin:9px 0 6px;background:#eef2f9}
+.hero{background:radial-gradient(120% 100% at 50% 0%,#0f5132 0%,#072a1c 55%,#04150e 100%);padding:22px 16px 26px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 49.6%,rgba(255,255,255,.06) 49.6%,rgba(255,255,255,.06) 50.4%,transparent 50.4%),radial-gradient(circle at 50% 118%,transparent 58px,rgba(255,255,255,.08) 59px,rgba(255,255,255,.08) 60px,transparent 61px);pointer-events:none}
+.hero .in{max-width:760px;margin:0 auto;position:relative}
+.brand{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:13px;color:#8ff0c0}
+.brand .g{color:#f0c869}
+h1{font-size:27px;line-height:1.25;margin:10px 0 4px;font-weight:900;color:#fff}
+.sub{font-size:13px;color:#9dc4b3}
+.pill{display:inline-block;margin-top:12px;background:rgba(240,200,105,.14);border:1px solid rgba(240,200,105,.35);color:#f6d98b;font-size:11.5px;padding:6px 12px;border-radius:999px;font-weight:700}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 40px}
+.league h2,.liveblock h2,.finblock h2{font-size:16px;margin:22px 0 10px;display:flex;align-items:center;gap:8px;color:#8ff0c0;font-weight:800}
+.count{font-size:11.5px;font-weight:700;color:#0b3d2a;background:#8ff0c0;border-radius:20px;padding:2px 9px}
+.dot{width:8px;height:8px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 0 4px rgba(255,77,109,.18);display:inline-block}
+.stat{background:linear-gradient(120deg,#123c2a,#0a2419);border:1px solid #245c42;border-radius:14px;padding:12px 14px;font-size:13px;color:#cfe9dc;margin:0 0 12px}
+.stat b{color:#8ff0c0;font-size:16px}
+.card{background:linear-gradient(180deg,#0e2a20,#0a2118);border:1px solid #1b4632;border-radius:18px;padding:13px;margin:0 0 12px;box-shadow:0 10px 24px -16px #000}
+.card.live{border-color:#2c6a4d}
+.mh{display:flex;justify-content:space-between;font-size:11.5px;color:#84a898;margin-bottom:9px}
+.stt{font-weight:700;color:#a9d6c1}
+.stt.live{color:#ff8fa3;font-weight:800}
+.row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}
+.tm{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12.5px;font-weight:700;text-align:center;color:#e6f6ee}
+.tm img{width:40px;height:40px;object-fit:contain}
+.tm .lg{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;background:linear-gradient(160deg,#1b4a35,#0d2a1f);border:1px solid #2a6349;color:#c8f5df}
+.mid{text-align:center}
+.sc{font-size:23px;font-weight:900;letter-spacing:.5px;color:#fff}
+.pre{font-size:10.5px;color:#f0c869;font-weight:700;margin-top:1px}
+.bars{display:flex;height:8px;border-radius:6px;overflow:hidden;margin:11px 0 5px;background:#12301f}
 .bars i{display:block;height:100%}
-.bars .b1{background:#0f766e}.bars .b2{background:#94a3b8}.bars .b3{background:#2563eb}
-.legend{display:flex;justify-content:space-between;font-size:11px;color:#64748b}
-.why{margin:10px 0 0;padding:0;list-style:none;font-size:12.5px;color:#475569}
-.why li{padding-right:14px;position:relative;margin:2px 0}
-.why li:before{content:"•";position:absolute;right:0;color:#c9a227}
-.verdict{margin:10px 0 0;font-size:13px;font-weight:700;border-radius:10px;padding:8px 10px}
-.verdict.hit{background:#e7f5f0;color:#0f766e}
-.verdict.miss{background:#fdf2f2;color:#a13b3b}
-.verdict.live{background:#eef2f9;color:#334155}
-.empty{background:#fff;border:1px dashed #cbd5e1;border-radius:14px;padding:18px;text-align:center;color:#64748b;font-size:14px}
-footer{margin:26px 0 0;font-size:12px;color:#64748b;text-align:center;line-height:1.9}
-footer .src{color:#94a3b8}
-details.method{background:#fff;border:1px solid #e6eaf2;border-radius:14px;padding:12px 14px;font-size:13px;color:#475569;margin:18px 0 0}
-details.method summary{font-weight:700;color:#0b1b33;cursor:pointer}
-.sep{margin:30px 0 6px;padding-top:8px;border-top:2px solid #e2e8f2}
-.sep h2{font-size:18px;margin:0;color:#0b1b33}
-@media(min-width:560px){h1{font-size:30px}.card{padding:16px}}
+.bars .b1{background:linear-gradient(90deg,#12a97b,#8ff0c0)}
+.bars .b2{background:#5b7a6b}
+.bars .b3{background:linear-gradient(90deg,#3b82f6,#93c5fd)}
+.lgd{display:flex;justify-content:space-between;font-size:10.5px;color:#84a898}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:11px 0 0}
+.nums>div{background:#0b2419;border:1px solid #17402e;border-radius:11px;padding:7px 4px;text-align:center}
+.nums b{display:block;font-size:13.5px;color:#8ff0c0;font-weight:900}
+.nums span{display:block;font-size:9.5px;color:#7fa593;line-height:1.35}
+.pick2{margin:10px 0 0;font-size:12.5px;color:#cfe9dc}
+.pick2 b{color:#f0c869}
+.why{margin:8px 0 0;padding:0;list-style:none;font-size:11.5px;color:#8fb8a5}
+.why li{padding-right:12px;position:relative;margin:2px 0}
+.why li:before{content:"•";position:absolute;right:0;color:#f0c869}
+.verdict{margin:10px 0 0;font-size:12.5px;font-weight:800;border-radius:10px;padding:7px 10px}
+.verdict.hit{background:rgba(143,240,192,.12);color:#8ff0c0}
+.verdict.miss{background:rgba(255,77,109,.12);color:#ff9fb0}
+.verdict.live{background:rgba(255,255,255,.06);color:#cfe9dc}
+.ico{font-weight:900}
+.sep{margin:26px 0 4px;padding-top:10px;border-top:1px solid #17402e}
+.sep h2{font-size:17px;color:#f0c869;margin:0}
+.empty{background:#0b2419;border:1px dashed #245c42;border-radius:14px;padding:18px;text-align:center;color:#9dc4b3;font-size:13px}
+details.method{background:#0b2419;border:1px solid #17402e;border-radius:14px;padding:12px 14px;font-size:12.5px;color:#a9d6c1;margin:20px 0 0}
+details.method summary{font-weight:800;color:#8ff0c0;cursor:pointer}
+footer{margin:22px 0 0;font-size:11.5px;color:#7fa593;text-align:center;line-height:1.9}
+footer .src{color:#5d7d6d}
+.warn{margin:14px 0 0;background:rgba(240,200,105,.12);border:1px solid rgba(240,200,105,.3);color:#f6d98b;border-radius:12px;padding:9px 12px;font-size:12px;font-weight:700}
+.warn.bottom{background:rgba(255,77,109,.10);border-color:rgba(255,77,109,.3);color:#ffc2cc}
+@media(min-width:640px){h1{font-size:32px}.wrap,.hero .in{max-width:900px}}
 """
 
 def _league_block(ms, titles, stats_map, league_avgs):
@@ -364,6 +386,7 @@ def _league_block(ms, titles, stats_map, league_avgs):
     lg = ms[0]["league"]
     out = [f'<section class="league"><h2>{titles.get(lg, lg)} <span class="count">{len(ms)}</span></h2>']
     for m in ms:
+        m["lname"] = titles.get(lg, lg)
         out.append(card(m, stats_map, league_avgs))
     out.append("</section>")
     return "".join(out)
@@ -389,11 +412,13 @@ def render(day, matches, stats_map, league_avgs, updated, tomorrow=None, tday=No
     if live:
         body.append(f'<section class="liveblock"><h2><span class="dot"></span>مباشر الآن <span class="count">{len(live)}</span></h2>')
         for m in sorted(live, key=lambda x: x["kick"]):
+            m["lname"] = titles.get(m["league"], m["league"])
             body.append(card(m, stats_map, league_avgs))
         body.append("</section>")
     if pre:
         body.append(_grouped(pre, titles, order, stats_map, league_avgs))
     if post:
+        for m in post: m["lname"] = titles.get(m["league"], m["league"])
         cards = [card(m, stats_map, league_avgs) for m in sorted(post, key=lambda x: x["kick"])]
         correct = sum(1 for m in post if m.get("hit"))
         body.append(f'<section class="finblock"><h2>انتهت النهاردة <span class="count">{len(post)}</span></h2>'
@@ -433,6 +458,11 @@ def render(day, matches, stats_map, league_avgs, updated, tomorrow=None, tday=No
 <script>setTimeout(function(){{location.reload();}}, 300000);</script>
 </body></html>"""
 
+def _bar(pr):
+    return (f'<div class="bars"><i class="b1" style="width:{pr["h"]*100:.1f}%"></i>'
+            f'<i class="b2" style="width:{pr["d"]*100:.1f}%"></i>'
+            f'<i class="b3" style="width:{pr["a"]*100:.1f}%"></i></div>')
+
 def card(m, stats_map, league_avgs):
     hn, an = ar(m["home"]["name"]), ar(m["away"]["name"])
     hst = stats_map.get(m["league"], {}).get(m["home"]["id"])
@@ -443,38 +473,46 @@ def card(m, stats_map, league_avgs):
     mm = dict(m); mm["home"] = dict(m["home"], form=hform); mm["away"] = dict(m["away"], form=aform)
     def team_html(t, nm):
         if t.get("logo"):
-            return f'<div class="team"><img src="{t["logo"]}" alt="{nm}" loading="lazy" onerror="this.style.display=\'none\'"><span class="nm">{nm}</span></div>'
+            return f'<div class="tm"><img src="{t["logo"]}" alt="{nm}" loading="lazy" onerror="this.style.display=\'none\'"><span>{nm}</span></div>'
         ini = (t.get("abbr") or nm[:3]).upper()
-        return f'<div class="team"><div class="ini">{ini}</div><span class="nm">{nm}</span></div>'
+        return f'<div class="tm"><div class="lg">{ini}</div><span>{nm}</span></div>'
     pick_name = hn if pr["pick"] == "home" else (an if pr["pick"] == "away" else "تعادل")
     pick_label = ("فوز " + pick_name) if pr["pick"] != "draw" else "التعادل"
+    sh, sa = pr["score"]
+    lname = m.get("lname", "")
     if m.get("state") == "post" or m.get("completed"):
-        sh = m["home"].get("score"); sa = m["away"].get("score")
-        try: sh = int(float(sh)); sa = int(float(sa))
-        except Exception: sh = sa = None
+        rsh = m["home"].get("score"); rsa = m["away"].get("score")
+        try: rsh = int(float(rsh)); rsa = int(float(rsa))
+        except Exception: rsh = rsa = None
         ok = False
-        if sh is not None and sa is not None:
-            ok = (pr["pick"] == "home" and sh > sa) or (pr["pick"] == "away" and sa > sh) or (pr["pick"] == "draw" and sh == sa)
+        if rsh is not None and rsa is not None:
+            ok = (pr["pick"] == "home" and rsh > rsa) or (pr["pick"] == "away" and rsa > rsh) or (pr["pick"] == "draw" and rsh == rsa)
             m["hit"] = ok
-        sc = f'<div class="score">{sh} - {sa}</div>' if sh is not None else '<div class="vs">انتهت</div>'
-        return f'''<article class="card"><div class="mtop"><span class="time">{fmt_time(m["kick"])}</span><span class="st">انتهت</span></div>
-<div class="teams">{team_html(m["home"], hn)}{sc}{team_html(m["away"], an)}</div>
-<div class="verdict {'hit' if ok else 'miss'}">{_verdict_icon(ok)} توقعنا {pick_label} ({round(pr["p"]*100)}%)</div></article>'''
+        sc = f'{rsh} - {rsa}' if rsh is not None else 'انتهت'
+        return f'''<article class="card"><div class="mh"><span class="lg2">{lname}</span><span class="stt">انتهت</span></div>
+<div class="row">{team_html(m["home"], hn)}<div class="mid"><div class="sc">{sc}</div><div class="pre">توقعنا {sh}-{sa}</div></div>{team_html(m["away"], an)}</div>
+<div class="verdict {'hit' if ok else 'miss'}">{_verdict_icon(ok)} {pick_label} ({round(pr["p"]*100)}%)</div></article>'''
     if m.get("state") == "in":
-        sh = m["home"].get("score"); sa = m["away"].get("score")
-        try: sc = f'<div class="score">{int(float(sh))} - {int(float(sa))}</div>'
-        except Exception: sc = '<div class="vs">جارية</div>'
-        return f'''<article class="card"><div class="mtop"><span class="time">{fmt_time(m["kick"])}</span><span class="st live">{m.get("detail") or "مباشر"}</span></div>
-<div class="teams">{team_html(m["home"], hn)}{sc}{team_html(m["away"], an)}</div>
+        rsh = m["home"].get("score"); rsa = m["away"].get("score")
+        try: sc = f'{int(float(rsh))} - {int(float(rsa))}'
+        except Exception: sc = '—'
+        return f'''<article class="card live"><div class="mh"><span class="lg2">{lname}</span><span class="stt live">{m.get("detail") or "مباشر"}</span></div>
+<div class="row">{team_html(m["home"], hn)}<div class="mid"><div class="sc">{sc}</div><div class="pre">توقعنا {sh}-{sa}</div></div>{team_html(m["away"], an)}</div>
 <div class="verdict live">توقعنا {pick_label} ({round(pr["p"]*100)}%)</div></article>'''
-    badge_cls = "" if pr["p"] >= 0.45 else " mid"
     why = "".join(f"<li>{r}</li>" for r in reasons(mm, pr))
+    conf_txt = "ثقة عالية" if pr["conf"] >= 0.12 else ("ثقة متوسطة" if pr["conf"] >= 0.08 else "ثقة منخفضة")
     return f'''<article class="card">
-<div class="mtop"><span class="time">{fmt_time(m["kick"])}</span><span class="st">لم تبدأ</span></div>
-<div class="teams">{team_html(m["home"], hn)}<div class="vs">VS</div>{team_html(m["away"], an)}</div>
-<div class="pick"><span class="badge{badge_cls}">{strength_word(pr["p"])}</span><span>التوقع: <b>{pick_label}</b> — {round(pr["p"]*100)}%</span></div>
-<div class="bars"><i class="b1" style="width:{pr["h"]*100:.1f}%"></i><i class="b2" style="width:{pr["d"]*100:.1f}%"></i><i class="b3" style="width:{pr["a"]*100:.1f}%"></i></div>
-<div class="legend"><span>{hn} {round(pr["h"]*100)}%</span><span>تعادل {round(pr["d"]*100)}%</span><span>{an} {round(pr["a"]*100)}%</span></div>
+<div class="mh"><span class="lg2">{lname}</span><span class="stt">{fmt_time(m["kick"])}</span></div>
+<div class="row">{team_html(m["home"], hn)}<div class="mid"><div class="sc">{sh} - {sa}</div><div class="pre">{conf_txt} · {round(pr["conf"]*100)}%</div></div>{team_html(m["away"], an)}</div>
+{_bar(pr)}
+<div class="lgd"><span>{hn} {round(pr["h"]*100)}%</span><span>تعادل {round(pr["d"]*100)}%</span><span>{an} {round(pr["a"]*100)}%</span></div>
+<div class="nums">
+<div><b>{pr["lh"]:.1f}</b><span>أهداف {hn}</span></div>
+<div><b>{pr["la"]:.1f}</b><span>أهداف {an}</span></div>
+<div><b>{pr["corners"][0]} - {pr["corners"][1]}</b><span>ركنيات</span></div>
+<div><b>{pr["cards"][0]} - {pr["cards"][1]}</b><span>كروت</span></div>
+</div>
+<div class="pick2">التوقع: <b>{pick_label}</b> · {round(pr["p"]*100)}%</div>
 <ul class="why">{why}</ul>
 </article>'''
 
