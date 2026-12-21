@@ -5,6 +5,15 @@ import json, math, os, sys, datetime, urllib.request
 from zoneinfo import ZoneInfo
 
 AR = {
+    "FC Porto": "بورتو", "Porto": "بورتو", "Famalicão": "فاماليكاو", "Famalicao": "فاماليكاو", "Famicailao": "فاماليكاو", "Famalicão": "فاماليكاو",
+    "Sporting CP": "سبورتينج لشبونة", "Estoril": "إستوريل", "Braga": "براغا",
+    "Vitoria de Guimaraes": "فيتوريا غيماريش", "Benfica": "بنفيكا", "Gil Vicente": "جيل فيسنتي",
+    "Rio Ave": "ريو أفي", "Moreirense": "موريرينزي", "Arouca": "أروكا", "Casa Pia": "كازا بيا",
+    "Farense": "فارينزي", "Nacional": "ناسيونال", "Santa Clara": "سانتا كلارا",
+    "Trabzonspor": "طرابزون سبور", "Kocaelispor": "كوجالي سبور", "Galatasaray": "غلطة سراي",
+    "Fenerbahce": "فنربخشة", "Besiktas": "بشكتاش", "Basaksehir": "باشاك شهير",
+    "Kasimpasa": "قاسم باشا", "Antalyaspor": "أنطاليا سبور", "Alanyaspor": "ألانيا سبور",
+    "Rizespor": "ريزا سبور", "Samsunspor": "سامسون سبور", "Gaziantep": "غازي عنتاب",
  # England
  "Arsenal":"أرسنال","Aston Villa":"أستون فيلا","Bournemouth":"بورنموث","Brentford":"برينتفورد",
  "Brighton & Hove Albion":"برايتون","Brighton":"برايتون","Burnley":"بيرنلي","Chelsea":"تشيلسي",
@@ -53,6 +62,47 @@ AR = {
  "El Sekka El Hadid":"السكة الحديد","Aswan":"أسوان","El Dakhleya":"الداخلية","Al Nasr":"النصر","Olympic":"الأوليمبي",
  "Aluminium":"الألومنيوم","Sporting Alexandria":"سبورتنج","Tala'ea El Gaish":"طلائع الجيش",
 }
+AR.update({
+ "Braga":"براغا","Famalicão":"فاماليكاو","Estoril":"إستوريل","Rio Ave":"ريو آفي","Arouca":"أروكا",
+ "Moreirense":"موريرينسي","Casa Pia":"كازا بيا","Gil Vicente":"جيل فيسنتي","Nacional":"ناسيونال",
+ "Santa Clara":"سانتا كلارا","Estrela Amadora":"إستريلا أمادورا","Vitória Guimarães":"فيتوريا غيماريش",
+ "Académico de Viseu":"أكاديميكو دي فيزيو","AVS":"أفيس","Alverca":"ألفيركا","Tondela":"تونديلا",
+ "Al Hilal":"الهلال","Al Nassr":"النصر","Al Ittihad":"اتحاد جدة","Al Ahli":"أهلي جدة","Al Shabab":"الشباب",
+ "Al Riyadh":"الرياض","Al Taawoun":"التعاون","Al Fateh":"الفتح","Al Ettifaq":"الاتفاق","Al Khaleej":"الخليج",
+ "Damac":"ضمك","Al Fayha":"الفيحاء","Al Raed":"الرائد","Al Okhdood":"الأخدود","Al Qadsiah":"القادسية",
+ "Al Kholood":"الخلود","Neom":"نيوم","Al Najma":"النجمة","Al Hazem":"الحزم","Al Wehda":"الوحدة",
+ "Galatasaray":"غلطة سراي","Fenerbahce":"فنربخشة","Fenerbahçe":"فنربخشة","Besiktas":"بشكتاش",
+ "Trabzonspor":"طرابزون سبور","Basaksehir":"باشاك شهير","Kocaelispor":"كوجالي سبور","Konyaspor":"قونيا سبور",
+ "Antalyaspor":"أنطاليا سبور","Alanyaspor":"ألانيا سبور","Kasimpasa":"قاسم باشا","Rizespor":"ريزه سبور",
+ "Samsunspor":"سامسون سبور","Gaziantep":"غازي عنتاب","Goztepe":"جوزتيبي","Eyupspor":"أيوب سبور",
+ "Karagumruk":"قراغمرك","Sivasspor":"سيواس سبور","Kayserispor":"قايسري سبور",
+ "Ajax":"أياكس","PSV":"بي إس في","Feyenoord":"فينورد","AZ Alkmaar":"ألكمار","Twente":"تفينتي",
+ "Utrecht":"أوتريخت","Heerenveen":"هيرينفين","Sparta Rotterdam":"سبارتا روتردام","Groningen":"خرونينجن",
+ "NEC":"نيميخن","Fortuna Sittard":"فورتونا سيتارد","PEC Zwolle":"زفوله","Heracles":"هيراكليس",
+ "Telstar":"تيلستار","Excelsior":"إكسلسيور","NAC Breda":"ناك بريدا","Volendam":"فولندام",
+ "Club Brugge":"كلوب بروج","Anderlecht":"أندرلخت","Genk":"خينك","Gent":"خنت","Standard Liège":"ستاندارد لييج",
+ "Antwerp":"أنتويرب","Cercle Brugge":"سيركل بروج","Mechelen":"مكلين","Charleroi":"شارلروا","Westerlo":"فيسترلو",
+ "Sint-Truiden":"سينت ترويدن","Dender":"دندر","Zulte Waregem":"زولتي فاريجم","OH Leuven":"أو إتش لوفين",
+ "Union Saint-Gilloise":"سان جيلواز",
+ "Celtic":"سلتيك","Rangers":"رينجرز","Hearts":"هارتس","Hibernian":"هيبرنيان","Aberdeen":"أبردين",
+ "Dundee United":"دندي يونايتد","Motherwell":"مذرويل","St Mirren":"سانت ميرين","Kilmarnock":"كيلمارنوك",
+ "Dundee":"دندي","Falkirk":"فالكيرك","Livingston":"ليفينجستون",
+ "América":"أمريكا","Guadalajara":"غوادالاخارا","Cruz Azul":"كروز أزول","Tigres":"تيغريس","Monterrey":"مونتيري",
+ "Pumas":"بوماس","Toluca":"تولوكا","León":"ليون","Santos Laguna":"سانتوس لاغونا","Pachuca":"باتشوكا",
+ "Atlas":"أطلس","Necaxa":"نيكاكسا","Puebla":"بويبلا","Querétaro":"كيريتارو","Juárez":"خواريز",
+ "Mazatlán":"مازاتلان","Tijuana":"تيخوانا","Atlético San Luis":"أتلتيكو سان لويس",
+ "Flamengo":"فلامينجو","Palmeiras":"بالميراس","Corinthians":"كورينثيانز","São Paulo":"ساو باولو",
+ "Fluminense":"فلومينينسي","Vasco da Gama":"فاسكو دا جاما","Botafogo":"بوتافوجو","Internacional":"إنترناسيونال",
+ "Grêmio":"غريميو","Cruzeiro":"كروزيرو","Atlético Mineiro":"أتلتيكو مينيرو","Bahia":"باهيا","Fortaleza":"فورتاليزا",
+ "Athletico Paranaense":"أتلتيكو بارانينسي","Bragantino":"براغانتينو","Santos":"سانتوس","Ceará":"سيارا",
+ "Juventude":"يوفنتودي","Mirassol":"ميراسول","Vitória":"فيتوريا",
+ "River Plate":"ريفر بليت","Boca Juniors":"بوكا جونيورز","Racing Club":"راسينج","Independiente":"إندبندينتي",
+ "San Lorenzo":"سان لورينزو","Vélez Sarsfield":"فيليز سارسفيلد","Estudiantes":"إستوديانتس","Talleres":"تاليريس",
+ "Newell's Old Boys":"نيويلز أولد بويز","Rosario Central":"روزاريو سنترال","Lanús":"لانوس","Huracán":"هوراكان",
+ "Argentinos Juniors":"أرخنتينوس جونيورز","Defensa y Justicia":"دفينسا وخوستيسيا","Godoy Cruz":"جودوي كروز",
+ "Banfield":"بانفيلد","Tigre":"تيغري","Platense":"بلاتينسي","Instituto":"إنستيتوتو","Belgrano":"بلغرانو",
+})
+
 def ar(n):
     if not n: return ""
     return AR.get(n, n)
@@ -272,6 +322,14 @@ def predict(home_st, away_st, home_form, away_form, league_avg):
     ph = ph*(1-w) + 0.42*w; pd = pd*(1-w) + 0.26*w; pa = pa*(1-w) + 0.32*w
     tot = ph + pd + pa; ph, pd, pa = ph/tot, pd/tot, pa/tot
     pick = max((("home", ph), ("draw", pd), ("away", pa)), key=lambda x: x[1])
+    best = (0, 0, 0.0)
+    for i in range(9):
+        for j in range(9):
+            if pick[0] == "home" and not i > j: continue
+            if pick[0] == "draw" and not i == j: continue
+            if pick[0] == "away" and not i < j: continue
+            p2 = pois(i, lh) * pois(j, la)
+            if p2 > best[2]: best = (i, j, p2)
     att_h = (hr["sgf"]/avg) if hr else 1.0
     att_a = (ar_["sgf"]/avg) if ar_ else 1.0
     def_c = (hr["sga"]/avg) if hr else 1.0
@@ -391,7 +449,7 @@ footer .src{color:#5d7d6d}
 .evrow{display:flex;gap:8px;font-size:11px;color:#a9d6c1;padding:5px 0;border-top:1px solid #17402e;line-height:1.5}
 .evm{color:#f0c869;font-weight:800;min-width:28px}
 .wp{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:#cfe9dc;background:#0b2419;border:1px solid #17402e;border-radius:10px;padding:6px 10px;margin-top:9px}
-.askbtn{position:fixed;bottom:16px;left:16px;z-index:40;background:linear-gradient(180deg,#f0c869,#d9a83c);color:#20160a;border:0;border-radius:999px;padding:12px 18px;font-family:inherit;font-weight:900;font-size:13px;box-shadow:0 10px 24px -8px rgba(0,0,0,.7);cursor:pointer}
+.askbtn{position:fixed;bottom:14px;left:14px;z-index:40;background:linear-gradient(180deg,#f0c869,#d9a83c);color:#20160a;border:0;border-radius:999px;padding:9px 13px;font-family:inherit;font-weight:900;font-size:11.5px;opacity:.96;box-shadow:0 10px 24px -8px rgba(0,0,0,.7);cursor:pointer}
 .sheet{position:fixed;inset:0;background:rgba(3,12,8,.78);z-index:50;display:none;flex-direction:column;justify-content:flex-end;padding:14px}
 .sheet.open{display:flex}
 .sh{display:flex;justify-content:space-between;align-items:center;padding:0 4px 8px;color:#8ff0c0;font-weight:900;font-size:14px}
@@ -425,6 +483,46 @@ footer .src{color:#5d7d6d}
 .pred .prb{text-align:left}
 .pred .prb b{display:block;color:#f0c869;font-size:14px;font-weight:900}
 .pred .prb span{font-size:10.5px;color:#a9d6c1}
+
+.stats{margin-top:10px;background:#0b2419;border:1px solid #17402e;border-radius:14px;padding:10px 12px}
+.shd{display:flex;justify-content:space-between;gap:6px;font-size:10px;color:#7fa593;margin-bottom:8px}
+.shd span:nth-child(2){color:#8ff0c0;font-weight:700}
+.srow{display:grid;grid-template-columns:34px 1fr 34px;align-items:center;gap:8px;margin:7px 0}
+.sv{font-size:12px;font-weight:800;color:#cfe9dc;text-align:center}
+.strack{display:flex;height:7px;border-radius:6px;overflow:hidden;background:#12301f}
+.strack .sh{background:linear-gradient(90deg,#12a97b,#8ff0c0)}
+.strack .sa{background:linear-gradient(90deg,#3b82f6,#93c5fd)}
+.slab{grid-column:1/4;text-align:center;font-size:10px;color:#7fa593;margin-top:-3px}
+
+.topblock{margin:6px 0 4px}
+.topblock h2{font-size:16px;margin:6px 0 10px;display:flex;align-items:center;gap:8px;color:#f0c869;font-weight:800}
+.tbox{background:#0b2419;border:1px solid #245c42;border-radius:16px;padding:10px 12px}
+.thd{display:grid;grid-template-columns:1fr auto 46px;gap:8px;font-size:10px;color:#7fa593;padding-bottom:6px;border-bottom:1px solid #17402e}
+.thd span:nth-child(2),.thd span:nth-child(3){text-align:center}
+.trow{display:grid;grid-template-columns:1fr auto 46px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #12301f}
+.trow:last-child{border:0}
+.tt{font-size:12.5px;color:#e6f6ee;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.tt span{color:#5d7d6d;font-size:10px}
+.tp{font-size:11px;color:#a9d6c1;text-align:center;white-space:nowrap}
+.tc{font-size:12px;font-weight:900;color:#8ff0c0;text-align:center}
+.tnote{font-size:10px;color:#7fa593;margin-top:7px;text-align:center}
+
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.chip{background:#0c2118;border:1px solid #1e4a35;border-radius:14px;padding:9px 10px;display:flex;flex-direction:column;gap:3px;align-items:center}
+.chip .ic{font-size:15px;line-height:1}
+.chip b{font-size:10.5px;color:#9fc7b3;font-weight:600}
+.chip .cv{font-size:12.5px;color:#eaf7f0;font-weight:800;direction:ltr}
+.stats{margin:10px 0;background:#0b2419;border:1px solid #1e4a35;border-radius:14px;padding:8px 10px}
+.shd{display:grid;grid-template-columns:1fr auto 1fr;font-size:10px;color:#8fb5a2;padding-bottom:6px;border-bottom:1px solid #173a2b;text-align:center}
+.srow{display:grid;grid-template-columns:34px 1fr 34px;grid-template-areas:"hv track av" "lab lab lab";gap:3px 8px;padding:6px 0;border-bottom:1px solid #12301f;align-items:center}
+.srow:last-child{border:0}
+.sv{font-size:11px;color:#dff3e8;font-weight:800;text-align:center;direction:ltr}
+.srow .sv:first-child{grid-area:hv}
+.srow .sv:last-of-type{grid-area:av}
+.strack{grid-area:track;display:flex;height:6px;border-radius:6px;overflow:hidden;background:#102a1e}
+.strack .sh{background:#f0c869;height:100%}
+.strack .sa{background:#4fd1a0;height:100%}
+.slab{grid-area:lab;font-size:9.5px;color:#8fb5a2;text-align:center}
 """
 
 TEAM_STATS = {}
@@ -488,6 +586,19 @@ def render(day, matches, stats_map, league_avgs, updated, tomorrow=None, tday=No
     if tomorrow:
         body.append(f'<div class="sep"><h2>مباريات بكرة · {long_date(tday)}</h2></div>')
         body.append(_grouped(tomorrow, titles, order, stats_map, league_avgs))
+    top = sorted([a for a in ASSIST if a.get("state") == "pre" and a.get("conf", 0) >= 8],
+                 key=lambda a: -a["conf"])[:4]
+    if top:
+        rows = "".join(
+            f'<div class="trow"><div class="tt"><b>{a["h"]}</b><span>×</span><b>{a["a"]}</b></div>'
+            f'<div class="tp">{a["pick"]} · {a["score"]}</div><div class="tc">{a["conf"]}%</div></div>'
+            for a in top)
+        blk = ('<section class="topblock"><h2>أعلى ثقة <span class="count">%d</span></h2>'
+               '<div class="tbox"><div class="thd"><span>المباراة</span><span>التوقع</span><span>الثقة</span></div>%s</div>'
+               '<div class="tnote">المباريات اللي أرقامها أوضح. الثقة تقدير من البيانات مش وعد بنتيجة.</div></section>'
+               % (len(top), rows))
+        idx = next((i for i, b in enumerate(body) if b.lstrip().startswith('<section class="lg"')), len(body))
+        body.insert(idx, blk)
     return f"""<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -525,12 +636,52 @@ def _bar(pr):
             f'<i class="b2" style="width:{pr["d"]*100:.1f}%"></i>'
             f'<i class="b3" style="width:{pr["a"]*100:.1f}%"></i></div>')
 
+def _stats_block(m, hn, an):
+    th = TEAM_STATS.get(f'{m["league"]}:{m["home"]["id"]}') or {}
+    ta = TEAM_STATS.get(f'{m["league"]}:{m["away"]["id"]}') or {}
+    if not th or not ta:
+        return ""
+    rows = [
+        ("مجموع الأهداف", ("gf", "ga"), False),
+        ("الأهداف المسجلة", ("gf",), False),
+        ("الأهداف المستقبلة", ("ga",), False),
+        ("الاستحواذ", ("poss",), True),
+        ("إجمالي التسديدات", ("shots",), False),
+        ("على المرمى", ("sot",), False),
+        ("خارج المرمى", ("soff",), False),
+        ("ركنيات", ("corners",), False),
+        ("بطاقات صفراء", ("cards",), False),
+    ]
+    out = []
+    for label, keys, pct in rows:
+        def val(t):
+            vs = [t.get(k) for k in keys if t.get(k) is not None]
+            if len(vs) != len(keys):
+                return None
+            return sum(float(v) for v in vs)
+        hv, av = val(th), val(ta)
+        if hv is None or av is None:
+            continue
+        tot = hv + av
+        hw = 50.0 if tot <= 0 else hv / tot * 100.0
+        fmt = (lambda x: f"{x:.0f}%") if pct else (lambda x: f"{x:.1f}")
+        out.append('<div class="srow"><div class="sv">%s</div><div class="strack"><i class="sh" style="width:%.1f%%"></i><i class="sa" style="width:%.1f%%"></i></div><div class="sv">%s</div><div class="slab">%s</div></div>' % (fmt(hv), hw, 100 - hw, fmt(av), label))
+    if not out:
+        return ""
+    return ('<div class="stats"><div class="shd"><span>%s</span><span>متوسط آخر ٥ مباريات</span><span>%s</span></div>%s</div>' % (hn, an, "".join(out)))
+
 def card(m, stats_map, league_avgs):
     hn, an = ar(m["home"]["name"]), ar(m["away"]["name"])
     hst = stats_map.get(m["league"], {}).get(m["home"]["id"])
     ast = stats_map.get(m["league"], {}).get(m["away"]["id"])
-    hform = m["home"].get("form") or (hst or {}).get("form")
-    aform = m["away"].get("form") or (ast or {}).get("form")
+    ts_h0 = TEAM_STATS.get(f'{m["league"]}:{m["home"]["id"]}') or {}
+    ts_a0 = TEAM_STATS.get(f'{m["league"]}:{m["away"]["id"]}') or {}
+    if not hst and ts_h0.get("gf") and ts_h0.get("n"):
+        hst = {"gp": ts_h0["n"], "gf": ts_h0["gf"]*ts_h0["n"], "ga": ts_h0["ga"]*ts_h0["n"], "pts": None}
+    if not ast and ts_a0.get("gf") and ts_a0.get("n"):
+        ast = {"gp": ts_a0["n"], "gf": ts_a0["gf"]*ts_a0["n"], "ga": ts_a0["ga"]*ts_a0["n"], "pts": None}
+    hform = m["home"].get("form") or (hst or {}).get("form") or ts_h0.get("form")
+    aform = m["away"].get("form") or (ast or {}).get("form") or ts_a0.get("form")
     pr = predict(hst, ast, hform, aform, league_avgs.get(m["league"]))
     mm = dict(m); mm["home"] = dict(m["home"], form=hform); mm["away"] = dict(m["away"], form=aform)
     def team_html(t, nm):
@@ -583,6 +734,12 @@ def card(m, stats_map, league_avgs):
 
     why = "".join(f"<li>{r}</li>" for r in reasons(mm, pr))
     conf_txt = "ثقة عالية" if pr["conf"] >= 0.12 else ("ثقة متوسطة" if pr["conf"] >= 0.08 else "ثقة منخفضة")
+    sb = _stats_block(m, hn, an)
+    if not sb:
+        sb = ('<div class="chips"><div class="chip"><span class="ic">🚩</span><b>الركنيات المتوقعة</b>'
+              '<span class="cv">%s · %s</span></div><div class="chip"><span class="ic">🟨</span>'
+              '<b>الكروت الصفراء</b><span class="cv">%s · %s</span></div></div>'
+              % (pr["corners"][0], pr["corners"][1], pr["cards"][0], pr["cards"][1]))
     return f'''<article class="card">
 <div class="mh"><span class="lg2">{lname}</span><span class="stt">{fmt_time(m["kick"])}</span></div>
 <div class="row">{team_html(m["home"], hn)}<div class="mid"><div class="sc">{sh} - {sa}</div><div class="pre">{conf_txt} · {round(pr["conf"]*100)}%</div></div>{team_html(m["away"], an)}</div>
@@ -590,12 +747,7 @@ def card(m, stats_map, league_avgs):
 {_bar(pr)}
 <div class="lgd"><span>{hn} {round(pr["h"]*100)}%</span><span>تعادل {round(pr["d"]*100)}%</span><span>{an} {round(pr["a"]*100)}%</span></div>
 </div>
-<div class="tiles">
-<div class="tile"><div class="ic">⚽</div><b>{pr["lh"]:.1f}</b><span>أهداف {hn}</span></div>
-<div class="tile"><div class="ic">⚽</div><b>{pr["la"]:.1f}</b><span>أهداف {an}</span></div>
-<div class="tile"><div class="ic flag"></div><b>{pr["corners"][0]} - {pr["corners"][1]}</b><span>ركنيات</span></div>
-<div class="tile"><div class="ic cardic"></div><b>{pr["cards"][0]} - {pr["cards"][1]}</b><span>كروت صفراء</span></div>
-</div>
+{sb}
 <div class="pred"><div class="prh">التوقع</div><div class="prb"><b>{pick_label}</b><span>{round(pr["p"]*100)}% احتمال · {conf_txt}</span></div></div>
 <div class="blk"><ul class="why">{why}</ul></div>
 </article>'''
