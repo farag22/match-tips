@@ -411,6 +411,20 @@ footer .src{color:#5d7d6d}
 .answhy{font-size:11.5px;color:#8fb8a5;margin-top:8px;line-height:1.7}
 .ansd{font-size:10.5px;color:#5d7d6d;margin-top:8px}
 .wrap{padding-bottom:86px}
+
+.blk{margin-top:10px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.tile{background:#0b2419;border:1px solid #17402e;border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.tile .ic{font-size:15px;line-height:1;margin-bottom:3px}
+.tile b{font-size:15px;color:#8ff0c0;font-weight:900}
+.tile span{font-size:10px;color:#7fa593}
+.ic.flag{width:16px;height:16px;background:linear-gradient(135deg,#f0c869 50%,#d9a83c 50%);clip-path:polygon(0 0,100% 18%,100% 82%,0 100%)}
+.ic.cardic{width:12px;height:16px;border-radius:2px;background:linear-gradient(180deg,#ffd84d,#e0a800)}
+.pred{margin-top:10px;background:linear-gradient(120deg,#123c2a,#0a2419);border:1px solid #245c42;border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pred .prh{font-size:11px;color:#9dc4b3;font-weight:700}
+.pred .prb{text-align:left}
+.pred .prb b{display:block;color:#f0c869;font-size:14px;font-weight:900}
+.pred .prb span{font-size:10.5px;color:#a9d6c1}
 """
 
 TEAM_STATS = {}
@@ -559,16 +573,18 @@ def card(m, stats_map, league_avgs):
     return f'''<article class="card">
 <div class="mh"><span class="lg2">{lname}</span><span class="stt">{fmt_time(m["kick"])}</span></div>
 <div class="row">{team_html(m["home"], hn)}<div class="mid"><div class="sc">{sh} - {sa}</div><div class="pre">{conf_txt} · {round(pr["conf"]*100)}%</div></div>{team_html(m["away"], an)}</div>
+<div class="blk">
 {_bar(pr)}
 <div class="lgd"><span>{hn} {round(pr["h"]*100)}%</span><span>تعادل {round(pr["d"]*100)}%</span><span>{an} {round(pr["a"]*100)}%</span></div>
-<div class="nums">
-<div><b>{pr["lh"]:.1f}</b><span>أهداف {hn}</span></div>
-<div><b>{pr["la"]:.1f}</b><span>أهداف {an}</span></div>
-<div><b>{pr["corners"][0]} - {pr["corners"][1]}</b><span>ركنيات</span></div>
-<div><b>{pr["cards"][0]} - {pr["cards"][1]}</b><span>كروت</span></div>
 </div>
-<div class="pick2">التوقع: <b>{pick_label}</b> · {round(pr["p"]*100)}%</div>
-<ul class="why">{why}</ul>
+<div class="tiles">
+<div class="tile"><div class="ic">⚽</div><b>{pr["lh"]:.1f}</b><span>أهداف {hn}</span></div>
+<div class="tile"><div class="ic">⚽</div><b>{pr["la"]:.1f}</b><span>أهداف {an}</span></div>
+<div class="tile"><div class="ic flag"></div><b>{pr["corners"][0]} - {pr["corners"][1]}</b><span>ركنيات</span></div>
+<div class="tile"><div class="ic cardic"></div><b>{pr["cards"][0]} - {pr["cards"][1]}</b><span>كروت صفراء</span></div>
+</div>
+<div class="pred"><div class="prh">التوقع</div><div class="prb"><b>{pick_label}</b><span>{round(pr["p"]*100)}% احتمال · {conf_txt}</span></div></div>
+<div class="blk"><ul class="why">{why}</ul></div>
 </article>'''
     ASSIST.append({"h": hn, "a": an, "lg": lname, "kick": fmt_time(m["kick"]), "state": m.get("state"),
                    "pick": pick_label, "conf": round(pr["conf"]*100), "score": f"{sh}-{sa}",
