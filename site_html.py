@@ -205,8 +205,8 @@ function statsHTML(rows,h,a){
 
 function viewNews(){
   const n = D.news||[];
-  if(!n.length) return '<h1>أخبار</h1><div class="empty">مفيش أخبار موثوقة النهاردة.</div>';
-  return '<h1>أخبار</h1><div class="card news">'+n.map(x=>'<div class="n"><div class="ttl">'+esc(x.t)+'</div><div class="body">'+esc(x.b)+'</div><div class="src">المصدر: '+esc(x.s)+'</div></div>').join('')+'</div>';
+  if(!n.length) return '<h1>\u0623\u062e\u0628\u0627\u0631</h1><div class="empty">\u0645\u0641\u064a\u0634 \u0623\u062e\u0628\u0627\u0631 \u0645\u0648\u062b\u0648\u0642\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629.</div>';
+  return '<h1>\u0623\u062e\u0628\u0627\u0631</h1><div class="card news">'+n.map(x=>'<div class="n"><div class="ttl">'+esc(x.t)+'</div><div class="body">'+esc(x.b)+'</div><div class="src">'+esc(x.d||'')+' \u00b7 \u0627\u0644\u0645\u0635\u062f\u0631: '+esc(x.s)+'</div></div>').join('')+'</div>';
 }
 
 function viewPredictions(){
