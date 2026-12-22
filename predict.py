@@ -109,5 +109,8 @@ def update_log(data):
         "total": total, "hits": hits,
         "rate": (round(hits * 100.0 / total) if total else None),
         "pending": len(pending),
+        "unlogged": sum(1 for m in (data.get("matches") or [])
+                        if m.get("st") == "post"
+                        and m.get("id") not in history and m.get("id") not in pending),
         "last": list(reversed(items))[:10],
     }
