@@ -359,7 +359,7 @@ function viewNews(){
 
 function viewPredictions(){
   const list = D.matches.filter(m=>m.pr).sort((a,b)=>b.pr.conf-a.pr.conf);
-  const R = D.record || {total:0,hits:0,rate:null,pending:0,last:[]};
+  const R = D.record || {total:0,hits:0,rate:null,pending:0,unlogged:0,last:[]};
   if(!list.length) return '<div class="empty">مفيش توقعات متاحة دلوقتي.</div>';
   const top = list.slice(0,3);
   const pickCard = (m, big) => {
@@ -379,10 +379,12 @@ function viewPredictions(){
   const rec = R.total
     ? '<div class="reccard"><div class="recnum">'+R.rate+'%</div><div class="reclab">نسبة إصابة التوقعات</div>'+
       '<div class="recmeta">'+R.hits+' صح من '+R.total+' مباراة خلصت'+(R.pending?' · '+R.pending+' توقع لسه معلّق':'')+'</div>'+
+      (R.unlogged?'<div class="recmeta">'+R.unlogged+' ماتش خلص قبل ما التسجيل يبدأ ومش محسوب في النسبة.</div>':'')+
       '<div class="recchips">'+R.last.map(x=>'<span class="rchip '+(x.hit?'hit':'miss')+'">'+(x.hit?'\u2713':'\u2717')+'</span>').join('')+'</div></div>'
     : '<div class="reccard"><div class="recnum">\u2014</div><div class="reclab">السجل لسه بيبدأ</div>'+
       '<div class="recmeta">من أول ما الماتشات تخلص، كل توقع بيتسجل بنتيجته: صح أو غلط. مفيش نتيجة بنحطها من عندنا.</div>'+
-      (R.pending?'<div class="recmeta">'+R.pending+' توقع مستني صافرة النهاية.</div>':'')+'</div>';
+      (R.pending?'<div class="recmeta">'+R.pending+' توقع مستني صافرة النهاية.</div>':'')+
+      (R.unlogged?'<div class="recmeta">'+R.unlogged+' ماتش خلص قبل ما نبدأ تسجيل السجل النهاردة، فمش محسوب في النسبة — لا صح ولا غلط.</div>':'')+'</div>';
   let out = '<div class="hero"><h1>توقعات النهاردة</h1><div class="sub">توقع واحد واضح لكل مباراة، بنتيجة متوقعة وثقة صريحة وسبب من أرقام الفريقين.</div>'+
     '<div class="hstats"><div class="hst"><b>'+list.length+'</b><span>توقع النهاردة</span></div>'+
     '<div class="hst"><b>'+(R.rate!=null?R.rate+'%':'\u2014')+'</b><span>نسبة الإصابة</span></div>'+
