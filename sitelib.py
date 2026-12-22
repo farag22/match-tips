@@ -85,6 +85,59 @@ def egypt_table():
     except Exception:
         return []
 
+
+def attach_extras(matches):
+    """تشكيل الفريقين والمواجهات المباشرة — بنجيبها وقت البناء وندفنها في الصفحة."""
+    import json as _j
+    import urllib.request as _u
+
+    def get(u):
+        r = _u.Request(u, headers={"User-Agent": "Mozilla/5.0"})
+        return _j.load(_u.urlopen(r, timeout=8))
+
+    for m in matches:
+        lg, eid = m.get("lg"), m.get("id")
+        if not lg or not eid:
+            continue
+        try:
+            s = get("https://site.api.espn.com/apis/site/v2/sports/soccer/%s/summary?event=%s" % (lg, eid))
+        except Exception:
+            continue
+        ex = {}
+        ss = [x for x in (s.get("seasonseries") or []) if x.get("events")]
+        if ss:
+            rows = []
+            for ev in ss[0]["events"][:5]:
+                cs = ev.get("competitors") or (((ev.get("competitions") or [{}])[0]).get("competitors") or [])
+                home = next((x for x in cs if x.get("homeAway") == "home"), cs[0] if cs else {})
+                away = next((x for x in cs if x.get("homeAway") == "away"), cs[1] if len(cs) > 1 else {})
+
+                def nm(t):
+                    tt = t.get("team") or {}
+                    return tt.get("shortDisplayName") or tt.get("displayName") or ""
+
+                rows.append([(ev.get("date") or "")[:10], nm(home), home.get("score"), away.get("score"), nm(away)])
+            if rows:
+                ex["h2h"] = rows
+                ex["h2t"] = ss[0].get("shortSummary") or ""
+        lin = []
+        for t in (s.get("rosters") or []):
+            st = [p for p in (t.get("roster") or []) if p.get("starter")]
+            if not st:
+                continue
+            lin.append({
+                "t": ((t.get("team") or {}).get("displayName") or ""),
+                "f": t.get("formation") or "",
+                "p": [[p.get("jersey") or "",
+                       ((p.get("athlete") or {}).get("shortName") or (p.get("athlete") or {}).get("displayName") or ""),
+                       ((p.get("position") or {}).get("abbreviation") or "")] for p in st],
+            })
+        if lin:
+            ex["lin"] = lin
+        if ex:
+            m["ex"] = ex
+
+
 def build_data():
     B.load_teamstats()
     today = datetime.datetime.now(CAIRO).date()
@@ -200,6 +253,11 @@ def build_data():
     for m in matches:
         m["hbi"] = BI.get("%s:%s" % (m["lg"], m["hid"]), -1)
         m["abi"] = BI.get("%s:%s" % (m["lg"], m["aid"]), -1)
+
+    try:
+        attach_extras(matches)
+    except Exception as e:
+        print("extras skipped:", e)
 
     return {"built": datetime.datetime.now(CAIRO).strftime("%Y-%m-%d %H:%M"),
             "btile": BADGES.get("tile", 24),
