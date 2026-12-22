@@ -100,9 +100,10 @@ const today = D.today;
 const esc = s => (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TILE = D.btile||24;
 function mono(name){
-  const t=(name||'?').replace(/\s+/g,' ').trim();
+  let t=(name||'?').replace(/\s+/g,' ').trim();
+  if(t.startsWith('ال') && t.length>4) t=t.slice(2);
   const parts=t.split(' ');
-  const ini=(parts.length>1?(parts[0][0]+parts[1][0]):t.slice(0,2));
+  let ini = parts.length>1 ? (parts[0].slice(0,1)+parts[1].slice(0,1)) : t.slice(0,2);
   return '<i class="bdg mono">'+esc(ini)+'</i>';
 }
 function badge(bi,name){
@@ -138,7 +139,7 @@ function matchList(list){
 
 function tableHTML(rows,slug){
   return '<div class="card" style="padding:6px 4px"><table><thead><tr><th>#</th><th style="text-align:right">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>له</th><th>عليه</th><th>نقاط</th></tr></thead><tbody>'+
-   rows.map((r,i)=>'<tr class="'+(i<4?'zone1':(i<6?'zone2':''))+'"><td>'+(i+1)+'</td><td class="nm"><a href="#/team/'+slug+'/'+r.id+'" style="display:flex;align-items:center;gap:7px"><img src="'+(r.logo||'')+'" loading="lazy" alt="">'+esc(r.n)+'</a></td><td>'+(r.gp|0)+'</td><td>'+(r.w|0)+'</td><td>'+(r.d|0)+'</td><td>'+(r.l|0)+'</td><td>'+(r.gf|0)+'</td><td>'+(r.ga|0)+'</td><td><b>'+(r.pts|0)+'</b></td></tr>').join('')+
+   rows.map((r,i)=>'<tr class="'+(i<4?'zone1':(i<6?'zone2':''))+'"><td>'+(i+1)+'</td><td class="nm"><a href="#/team/'+slug+'/'+r.id+'" style="display:flex;align-items:center;gap:7px">'+badge(r.bi,r.n)+esc(r.n)+'</a></td><td>'+(r.gp|0)+'</td><td>'+(r.w|0)+'</td><td>'+(r.d|0)+'</td><td>'+(r.l|0)+'</td><td>'+(r.gf|0)+'</td><td>'+(r.ga|0)+'</td><td><b>'+(r.pts|0)+'</b></td></tr>').join('')+
    '</tbody></table></div>';
 }
 
