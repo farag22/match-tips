@@ -88,7 +88,7 @@ footer{border-top:1px solid var(--line);margin-top:26px;padding:18px 0;font-size
 
 .bdg{background-image:url(@BADGES@);display:inline-block;width:24px;height:24px;flex:0 0 auto;border-radius:4px;background-repeat:no-repeat;background-size:24px auto;background-color:transparent}
 .tm .bdg{transform:scale(1.15)}
-.bdg.mono{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 32% 26%,#1e5942 0%,#123726 55%,#0c271c 100%);border:1px solid rgba(240,200,105,.5);color:#f0c869;font-size:8px;font-weight:800;font-style:normal;letter-spacing:0;line-height:1;box-shadow:0 1px 2px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);text-shadow:0 1px 1px rgba(0,0,0,.4)}
+.bdg.mono{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 32% 26%,#1e5942 0%,#123726 55%,#0c271c 100%);border:1px solid rgba(240,200,105,.5);color:#f0c869;font-size:11px;font-weight:800;font-style:normal;letter-spacing:0;line-height:1;box-shadow:0 1px 2px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);text-shadow:0 1px 1px rgba(0,0,0,.4)}
 """
 
 JS = r"""
@@ -102,9 +102,8 @@ const TILE = D.btile||24;
 function mono(name){
   let t=(name||'?').replace(/\s+/g,' ').trim();
   if(t.startsWith('ال') && t.length>4) t=t.slice(2);
-  const parts=t.split(' ');
-  let ini = parts.length>1 ? (parts[0].slice(0,1)+parts[1].slice(0,1)) : t.slice(0,2);
-  return '<i class="bdg mono">'+esc(ini)+'</i>';
+  if(t.startsWith('لل') && t.length>4) t=t.slice(2);
+  return '<i class="bdg mono" title="'+esc(name||'')+'">'+esc(t.slice(0,1))+'</i>';
 }
 function badge(bi,name){
   if(bi==null||bi<0) return mono(name);
