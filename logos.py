@@ -56,6 +56,22 @@ def tile(data):
     except Exception:
         return None
 
+def readable(t):
+    """شعار رفيع أو أبيض بيختفي على الأخضر الغامق — نحطه على قرص فاتح هادي."""
+    from PIL import ImageDraw
+    px = list(t.convert("RGBA").getdata())
+    vis = [p for p in px if p[3] > 40]
+    cov = len(vis) / float(len(px))
+    lum = (sum(0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2] for p in vis) / len(vis)) if vis else 0
+    if cov >= 0.20 and lum <= 205:
+        return t
+    disc = Image.new("RGBA", (TILE, TILE), (0, 0, 0, 0))
+    d = ImageDraw.Draw(disc)
+    d.ellipse((0, 0, TILE - 1, TILE - 1), fill=(243, 245, 240, 235))
+    disc.alpha_composite(t)
+    return disc
+
+
 def main():
     urls = {}
     for slug, _ in B.ESPN_LEAGUES:
@@ -163,9 +179,10 @@ def main():
         return
     sprite = Image.new("RGBA", (TILE, TILE * len(tiles)), (0, 0, 0, 0))
     for i, t in enumerate(tiles):
+        t = readable(t)
         sprite.paste(t, (0, i * TILE), t)
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "badges.png")
-    q = sprite.convert("P", palette=Image.ADAPTIVE, colors=64)
+    q = sprite.convert("P", palette=Image.ADAPTIVE, colors=256, dither=Image.Dither.NONE)
     q.save(out, optimize=True)
     import base64
     open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "badges_b64.txt"), "w").write(
