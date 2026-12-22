@@ -61,6 +61,10 @@ h2 .cnt{background:#0e2c1f;color:var(--green);font-size:11px;border-radius:999px
 .hero .hst{flex:1 1 30%;min-width:92px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:9px 10px;text-align:center}
 .hero .hst b{display:block;font-size:17px;color:#f0c869}
 .hero .hst span{font-size:10.5px;color:#9dbdaf}
+.kickbox{margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.28);border:1px solid rgba(240,200,105,.28);text-align:center}
+.kiclab{font-size:11.5px;color:#cfe6d8}
+.kictime{font-size:24px;font-weight:900;color:#f0c869;letter-spacing:1px;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.kicsub{font-size:10.5px;color:#8fb3a2}
 .pcard{position:relative}
 .pcard.pbig{border-color:rgba(240,200,105,.35);box-shadow:0 18px 40px -28px rgba(240,200,105,.55)}
 .pickline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
@@ -197,6 +201,24 @@ function scorersHTML(slug){
    s.map((p,i)=>'<tr><td>'+(i+1)+'</td><td class="nm">'+(p.photo?'<img src="'+p.photo+'" loading="lazy" alt="">':'')+esc(p.name)+'</td><td><b>'+p.goals+'</b></td></tr>').join('')+'</tbody></table></div>';
 }
 
+function nextKick(){
+  const now = Date.now();
+  const nx = (D.matches||[]).filter(m=>effState(m)==='pre' && m.kick && new Date(m.kick).getTime()>now)
+    .sort((a,b)=>new Date(a.kick)-new Date(b.kick))[0];
+  if(!nx) return '';
+  return '<div class="kickbox" data-ts="'+esc(nx.kick)+'" data-h="'+esc(nx.h)+'" data-a="'+esc(nx.a)+'">'+
+    '<div class="kiclab">أقرب ماتش · '+esc(nx.h)+' × '+esc(nx.a)+'</div>'+
+    '<div class="kictime" id="kictime">--:--:--</div>'+
+    '<div class="kicsub">باقي على صافرة البداية</div></div>';
+}
+function tickKick(){
+  const b=document.querySelector('.kickbox'); if(!b) return;
+  const el=document.getElementById('kictime'); if(!el) return;
+  const ts=new Date(b.getAttribute('data-ts')).getTime()-Date.now();
+  if(ts<=0){ el.textContent='بدأت'; return; }
+  const h=Math.floor(ts/3600000), m=Math.floor(ts%3600000/60000), sec=Math.floor(ts%60000/1000);
+  el.textContent=(h>0? h+':':'')+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+}
 function viewHome(){
   const live = D.matches.filter(m=>effState(m)==='in');
   const tod = D.matches.filter(m=>dkey(m.kick)===today && effState(m)!=='post');
@@ -205,6 +227,7 @@ function viewHome(){
   const liveN = live.length, totalN = D.matches.length;
   let h = '<div class="hero"><svg class=\"heroart\" viewBox=\"0 0 400 200\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><defs><radialGradient id=\"fl\" cx=\"50%\" cy=\"0%\" r=\"80%\"><stop offset=\"0%\" stop-color=\"#3ee08f\" stop-opacity=\".55\"/><stop offset=\"60%\" stop-color=\"#0d3a28\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"pt\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#14523a\"/><stop offset=\"100%\" stop-color=\"#08241a\"/></linearGradient></defs><rect width=\"400\" height=\"200\" fill=\"url(#fl)\"/><path d=\"M0 200 L0 120 Q200 78 400 120 L400 200 Z\" fill=\"url(#pt)\"/><g stroke=\"#8ef0bd\" stroke-opacity=\".35\" stroke-width=\"1.4\" fill=\"none\"><path d=\"M200 96 L200 200\"/><ellipse cx=\"200\" cy=\"104\" rx=\"52\" ry=\"17\"/><path d=\"M60 200 L60 150 Q200 120 340 150 L340 200\"/><rect x=\"128\" y=\"146\" width=\"144\" height=\"54\" rx=\"2\"/></g><g fill=\"#f0c869\" fill-opacity=\".9\"><circle cx=\"52\" cy=\"30\" r=\"2.2\"/><circle cx=\"120\" cy=\"18\" r=\"1.6\"/><circle cx=\"300\" cy=\"24\" r=\"2\"/><circle cx=\"360\" cy=\"44\" r=\"1.5\"/></g></svg><h1>مباريات النهاردة</h1><div class="sub">كل مباريات اليوم في الدوريات الكبرى والعربية، بتوقيت القاهرة، مع توقع تحليلي لكل مباراة.</div>'+
     '<div class="hstats"><div class="hst"><b>'+totalN+'</b><span>مباراة النهاردة</span></div><div class="hst"><b>'+liveN+'</b><span>مباشر الآن</span></div><div class="hst"><b>'+D.leagues.length+'</b><span>دوري</span></div></div>'+
+    nextKick()+
     '<a class="cta" href="#/predictions">شوف توقعات النهاردة</a></div>'+adSlot('home-top');
   if(live.length) h += '<h2>مباشر الآن <span class="cnt" id="livecount">'+live.length+'</span></h2><div class="grid g2">'+live.map(matchCard).join('')+'</div>';
   h += matchList(tod.filter(m=>effState(m)!=='in'));
@@ -572,7 +595,9 @@ window.__mt = {get D(){return D;}, get LIVE(){return LIVE;}, fetchLive:function(
 function startLive(){
   stamp();
   fetchLive();
+  tickKick();
   setInterval(()=>{ stamp(); fetchLive(); }, 60000);
+  setInterval(tickKick, 1000);
 }
 
 function route(){
