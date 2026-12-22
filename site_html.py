@@ -82,6 +82,8 @@ footer{border-top:1px solid var(--line);margin-top:26px;padding:18px 0;font-size
 
 .stamp{font-size:11px;color:var(--mut);margin:8px 2px 0;text-align:left}
 .stamp.old{color:#f0c869}
+
+.stalebar{background:rgba(240,200,105,.12);border:1px solid rgba(240,200,105,.45);color:#f6e3b6;border-radius:12px;padding:9px 12px;font-size:11.5px;margin:8px 0}
 """
 
 JS = r"""
@@ -277,8 +279,20 @@ function bindAsk(){
 
 const BUILT = new Date(D.built_ts || Date.now());
 function minsOld(){ return Math.round((Date.now()-BUILT.getTime())/60000); }
+function clientToday(){
+  return new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+}
 function stamp(){
   const el = document.getElementById('stamp'); if(!el) return;
+  const staleDay = clientToday() !== D.today;
+  const old = document.getElementById('stalebar');
+  if(staleDay && !old){
+    const b = document.createElement('div');
+    b.id = 'stalebar'; b.className = 'stalebar';
+    b.textContent = 'البيانات المعروضة بتاريخ '+D.today+' — الموقع بيتحدّث تلقائيًا، وده آخر تحديث متاح.';
+    el.parentNode.insertBefore(b, el.nextSibling);
+  }
+  if(!staleDay && old) old.remove();
   const m = minsOld();
   el.textContent = 'آخر تحديث للبيانات: '+D.built+(m>=60?(' · قبل '+Math.round(m/60)+' ساعة'):(m>0?(' · قبل '+m+' دقيقة'):''));
   el.classList.toggle('old', m>45);
