@@ -219,6 +219,11 @@ function viewMatch(id){
   return h;
 }
 
+const POS={G:'حارس',GK:'حارس',CD:'قلب دفاع','CD-L':'قلب دفاع أيسر','CD-R':'قلب دفاع أيمن',CB:'قلب دفاع',
+ LB:'ظهير أيسر',RB:'ظهير أيمن',LWB:'ظهير أيسر',RWB:'ظهير أيمن',DM:'وسط مدافع',CDM:'وسط مدافع',
+ CM:'وسط','CM-L':'وسط أيسر','CM-R':'وسط أيمن',AM:'صانع ألعاب','AM-L':'صانع ألعاب أيسر','AM-R':'صانع ألعاب أيمن',
+ LM:'جناح أيسر',RM:'جناح أيمن',LW:'جناح أيسر',RW:'جناح أيمن',F:'مهاجم',CF:'مهاجم',ST:'مهاجم صريح',S:'مهاجم'};
+function posName(a){ return POS[a]||a||''; }
 function exHTML(ex){
   let out='';
   if(ex.h2h && ex.h2h.length){
@@ -229,7 +234,7 @@ function exHTML(ex){
   if(ex.lin && ex.lin.length){
     out+='<h2>التشكيل</h2><div class="card">'+ex.lin.map(t=>
       '<div style="margin-bottom:12px"><div class="mrow" style="justify-content:space-between;margin-bottom:6px"><b>'+esc(t.t)+'</b><span class="small">'+esc(t.f||'')+'</span></div>'+
-      (t.p||[]).map(p=>'<div class="mrow" style="padding:3px 0;font-size:12px"><span class="small" style="width:24px">'+esc(p[0])+'</span><span>'+esc(p[1])+'</span><span class="small" style="margin-inline-start:auto">'+esc(p[2])+'</span></div>').join('')+'</div>').join('')+
+      (t.p||[]).map(p=>'<div class="mrow" style="padding:3px 0;font-size:12px"><span class="small" style="width:24px">'+esc(p[0])+'</span><span>'+esc(p[1])+'</span><span class="small" style="margin-inline-start:auto">'+esc(posName(p[2]))+'</span></div>').join('')+'</div>').join('')+
       '<div class="small">التشكيل من المصدر المجاني، وممكن يتغيّر قبل صفرة البداية.</div></div>';
   }
   return out;
