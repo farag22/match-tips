@@ -46,8 +46,8 @@ h2 .cnt{background:#0e2c1f;color:var(--green);font-size:11px;border-radius:999px
 .seo li{margin:4px 0;font-size:13px;color:#cfe3d8}
 .seo table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
 .seo th,.seo td{padding:4px 6px;border-bottom:1px solid #14372a;text-align:right;color:#cfe3d8}
-.adslot{display:none;margin:12px 0;padding:14px;border:1px dashed rgba(240,200,105,.35);border-radius:12px;text-align:center;font-size:11px;color:#8fb3a2}
-body.ads .adslot{display:block}
+.adslot{margin:10px 0;min-height:0;overflow:hidden;border-radius:14px}
+
 .pill.gold{background:rgba(240,200,105,.14);border-color:rgba(240,200,105,.5);color:#f0c869;font-weight:700}
 .hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 18px 20px;margin:8px 0 16px;background:linear-gradient(150deg,#12452f 0%,#0b2b20 58%,#08201a 100%);border:1px solid rgba(240,200,105,.22);box-shadow:0 22px 44px -26px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.07)}
 .hero:after{content:"";position:absolute;top:-70px;left:-40px;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,rgba(240,200,105,.30),transparent 62%);pointer-events:none}
@@ -140,7 +140,7 @@ function badge(bi,name){
   return '<i class="bdg" style="background-position:0 '+(-bi*TILE)+'px"></i>';
 }
 const lgName = s => (D.leagues.find(l=>l.slug===s)||{}).name||s;
-const adSlot = n => (document.body.classList.contains('ads') ? '<div class="adslot" data-slot="'+n+'">مساحة إعلانية</div>' : '');
+const adSlot = n => '<div class="adslot" data-slot="'+n+'"></div>';
 
 function effState(m){
   if(m.st!=='in') return m.st;
