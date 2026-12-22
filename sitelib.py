@@ -263,7 +263,7 @@ def build_data():
             "btile": BADGES.get("tile", 24),
             "built_ts": datetime.datetime.now(CAIRO).isoformat(),
             "today": today.isoformat(), "leagues": leagues, "matches": matches,
-            "tables": tables, "scorers": scorers()}
+            "tables": tables, "scorers": __import__("arnames").fix(scorers())}
 
 if __name__ == "__main__":
     d = build_data()
