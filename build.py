@@ -825,13 +825,21 @@ if __name__ == "__main__":
                 page = site_html.render(data, news, route=route, seo=seo)
                 if path == "/":
                     open("index.html", "w", encoding="utf-8").write(page)
+                    site_page = page
                 else:
-                    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), path.strip("/"))
-                    os.makedirs(d, exist_ok=True)
-                    open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(page)
+                    for base_dir in (".", "_site"):
+                        d = os.path.join(os.path.dirname(os.path.abspath(__file__)), base_dir, path.strip("/"))
+                        os.makedirs(d, exist_ok=True)
+                        open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(page)
                 built.append(path)
-            open("sitemap.xml", "w", encoding="utf-8").write(seopages.sitemap(data, built))
-            open("robots.txt", "w", encoding="utf-8").write(seopages.ROBOTS)
+            sm, rb = seopages.sitemap(data, built), seopages.ROBOTS
+            for base_dir in (".", "_site"):
+                dd = os.path.join(os.path.dirname(os.path.abspath(__file__)), base_dir)
+                os.makedirs(dd, exist_ok=True)
+                open(os.path.join(dd, "sitemap.xml"), "w", encoding="utf-8").write(sm)
+                open(os.path.join(dd, "robots.txt"), "w", encoding="utf-8").write(rb)
+            open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_site", "index.html"), "w", encoding="utf-8").write(
+                open("index.html", encoding="utf-8").read())
             print("seo pages:", len(built))
         except Exception as e:
             print("seo pages failed:", e)
