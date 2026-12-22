@@ -16,6 +16,20 @@ WIKI = {
  "الإسماعيلي": "Ismaily_SC", "الجونة": "El_Gouna_FC", "سموحة": "Smouha_SC",
  "بلدية المحلة": "Baladiyat_El_Mahalla_SC", "بتروجت": "Petrojet_SC",
 }
+
+# شعارات أندية الدوري المصري من صفحات الأندية نفسها على ويكيبيديا (المصدر العام لا يوفرها)
+EXTRA = {
+ "8312": "https://upload.wikimedia.org/wikipedia/en/7/71/Al-Ittihad_Alexandria_Club_logo.png",
+ "12252": "https://upload.wikimedia.org/wikipedia/en/thumb/f/f6/El_Qanah_FC_logo.svg/330px-El_Qanah_FC_logo.svg.png",
+ "8310": "https://upload.wikimedia.org/wikipedia/en/2/27/Al_Mokawloon_Al_Arab_SC_logo.png",
+ "50527": "https://upload.wikimedia.org/wikipedia/en/d/da/National_Bank_of_Egypt_SC_logo.png",
+ "8309": "https://upload.wikimedia.org/wikipedia/en/3/3f/Smouha_SC_logo.png",
+ "8610": "https://upload.wikimedia.org/wikipedia/en/b/b0/Ghazl_El_Mahalla_SC_new_logo.png",
+ "8311": "https://upload.wikimedia.org/wikipedia/en/0/08/Wadi_Degla_Logo.png",
+ "8306": "https://upload.wikimedia.org/wikipedia/en/5/56/Tala%27ea_El_Gaish_Logo_2017.png",
+ "12254": "https://upload.wikimedia.org/wikipedia/ar/1/17/Asyut.png",
+}
+
 RAW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logos_raw")
 os.makedirs(RAW, exist_ok=True)
 
@@ -77,6 +91,8 @@ def main():
                 except Exception:
                     ver = 2
             urls["egy:%s" % cid] = "https://imagecache.365scores.com/images/competitors/%s/%s.png" % (ver, cid)
+        for cid, u in EXTRA.items():
+            urls["egy:%s" % cid] = u
         json.dump(meta, open(meta_path, "w", encoding="utf-8"))
     except Exception:
         pass
