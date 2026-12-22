@@ -121,6 +121,20 @@ def build_data():
         except Exception:
             continue
 
+    # حارس البيانات القديمة: مباراة "مباشرة" بدأت من أكتر من ٣ ساعات تعتبر منتهية
+    now = datetime.datetime.now(CAIRO)
+    for m in matches:
+        try:
+            k = datetime.datetime.fromisoformat(m["kick"])
+            if k.tzinfo is None:
+                k = k.replace(tzinfo=CAIRO)
+            if m.get("st") == "in" and (now - k).total_seconds() > 3 * 3600:
+                m["st"] = "post"
+                m["dt"] = "انتهت"
+                m["stale_fix"] = True
+        except Exception:
+            pass
+
     # predictions per match
     for m in matches:
         rows = tables.get(m["lg"]) or []
@@ -172,6 +186,7 @@ def build_data():
         tables["egy"] = eg
 
     return {"built": datetime.datetime.now(CAIRO).strftime("%Y-%m-%d %H:%M"),
+            "built_ts": datetime.datetime.now(CAIRO).isoformat(),
             "today": today.isoformat(), "leagues": leagues, "matches": matches,
             "tables": tables, "scorers": scorers()}
 
