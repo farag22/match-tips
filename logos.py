@@ -6,6 +6,16 @@ import build as B
 import sitelib as S
 
 TILE = 24
+WIKI = {
+ "بيراميدز": "Pyramids_FC", "الأهلي": "Al_Ahly_SC", "الزمالك": "Zamalek_SC",
+ "سيراميكا كليوباترا": "Ceramica_Cleopatra_FC", "الاتحاد السكندري": "Al_Ittihad_Alexandria_SC",
+ "زد": "ZED_FC", "مودرن سبورت": "Modern_Sport_FC", "المقاولون العرب": "Al_Mokawloon_Al_Arab_SC",
+ "البنك الأهلي": "National_Bank_of_Egypt_SC", "القناة": "El_Qanah_SC", "غزل المحلة": "Ghazl_El_Mahalla_SC",
+ "وادي دجلة": "Wadi_Degla_SC", "أبوقير للأسمدة": "Abo_Qir_Semad_SC", "بترول أسيوط": "Petrol_Asyut_SC",
+ "إنبي": "ENPPI_SC", "طلائع الجيش": "Tala'ea_El_Gaish_SC", "المصري": "Al_Masry_SC",
+ "الإسماعيلي": "Ismaily_SC", "الجونة": "El_Gouna_FC", "سموحة": "Smouha_SC",
+ "بلدية المحلة": "Baladiyat_El_Mahalla_SC", "بتروجت": "Petrojet_SC",
+}
 RAW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logos_raw")
 os.makedirs(RAW, exist_ok=True)
 
@@ -44,26 +54,94 @@ def main():
         for tid, s in st.items():
             if s.get("logo"):
                 urls["%s:%s" % (slug, tid)] = s["logo"]
-    # مصر من 365Scores
+    # مصر من 365Scores — نجيب نسخة الصورة الصح لكل نادي
     try:
         j = S.get("https://webws.365scores.com/web/standings/?appTypeId=5&langId=1&timezoneName=Africa%2FCairo&competitions=552&live=false&withSeasons=true")
-        for r in (j.get("standings") or [{}])[0].get("rows") or []:
-            c = r.get("competitor") or {}
-            if c.get("id"):
-                urls["egy:%s" % c["id"]] = "https://imagecache.365scores.com/images/competitors/%s/%s.png" % (c.get("imageVersion", 2), c["id"])
+        ids = [((r.get("competitor") or {}).get("id")) for r in (j.get("standings") or [{}])[0].get("rows") or []]
+        ids = [i for i in ids if i]
+        meta_path = os.path.join(RAW, "meta.json")
+        meta = {}
+        if os.path.exists(meta_path):
+            try:
+                meta = json.load(open(meta_path, encoding="utf-8"))
+            except Exception:
+                meta = {}
+        for cid in ids:
+            ver = meta.get(str(cid))
+            if not ver:
+                try:
+                    cj = S.get("https://webws.365scores.com/web/competitors/?competitors=%s" % cid)
+                    cc = (cj.get("competitors") or [{}])[0]
+                    ver = cc.get("imageVersion") or 2
+                    meta[str(cid)] = ver
+                except Exception:
+                    ver = 2
+            urls["egy:%s" % cid] = "https://imagecache.365scores.com/images/competitors/%s/%s.png" % (ver, cid)
+        json.dump(meta, open(meta_path, "w", encoding="utf-8"))
     except Exception:
         pass
 
-    tiles, index = [], {}
+    import hashlib
+    blobs = {}
     for key, url in sorted(urls.items()):
         data = fetch(url, key)
-        if not data:
+        if data:
+            blobs[key] = data
+    counts = {}
+    for k, b in blobs.items():
+        if not k.startswith("egy:"):
             continue
+        counts[hashlib.md5(b).hexdigest()] = counts.get(hashlib.md5(b).hexdigest(), 0) + 1
+    tiles, index = [], {}
+    for key, data in blobs.items():
+        if key.startswith("egy:") and counts.get(hashlib.md5(data).hexdigest(), 0) > 1:
+            continue  # صورة مكررة = بديل عام من المصدر، نجرب ويكيبيديا بعدين
         t = tile(data)
         if not t:
             continue
         index[key] = len(tiles)
         tiles.append(t)
+    # ويكيبيديا للأندية المصرية اللي ملهاش شعار حقيقي في المصدر
+    try:
+        eg = S.egypt_table()
+        have = set(k.split(":")[1] for k in index if k.startswith("egy:"))
+        for r in eg:
+            if r["id"] in have:
+                continue
+            name = r["n"]
+            en = WIKI.get(name)
+            data = None
+            if en:
+                data = fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + en, "wiki_" + r["id"])
+            if not data or b"thumbnail" not in data[:4000]:
+                data = None
+            if not data:
+                # بحث ويكيبيديا كبديل
+                try:
+                    q = S.get("https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=%s&srlimit=1&format=json" % (name.replace(" ", "%20") + " football club"))
+                    title = ((q.get("query") or {}).get("search") or [{}])[0].get("title", "").replace(" ", "_")
+                    if title:
+                        data = fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + title, "wiki2_" + r["id"])
+                except Exception:
+                    data = None
+            if data:
+                try:
+                    j = json.loads(data.decode("utf-8"))
+                    u = (j.get("thumbnail") or {}).get("source")
+                except Exception:
+                    u = None
+                if u:
+                    data = fetch(u, "wikiimg_" + r["id"])
+            if not data:
+                continue
+            t = tile(data)
+            if not t:
+                continue
+            index["egy:" + r["id"]] = len(tiles)
+            tiles.append(t)
+    except Exception:
+        pass
+
     if not tiles:
         print("no badges")
         return
