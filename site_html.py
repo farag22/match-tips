@@ -88,7 +88,7 @@ footer{border-top:1px solid var(--line);margin-top:26px;padding:18px 0;font-size
 
 .bdg{background-image:url(@BADGES@);display:inline-block;width:24px;height:24px;flex:0 0 auto;border-radius:4px;background-repeat:no-repeat;background-size:24px auto;background-color:transparent}
 .tm .bdg{transform:scale(1.15)}
-.bdg.mono{display:inline-flex;align-items:center;justify-content:center;background:#14372a;border:1px solid #245c42;color:#bfe6d3;font-size:9.5px;font-weight:800;font-style:normal;letter-spacing:.3px}
+.bdg.mono{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 32% 26%,#1e5942 0%,#123726 55%,#0c271c 100%);border:1px solid rgba(240,200,105,.5);color:#f0c869;font-size:8px;font-weight:800;font-style:normal;letter-spacing:0;line-height:1;box-shadow:0 1px 2px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);text-shadow:0 1px 1px rgba(0,0,0,.4)}
 """
 
 JS = r"""
