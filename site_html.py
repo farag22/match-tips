@@ -38,6 +38,7 @@ h2 .cnt{background:#0e2c1f;color:var(--green);font-size:11px;border-radius:999px
 .lg2{font-size:10.5px;color:var(--mut)}
 .kick{color:var(--gold);font-size:11.5px;font-weight:700}
 .pill{display:inline-block;background:#0e2c1f;border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:11px;color:#bfe0cf}
+.pill.gold{background:rgba(240,200,105,.14);border-color:rgba(240,200,105,.5);color:#f0c869;font-weight:700}
 .bar{display:flex;height:7px;border-radius:7px;overflow:hidden;margin:9px 0 5px;background:#102a1e}
 .bar i{display:block;height:100%}
 .b1{background:var(--gold)}.b2{background:#5b7d8c}.b3{background:var(--green)}
@@ -286,10 +287,21 @@ function viewNews(){
 function viewPredictions(){
   const list = D.matches.filter(m=>m.pr).sort((a,b)=>b.pr.conf-a.pr.conf);
   if(!list.length) return '<div class="empty">مفيش توقعات متاحة دلوقتي.</div>';
-  return '<h1>التوقعات</h1><div class="warn">توقعات تحليلية مبنية على نتائج الفريقين وإحصائياتهما، مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>'+
-    '<div class="grid g2">'+list.map(m=>{
+  const top = list.slice(0,3);
+  let out = '<h1>التوقعات</h1><div class="warn">توقعات تحليلية مبنية على نتائج الفريقين وإحصائياتهما، مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>';
+  out += '<h2>أعلى ثقة</h2><div class="grid g1">'+top.map(m=>{
+    const p=m.pr;
+    return '<a class="card" href="#/match/'+m.id+'"><div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span><span class="pill gold">ثقة '+p.conf+'%</span></div>'+
+     '<div class="mrow" style="margin-top:12px"><div class="tm">'+badge(m.hbi,m.h)+'<span>'+esc(m.h)+'</span></div>'+
+     '<div class="mid"><div class="sc">'+p.score+'</div><div class="small">'+esc(p.pick)+'</div></div>'+
+     '<div class="tm">'+badge(m.abi,m.a)+'<span>'+esc(m.a)+'</span></div></div>'+
+     '<div class="bar"><i class="b1" style="width:'+(p.hp*100).toFixed(1)+'%"></i><i class="b2" style="width:'+(p.dp*100).toFixed(1)+'%"></i><i class="b3" style="width:'+(p.ap*100).toFixed(1)+'%"></i></div>'+
+     '<div class="legd"><span>'+esc(m.h)+' '+Math.round(p.hp*100)+'%</span><span>تعادل '+Math.round(p.dp*100)+'%</span><span>'+esc(m.a)+' '+Math.round(p.ap*100)+'%</span></div>'+
+     ((p.why&&p.why.length)?'<div class="small" style="margin-top:8px">'+esc(p.why[0])+'</div>':'')+'</a>';
+  }).join('')+'</div>';
+  out += '<h2>كل التوقعات</h2><div class="grid g2">'+list.map(m=>{
       const p=m.pr;
-      const attrs = m.id ? (' data-ev="'+m.id+'" data-lg="'+m.lg+'" data-state="'+st+'"') : '';
+      const attrs = m.id ? (' data-ev="'+m.id+'" data-lg="'+m.lg+'" data-state="'+effState(m)+'"') : '';
   return '<a class="card" href="#/match/'+m.id+'"'+attrs+'><div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span><span class="pill">ثقة '+p.conf+'%</span></div>'+
       '<div class="mrow" style="margin-top:10px"><div class="tm">'+badge(m.hbi,m.h)+'<span>'+esc(m.h)+'</span></div>'+
       '<div class="mid"><div class="sc">'+p.score+'</div><div class="small">'+esc(p.pick)+'</div></div>'+
@@ -297,6 +309,7 @@ function viewPredictions(){
       '<div class="bar"><i class="b1" style="width:'+(p.hp*100).toFixed(1)+'%"></i><i class="b2" style="width:'+(p.dp*100).toFixed(1)+'%"></i><i class="b3" style="width:'+(p.ap*100).toFixed(1)+'%"></i></div>'+
       '<div class="legd"><span>'+Math.round(p.hp*100)+'%</span><span>تعادل '+Math.round(p.dp*100)+'%</span><span>'+Math.round(p.ap*100)+'%</span></div></a>';
     }).join('')+'</div>';
+  return out;
 }
 
 
