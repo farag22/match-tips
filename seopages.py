@@ -52,6 +52,27 @@ def pages(data, news):
         "desc": "توقع كل مباراة النهاردة: النتيجة المتوقعة، احتمال الفوز والتعادل، ودرجة الثقة، مبني على أرقام الفريقين.",
         "path": "/predictions/", "h1": "توقعات مباريات اليوم", "body": "".join(body)}))
 
+    # الأرشيف — كل ماتش خلص بنتيجته
+    fin = sorted([m for m in ms if m.get("st") == "post"], key=lambda m: (m.get("kick") or ""), reverse=True)
+    body = ["<h2>نتائج الماتشات اللي خلصت</h2><ul>"]
+    body += [match_line(m) for m in fin]
+    body.append("</ul><p>النتائج هنا بالنتيجة النهائية لكل ماتش. مباريات النهاردة واللي جاي على <a href=\"/\">الرئيسية</a>، والتوقعات على <a href=\"/predictions/\">صفحة التوقعات</a>.</p>")
+    out.append(("/archive/", "/archive", {
+        "title": "أرشيف نتائج مباريات الكورة · كل ماتش خلص بنتيجته | كورقليف",
+        "desc": "أرشيف نتائج مباريات الكورة بالعربي: كل ماتش خلص بنتيجته النهائية، في الدوريات الكبرى والعربية، مرتب بالأحدث.",
+        "path": "/archive/", "h1": "أرشيف النتائج", "body": "".join(body)}))
+    for l in leagues:
+        lf = [m for m in fin if m.get("lg") == l["slug"]]
+        if not lf:
+            continue
+        b = ["<h2>نتائج %s</h2><ul>" % esc(l["name"])]
+        b += [match_line(m) for m in lf]
+        b.append("</ul><p><a href=\"/archive/\">كل الأرشيف</a> · <a href=\"/league/%s/\">جدول %s</a></p>" % (esc(l["slug"]), esc(l["name"])))
+        out.append(("/archive/%s/" % l["slug"], "/archive/" + l["slug"], {
+            "title": "أرشيف نتائج %s · كل ماتش خلص | كورقليف" % esc(l["name"]),
+            "desc": "نتائج مباريات %s اللي خلصت، بالأهداف والنتيجة النهائية، مرتبة بالأحدث." % esc(l["name"]),
+            "path": "/archive/%s/" % l["slug"], "h1": "أرشيف نتائج " + esc(l["name"]), "body": "".join(b)}))
+
     # الأخبار
     body = ["<ul>"]
     body += ["<li><b>%s</b> — %s <span>(%s)</span></li>" % (esc(n.get("t")), esc(n.get("b")), esc(n.get("s"))) for n in (news or [])[:15]]
