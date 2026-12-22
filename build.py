@@ -815,14 +815,18 @@ if __name__ == "__main__":
             news = json.load(open("news.json", encoding="utf-8"))
         except Exception:
             news = []
-        open("index.html", "w", encoding="utf-8").write(site_html.render(data, news))
-        print("site: matches %d tables %d" % (len(data["matches"]), len(data["tables"])))
+        try:
+            ads = json.load(open("adcodes.json", encoding="utf-8"))
+        except Exception:
+            ads = {}
+        open("index.html", "w", encoding="utf-8").write(site_html.render(data, news, ads=ads))
+        print("site: matches %d tables %d ads %s" % (len(data["matches"]), len(data["tables"]), ",".join(sorted(ads)) or "off"))
         # صفحات ثابتة بعناوين حقيقية للفهرسة + sitemap + robots
         try:
             import seopages, os
             built = []
             for path, route, seo in seopages.pages(data, news):
-                page = site_html.render(data, news, route=route, seo=seo)
+                page = site_html.render(data, news, route=route, seo=seo, ads=ads)
                 if path == "/":
                     open("index.html", "w", encoding="utf-8").write(page)
                     site_page = page
