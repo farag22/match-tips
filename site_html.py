@@ -214,7 +214,39 @@ function viewMatch(id){
     else if(p.chips) h += '<div class="chips"><div class="chip"><span class="ic">🚩</span><b>ركنيات متوقعة</b><span class="cv">'+p.chips[0]+' · '+p.chips[1]+'</span></div><div class="chip"><span class="ic">🟨</span><b>كروت صفراء</b><span class="cv">'+p.chips[2]+' · '+p.chips[3]+'</span></div></div>';
     h += '<div class="warn">التوقع تحليلي مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>';
   }
+  h += '<div id="matchextra" data-id="'+esc(m.id||'')+'" data-lg="'+esc(m.lg||'')+'"></div>';
   return h;
+}
+
+function matchExtra(){
+  const box=document.getElementById('matchextra'); if(!box) return;
+  const id=box.getAttribute('data-id'), lg=box.getAttribute('data-lg');
+  if(!id||!lg){ box.innerHTML=''; return; }
+  fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+lg+'/summary?event='+id)
+   .then(r=>r.json()).then(d=>{
+     let out='';
+     const ss=(d.seasonseries||[]).filter(x=>x&&x.events&&x.events.length)[0];
+     if(ss){
+       out+='<h2>المواجهات المباشرة</h2><div class="card" style="padding:8px 12px">'+
+        '<div class="small" style="padding-bottom:6px">'+esc(ss.shortSummary||'آخر المواجهات')+(ss.summary?' · '+esc(ss.summary):'')+'</div>'+
+        ss.events.slice(0,6).map(ev=>{
+          const c=(ev.competitions||[])[0]||{}; const cs=c.competitors||[];
+          const home=cs.find(x=>x.homeAway==='home')||cs[0]||{}, away=cs.find(x=>x.homeAway==='away')||cs[1]||{};
+          const nm=t=>(((t||{}).team||{}).shortDisplayName||((t||{}).team||{}).displayName||'');
+          return '<div class="mrow" style="padding:6px 0;border-bottom:1px solid #12301f"><span class="small">'+esc((ev.date||'').slice(0,10))+'</span><span>'+esc(nm(home))+'</span><span class="sc" style="font-size:14px">'+((home.score!=null?home.score:'-')+' - '+(away.score!=null?away.score:'-'))+'</span><span>'+esc(nm(away))+'</span></div>';
+        }).join('')+'</div>';
+     }
+     const rs=d.rosters||[];
+     if(rs.length===2 && ((rs[0].roster||[]).length||(rs[1].roster||[]).length)){
+       out+='<h2>التشكيل</h2><div class="card">'+rs.map(t=>{
+         const st=(t.roster||[]).filter(p=>p.starter);
+         if(!st.length) return '';
+         return '<div style="margin-bottom:12px"><div class="mrow" style="justify-content:space-between;margin-bottom:6px"><b>'+esc(((t.team||{}).displayName)||'')+'</b><span class="small">'+(t.formation?esc(t.formation):'')+'</span></div>'+
+          st.map(p=>'<div class="mrow" style="padding:3px 0;font-size:12px"><span class="small" style="width:24px">'+esc(p.jersey||'')+'</span><span>'+esc((((p.athlete||{}).displayName)||((p.athlete||{}).shortName)||''))+'</span><span class="small" style="margin-inline-start:auto">'+esc((((p.position||{}).abbreviation))||'')+'</span></div>').join('')+'</div>';
+       }).join('')+'<div class="small">التشكيل من المصدر المجاني، وممكن يتغيّر قبل صافرة البداية.</div></div>';
+     }
+     box.innerHTML = out;
+   }).catch(()=>{ box.innerHTML=''; });
 }
 
 function statsHTML(rows,h,a){
@@ -444,6 +476,7 @@ function route(){
   if(parts[0]==='ask') bindAsk();
   startLive();
   if(parts[0]==='team') teamExtra();
+  if(parts[0]==='match') matchExtra();
 }
 window.addEventListener('hashchange',route);
 route();
