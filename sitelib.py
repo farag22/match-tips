@@ -259,11 +259,21 @@ def build_data():
     except Exception as e:
         print("extras skipped:", e)
 
+    record = {"total": 0, "hits": 0, "rate": None, "last": []}
+    try:
+        import predict as P
+        for m in matches:
+            if m.get("pr"):
+                m["pr"]["why"] = P.reasons(m, tables.get(m.get("lg")) or [], m["pr"])
+        record = P.update_log({"matches": matches})
+    except Exception as e:
+        print("reasons/record skipped:", e)
+
     return {"built": datetime.datetime.now(CAIRO).strftime("%Y-%m-%d %H:%M"),
             "btile": BADGES.get("tile", 24),
             "built_ts": datetime.datetime.now(CAIRO).isoformat(),
             "today": today.isoformat(), "leagues": leagues, "matches": matches,
-            "tables": tables, "scorers": __import__("arnames").fix(scorers())}
+            "tables": tables, "scorers": __import__("arnames").fix(scorers()), "record": record}
 
 if __name__ == "__main__":
     d = build_data()
