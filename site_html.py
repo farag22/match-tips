@@ -629,9 +629,7 @@ def render(data, news=None, route=None, seo=None, ads=None):
         seo_html = '<div id="seo" class="seo"><h1>%s</h1>%s</div>' % (seo.get("h1", ""), seo["body"])
     route_attr = route or ""
     ads = ads or {}
-    ad_top = ads.get("top") or ""
-    ad_mid = ads.get("mid") or ""
-    ad_bot = ads.get("bottom") or ""
+    ad_top = (ads.get("top") or "") + (ads.get("bottom") or "") + (ads.get("mid") or "")
     body_cls = "ads" if ads else ""
     return """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
