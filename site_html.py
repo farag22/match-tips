@@ -214,8 +214,25 @@ function viewMatch(id){
     else if(p.chips) h += '<div class="chips"><div class="chip"><span class="ic">🚩</span><b>ركنيات متوقعة</b><span class="cv">'+p.chips[0]+' · '+p.chips[1]+'</span></div><div class="chip"><span class="ic">🟨</span><b>كروت صفراء</b><span class="cv">'+p.chips[2]+' · '+p.chips[3]+'</span></div></div>';
     h += '<div class="warn">التوقع تحليلي مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>';
   }
-  h += '<div id="matchextra" data-id="'+esc(m.id||'')+'" data-lg="'+esc(m.lg||'')+'"></div>';
+  if(m.ex) h += exHTML(m.ex);
+  else h += '<div id="matchextra" data-id="'+esc(m.id||'')+'" data-lg="'+esc(m.lg||'')+'"></div>';
   return h;
+}
+
+function exHTML(ex){
+  let out='';
+  if(ex.h2h && ex.h2h.length){
+    out+='<h2>المواجهات المباشرة</h2><div class="card" style="padding:8px 12px">'+
+      '<div class="small" style="padding-bottom:6px">'+esc(ex.h2t||'آخر المواجهات')+'</div>'+
+      ex.h2h.map(r=>'<div class="mrow" style="padding:6px 0;border-bottom:1px solid #12301f"><span class="small">'+esc(r[0])+'</span><span>'+esc(r[1])+'</span><span class="sc" style="font-size:14px">'+((r[2]!=null?r[2]:'-')+' - '+(r[3]!=null?r[3]:'-'))+'</span><span>'+esc(r[4])+'</span></div>').join('')+'</div>';
+  }
+  if(ex.lin && ex.lin.length){
+    out+='<h2>التشكيل</h2><div class="card">'+ex.lin.map(t=>
+      '<div style="margin-bottom:12px"><div class="mrow" style="justify-content:space-between;margin-bottom:6px"><b>'+esc(t.t)+'</b><span class="small">'+esc(t.f||'')+'</span></div>'+
+      (t.p||[]).map(p=>'<div class="mrow" style="padding:3px 0;font-size:12px"><span class="small" style="width:24px">'+esc(p[0])+'</span><span>'+esc(p[1])+'</span><span class="small" style="margin-inline-start:auto">'+esc(p[2])+'</span></div>').join('')+'</div>').join('')+
+      '<div class="small">التشكيل من المصدر المجاني، وممكن يتغيّر قبل صفرة البداية.</div></div>';
+  }
+  return out;
 }
 
 function matchExtra(){
