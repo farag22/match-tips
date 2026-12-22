@@ -2,6 +2,7 @@
 """قالب الموقع: صفحة واحدة بـhash routing فوق site-data.json"""
 import json, datetime
 
+BADGE_CSS = ""
 SITE_NAME = "كورة لايف"
 SITE_NAME_HTML = "كورة<span>لايف</span>"
 
@@ -84,6 +85,10 @@ footer{border-top:1px solid var(--line);margin-top:26px;padding:18px 0;font-size
 .stamp.old{color:#f0c869}
 
 .stalebar{background:rgba(240,200,105,.12);border:1px solid rgba(240,200,105,.45);color:#f6e3b6;border-radius:12px;padding:9px 12px;font-size:11.5px;margin:8px 0}
+
+.bdg{background-image:url(@BADGES@);display:inline-block;width:24px;height:24px;flex:0 0 auto;border-radius:4px;background-repeat:no-repeat;background-size:24px auto;background-color:transparent}
+.tm .bdg{transform:scale(1.15)}
+.bdg.mono{display:inline-flex;align-items:center;justify-content:center;background:#14372a;border:1px solid #245c42;color:#bfe6d3;font-size:9.5px;font-weight:800;font-style:normal;letter-spacing:.3px}
 """
 
 JS = r"""
@@ -93,6 +98,17 @@ const fmt = iso => { const d=new Date(iso); return d.toLocaleTimeString('ar-EG',
 const dkey = iso => new Date(iso).toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
 const today = D.today;
 const esc = s => (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TILE = D.btile||24;
+function mono(name){
+  const t=(name||'?').replace(/\s+/g,' ').trim();
+  const parts=t.split(' ');
+  const ini=(parts.length>1?(parts[0][0]+parts[1][0]):t.slice(0,2));
+  return '<i class="bdg mono">'+esc(ini)+'</i>';
+}
+function badge(bi,name){
+  if(bi==null||bi<0) return mono(name);
+  return '<i class="bdg" style="background-position:0 '+(-bi*TILE)+'px"></i>';
+}
 const lgName = s => (D.leagues.find(l=>l.slug===s)||{}).name||s;
 
 function effState(m){
@@ -108,9 +124,9 @@ function matchCard(m){
   const stt = live ? ('<span class="stt live">'+esc(m.dt||'مباشر')+'</span>') : (st==='post'?'<span class="stt">انتهت</span>':'<span class="kick">'+fmt(m.kick)+'</span>');
   const attrs = m.id ? (' data-ev="'+m.id+'" data-lg="'+m.lg+'" data-state="'+st+'"') : '';
   return '<a class="card" href="#/match/'+m.id+'"'+attrs+'><div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span>'+stt+'</div>'+
-   '<div class="mrow" style="margin-top:10px"><div class="tm">'+(m.hl?'<img src="'+m.hl+'" loading="lazy" alt="">':'')+'<span>'+esc(m.h)+'</span></div>'+
+   '<div class="mrow" style="margin-top:10px"><div class="tm">'+badge(m.hbi,m.h)+'<span>'+esc(m.h)+'</span></div>'+
    '<div class="mid"><div class="sc">'+score+'</div></div>'+
-   '<div class="tm">'+(m.al?'<img src="'+m.al+'" loading="lazy" alt="">':'')+'<span>'+esc(m.a)+'</span></div></div></a>';
+   '<div class="tm">'+badge(m.abi,m.a)+'<span>'+esc(m.a)+'</span></div></div></a>';
 }
 
 function matchList(list){
@@ -173,9 +189,10 @@ function viewTeam(slug,id){
   const idx = rows.findIndex(r=>r.id===id);
   const r = idx>=0?rows[idx]:null;
   const ms = D.matches.filter(m=>m.lg===slug&&(m.hid===id||m.aid===id));
-  let h = r? '<div class="hdr">'+(r.logo?'<img src="'+r.logo+'" alt="">':'')+'<div><div class="t">'+esc(r.n)+'</div><div class="small">'+esc(lgName(slug))+(idx>=0?' · المركز '+(idx+1):'')+'</div></div></div>' : '<h1>'+esc(lgName(slug))+'</h1>';
+  let h = r? '<div class="hdr">'+badge(r.bi,r.n)+'<div><div class="t">'+esc(r.n)+'</div><div class="small">'+esc(lgName(slug))+(idx>=0?' · المركز '+(idx+1):'')+'</div></div></div>' : '<h1>'+esc(lgName(slug))+'</h1>';
   if(r) h += '<div class="card"><div class="legd"><span>لعب '+(r.gp|0)+'</span><span>فوز '+(r.w|0)+'</span><span>تعادل '+(r.d|0)+'</span><span>خسارة '+(r.l|0)+'</span><span>له '+(r.gf|0)+'</span><span>عليه '+(r.ga|0)+'</span><span>نقاط '+(r.pts|0)+'</span></div></div>';
   h += '<h2>مباريات الفريق</h2>'+(ms.length?'<div class="grid g2">'+ms.map(matchCard).join('')+'</div>':'<div class="empty">مفيش مباريات في الفترة المعروضة.</div>');
+  h += '<div id="teamextra" data-slug="'+slug+'" data-id="'+id+'"><div class="empty">بنحمّل آخر النتائج…</div></div>';
   return h;
 }
 
@@ -185,9 +202,9 @@ function viewMatch(id){
   const p = m.pr;
   const ms = effState(m);
   let h = '<div class="card"><div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span>'+(ms==='in'?'<span class="stt live">'+esc(m.dt||'مباشر')+'</span>':(ms==='post'?'<span class="stt">انتهت</span>':'<span class="kick">'+fmt(m.kick)+'</span>'))+'</div>'+
-   '<div class="mrow" style="margin:16px 0"><div class="tm">'+(m.hl?'<img src="'+m.hl+'" style="width:48px;height:48px" alt="">':'')+'<span>'+esc(m.h)+'</span></div>'+
+   '<div class="mrow" style="margin:16px 0"><div class="tm">'+badge(m.hbi,m.h)+'<span>'+esc(m.h)+'</span></div>'+
    '<div class="mid"><div class="sc" style="font-size:26px">'+(ms==='pre'?'VS':((m.hs??'-')+' - '+(m.as??'-')))+'</div><div class="small">'+(ms==='post'?'انتهت':(ms==='in'?esc(m.dt||'مباشر'):fmt(m.kick)+' بتوقيت القاهرة'))+'</div></div>'+
-   '<div class="tm">'+(m.al?'<img src="'+m.al+'" style="width:48px;height:48px" alt="">':'')+'<span>'+esc(m.a)+'</span></div></div></div>';
+   '<div class="tm">'+badge(m.abi,m.a)+'<span>'+esc(m.a)+'</span></div></div></div>';
   if(p){
     h += '<h2>التوقع</h2><div class="card"><div class="bar"><i class="b1" style="width:'+(p.hp*100).toFixed(1)+'%"></i><i class="b2" style="width:'+(p.dp*100).toFixed(1)+'%"></i><i class="b3" style="width:'+(p.ap*100).toFixed(1)+'%"></i></div>'+
      '<div class="legd"><span>'+esc(m.h)+' '+Math.round(p.hp*100)+'%</span><span>تعادل '+Math.round(p.dp*100)+'%</span><span>'+esc(m.a)+' '+Math.round(p.ap*100)+'%</span></div>'+
@@ -219,9 +236,9 @@ function viewPredictions(){
       const p=m.pr;
       const attrs = m.id ? (' data-ev="'+m.id+'" data-lg="'+m.lg+'" data-state="'+st+'"') : '';
   return '<a class="card" href="#/match/'+m.id+'"'+attrs+'><div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span><span class="pill">ثقة '+p.conf+'%</span></div>'+
-      '<div class="mrow" style="margin-top:10px"><div class="tm">'+(m.hl?'<img src="'+m.hl+'" alt="">':'')+'<span>'+esc(m.h)+'</span></div>'+
+      '<div class="mrow" style="margin-top:10px"><div class="tm">'+badge(m.hbi,m.h)+'<span>'+esc(m.h)+'</span></div>'+
       '<div class="mid"><div class="sc">'+p.score+'</div><div class="small">'+esc(p.pick)+'</div></div>'+
-      '<div class="tm">'+(m.al?'<img src="'+m.al+'" alt="">':'')+'<span>'+esc(m.a)+'</span></div></div>'+
+      '<div class="tm">'+badge(m.abi,m.a)+'<span>'+esc(m.a)+'</span></div></div>'+
       '<div class="bar"><i class="b1" style="width:'+(p.hp*100).toFixed(1)+'%"></i><i class="b2" style="width:'+(p.dp*100).toFixed(1)+'%"></i><i class="b3" style="width:'+(p.ap*100).toFixed(1)+'%"></i></div>'+
       '<div class="legd"><span>'+Math.round(p.hp*100)+'%</span><span>تعادل '+Math.round(p.dp*100)+'%</span><span>'+Math.round(p.ap*100)+'%</span></div></a>';
     }).join('')+'</div>';
@@ -365,6 +382,41 @@ function fetchLive(){
       });
   });
 }
+
+function teamExtra(){
+  const box = document.getElementById('teamextra'); if(!box) return;
+  const slug = box.getAttribute('data-slug'), id = box.getAttribute('data-id');
+  if(!slug||!id){ box.innerHTML=''; return; }
+  fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+slug+'/teams/'+id+'/schedule')
+    .then(r=>r.json()).then(d=>{
+      const evs=(d.events||[]).map(ev=>{
+        const c=(ev.competitions||[])[0]||{};
+        const stt=((ev.status||{}).type)||{};
+        const me=(c.competitors||[]).find(x=>String((x.team||{}).id)===String(id))||{};
+        const opp=(c.competitors||[]).find(x=>String((x.team||{}).id)!==String(id))||{};
+        return {date:ev.date, state:stt.state||'', detail:stt.shortDetail||'',
+          home:me.homeAway==='home', my:(me.score!=null?me.score:null), op:(opp.score!=null?opp.score:null),
+          oppName:((opp.team||{}).displayName||(opp.team||{}).name||''),
+          win:(me.winner===true), draw:(me.winner===false&&opp.winner===false)};
+      }).filter(x=>x.date);
+      evs.sort((a,b)=>new Date(a.date)-new Date(b.date));
+      const done = evs.filter(x=>x.state==='post').slice(-6).reverse();
+      const next = evs.filter(x=>x.state==='pre').slice(0,4);
+      let out='';
+      if(done.length){
+        out += '<h2>آخر النتائج</h2><div class="card" style="padding:6px 10px">'+done.map(x=>{
+          const res = x.win?'<span style="color:#7fe3b4">فوز</span>':(x.draw?'<span style="color:#f0c869">تعادل</span>':'<span style="color:#ff8fa3">خسارة</span>');
+          return '<div class="mrow" style="padding:7px 0;border-bottom:1px solid #12301f"><span class="small">'+x.date.slice(0,10)+'</span><span>'+esc(x.oppName)+' '+(x.home?'(أرضنا)':'(خارج)')+'</span><span class="sc" style="font-size:14px">'+(x.my??'-')+' - '+(x.op??'-')+'</span><span>'+res+'</span></div>';
+        }).join('')+'</div>';
+      }
+      if(next.length){
+        out += '<h2>المباريات القادمة</h2><div class="card" style="padding:6px 10px">'+next.map(x=>
+          '<div class="mrow" style="padding:7px 0;border-bottom:1px solid #12301f"><span class="small">'+x.date.slice(0,10)+'</span><span>'+esc(x.oppName)+' '+(x.home?'(أرضنا)':'(خارج)')+'</span><span class="kick">'+fmt(x.date)+'</span></div>').join('')+'</div>';
+      }
+      box.innerHTML = out || '<div class="empty">مفيش بيانات إضافية للفريق.</div>';
+    }).catch(()=>{ box.innerHTML='<div class="empty">مش قادرين نجيب بيانات الفريق دلوقتي.</div>'; });
+}
+
 window.__mt = {get D(){return D;}, get LIVE(){return LIVE;}, fetchLive:function(){fetchLive();}, route:function(){route();}};
 function startLive(){
   stamp();
@@ -391,12 +443,18 @@ function route(){
   window.scrollTo(0,0);
   if(parts[0]==='ask') bindAsk();
   startLive();
+  if(parts[0]==='team') teamExtra();
 }
 window.addEventListener('hashchange',route);
 route();
 """
 
 def render(data, news=None):
+    badge_uri = ""
+    try:
+        badge_uri = open("badges_b64.txt", encoding="utf-8").read().strip()
+    except Exception:
+        badge_uri = ""
     data = dict(data)
     data["news"] = news or []
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
@@ -412,4 +470,4 @@ def render(data, news=None):
 <div class="wrap"><div id="stamp" class="stamp">آخر تحديث: %s</div><main id="app"></main>
 <footer>بيانات من ESPN و365Scores · بتوقيت القاهرة · التوقعات تحليلية مش ضمان<br>آخر تحديث: %s</footer><a class="askbtn" href="#/ask">اسأل المساعد</a></div>
 <script id="site-data" type="application/json">%s</script>
-<script>%s</script></body></html>""" % (SITE_NAME, CSS, SITE_NAME_HTML, navhtml, data.get("built", ""), data.get("built", ""), payload, JS)
+<script>%s</script></body></html>""" % (SITE_NAME, CSS.replace("@BADGES@", badge_uri), SITE_NAME_HTML, navhtml, data.get("built", ""), data.get("built", ""), payload, JS)
