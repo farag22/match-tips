@@ -310,34 +310,65 @@ function applyScore(m, sc, state, detail){
     else setState(card, detail||'لم تبدأ', false);
   });
 }
-function refreshToday(){
-  const groups = {};
-  D.matches.filter(m=>m.id).forEach(m=>{
-    const d = dkey(m.kick), k = m.lg+'|'+d;
-    (groups[k] = groups[k] || {lg:m.lg, d:d, ids:{}}).ids[m.id] = m;
+let LIVE = {};
+function mergeOne(ev, lg){
+  const comp=(ev.competitions||[])[0]||{};
+  const stt=((ev.status||{}).type)||{};
+  const sc=[null,null]; let home=null, away=null;
+  (comp.competitors||[]).forEach(c=>{
+    const nm=(c.team||{}).displayName||(c.team||{}).name||'';
+    const logo=((c.team||{}).logo)||'';
+    if(c.homeAway==='home'){sc[0]=c.score;home={n:nm,l:logo,id:c.id};} else {sc[1]=c.score;away={n:nm,l:logo,id:c.id};}
   });
-  Object.keys(groups).forEach(k=>{
-    const g = groups[k], lg = g.lg, byLg = {[lg]: g.ids};
-    fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+lg+'/scoreboard?dates='+g.d.replace(/-/g,''))
-      .then(r=>r.json()).then(d=>{
-        (d.events||[]).forEach(ev=>{
-          const m = byLg[lg][String(ev.id)]; if(!m) return;
-          const comp = (ev.competitions||[])[0]||{};
-          const stt = ((ev.status||{}).type)||{};
-          const sc = [null,null];
-          (comp.competitors||[]).forEach(c=>{ if(c.homeAway==='home') sc[0]=c.score; else sc[1]=c.score; });
-          applyScore(m, sc, stt.state||'', stt.shortDetail||stt.detail||'');
-        });
-        stamp();
-        const lc = document.getElementById('livecount');
-        if(lc) lc.textContent = document.querySelectorAll('.card[data-ev] .stt.live').length;
-      }).catch(()=>{});
+  LIVE[String(ev.id)]={lg:lg, state:stt.state||'', detail:stt.shortDetail||stt.detail||'',
+    hs:sc[0], as:sc[1], kick:ev.date||'', home:home, away:away};
+}
+function applyLive(){
+  let changed=false;
+  D.matches.forEach(m=>{
+    const L=LIVE[String(m.id)]; if(!L) return;
+    if(m.st!==L.state || String(m.hs)!==String(L.hs) || String(m.as)!==String(L.as) || m.dt!==L.detail){
+      m.st=L.state; m.hs=L.hs; m.as=L.as; m.dt=L.detail; changed=true;
+    }
+  });
+  // مباريات جديدة ظهرت بعد بناء الصفحة
+  Object.keys(LIVE).forEach(id=>{
+    if(D.matches.some(m=>String(m.id)===id)) return;
+    const L=LIVE[id];
+    if(!L.home||!L.away) return;
+    D.matches.push({id:id, lg:L.lg, lgn:lgName(L.lg), h:L.home.n, a:L.away.n,
+      hid:String(L.home.id||''), aid:String(L.away.id||''), hl:L.home.l, al:L.away.l,
+      hs:L.hs, as:L.as, st:L.state, dt:L.detail, kick:L.kick});
+    changed=true;
+  });
+  return changed;
+}
+function fetchLive(){
+  const today = D.today;
+  const lgs = {};
+  D.matches.forEach(m=>{ if(dkey(m.kick)===today) lgs[m.lg]=1; });
+  ['eng.1','esp.1','ita.1','ger.1','fra.1','ksa.1','por.1','tur.1','uefa.champions','egy'].forEach(l=>lgs[l]=1);
+  const keys = Object.keys(lgs);
+  let done = 0;
+  keys.forEach(lg=>{
+    fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+lg+'/scoreboard?dates='+today.replace(/-/g,''))
+      .then(r=>r.json())
+      .then(d=>{ (d.events||[]).forEach(ev=>mergeOne(ev, lg)); })
+      .catch(()=>{})
+      .finally(()=>{
+        done++;
+        if(done===keys.length){
+          const changed = applyLive();
+          stamp();
+          if(changed) route();
+        }
+      });
   });
 }
 function startLive(){
   stamp();
-  refreshToday();
-  setInterval(()=>{ stamp(); refreshToday(); }, 60000);
+  fetchLive();
+  setInterval(()=>{ stamp(); fetchLive(); }, 60000);
 }
 
 function route(){
