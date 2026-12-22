@@ -60,6 +60,20 @@ h2 .cnt{background:#0e2c1f;color:var(--green);font-size:11px;border-radius:999px
 .hero .hst{flex:1 1 30%;min-width:92px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:9px 10px;text-align:center}
 .hero .hst b{display:block;font-size:17px;color:#f0c869}
 .hero .hst span{font-size:10.5px;color:#9dbdaf}
+.pcard{position:relative}
+.pcard.pbig{border-color:rgba(240,200,105,.35);box-shadow:0 18px 40px -28px rgba(240,200,105,.55)}
+.pickline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.picktag{font-weight:800;font-size:13.5px;color:#f0c869}
+.confpill{background:rgba(240,200,105,.14);border:1px solid rgba(240,200,105,.45);color:#f0c869;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+.why{margin-top:10px;font-size:11.5px;line-height:1.9;color:#a9c9ba;border-top:1px solid rgba(255,255,255,.07);padding-top:8px}
+.reccard{margin:12px 0 4px;padding:18px;border-radius:20px;background:linear-gradient(150deg,#123f2c,#0a241a);border:1px solid rgba(240,200,105,.28);text-align:center;box-shadow:0 20px 40px -30px rgba(0,0,0,.9)}
+.recnum{font-size:34px;font-weight:900;color:#f0c869;line-height:1}
+.reclab{font-size:12.5px;color:#cfe6d8;margin-top:4px}
+.recmeta{font-size:11px;color:#8fb3a2;margin-top:6px;line-height:1.8}
+.recchips{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.rchip{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800}
+.rchip.hit{background:rgba(126,227,180,.16);color:#7fe3b4;border:1px solid rgba(126,227,180,.4)}
+.rchip.miss{background:rgba(255,143,163,.14);color:#ff8fa3;border:1px solid rgba(255,143,163,.4)}
 .card{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
 .card:active{transform:scale(.985)}
 .card.live{border-color:rgba(240,200,105,.45);box-shadow:0 0 0 1px rgba(240,200,105,.14),0 16px 34px -22px rgba(240,200,105,.55)}
@@ -321,32 +335,41 @@ function viewNews(){
 
 function viewPredictions(){
   const list = D.matches.filter(m=>m.pr).sort((a,b)=>b.pr.conf-a.pr.conf);
+  const R = D.record || {total:0,hits:0,rate:null,pending:0,last:[]};
   if(!list.length) return '<div class="empty">مفيش توقعات متاحة دلوقتي.</div>';
   const top = list.slice(0,3);
-  let out = '<h1>التوقعات</h1><div class="warn">توقعات تحليلية مبنية على نتائج الفريقين وإحصائياتهما، مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>';
-  out += '<h2>أعلى ثقة</h2><div class="grid g1">'+top.map(m=>{
-    const p=m.pr;
-    return '<a class="card" href="#/match/'+m.id+'"><div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span><span class="pill gold">ثقة '+p.conf+'%</span></div>'+
-     '<div class="mrow" style="margin-top:12px"><div class="tm">'+badge(m.hbi,m.h)+'<span>'+esc(m.h)+'</span></div>'+
-     '<div class="mid"><div class="sc">'+p.score+'</div><div class="small">'+esc(p.pick)+'</div></div>'+
-     '<div class="tm">'+badge(m.abi,m.a)+'<span>'+esc(m.a)+'</span></div></div>'+
-     '<div class="bar"><i class="b1" style="width:'+(p.hp*100).toFixed(1)+'%"></i><i class="b2" style="width:'+(p.dp*100).toFixed(1)+'%"></i><i class="b3" style="width:'+(p.ap*100).toFixed(1)+'%"></i></div>'+
-     '<div class="legd"><span>'+esc(m.h)+' '+Math.round(p.hp*100)+'%</span><span>تعادل '+Math.round(p.dp*100)+'%</span><span>'+esc(m.a)+' '+Math.round(p.ap*100)+'%</span></div>'+
-     ((p.why&&p.why.length)?'<div class="small" style="margin-top:8px">'+esc(p.why[0])+'</div>':'')+'</a>';
-  }).join('')+'</div>';
-  out += adSlot('predictions-mid')+'<h2>كل التوقعات</h2><div class="grid g2">'+list.map(m=>{
-      const p=m.pr;
-      const attrs = m.id ? (' data-ev="'+m.id+'" data-lg="'+m.lg+'" data-state="'+effState(m)+'"') : '';
-  return '<a class="card" href="#/match/'+m.id+'"'+attrs+'><div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span><span class="pill">ثقة '+p.conf+'%</span></div>'+
-      '<div class="mrow" style="margin-top:10px"><div class="tm">'+badge(m.hbi,m.h)+'<span>'+esc(m.h)+'</span></div>'+
-      '<div class="mid"><div class="sc">'+p.score+'</div><div class="small">'+esc(p.pick)+'</div></div>'+
-      '<div class="tm">'+badge(m.abi,m.a)+'<span>'+esc(m.a)+'</span></div></div>'+
-      '<div class="bar"><i class="b1" style="width:'+(p.hp*100).toFixed(1)+'%"></i><i class="b2" style="width:'+(p.dp*100).toFixed(1)+'%"></i><i class="b3" style="width:'+(p.ap*100).toFixed(1)+'%"></i></div>'+
-      '<div class="legd"><span>'+Math.round(p.hp*100)+'%</span><span>تعادل '+Math.round(p.dp*100)+'%</span><span>'+Math.round(p.ap*100)+'%</span></div></a>';
-    }).join('')+'</div>';
+  const pickCard = (m, big) => {
+    const p = m.pr, st = effState(m);
+    const tag = st==='post' ? '<span class="stt">انتهت</span>' : (st==='in' ? '<span class="stt live">مباشر</span>' : '<span class="kick">'+fmt(m.kick)+'</span>');
+    return '<a class="card pcard'+(big?' pbig':'')+'" href="#/match/'+m.id+'">'+
+      '<div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span>'+tag+'</div>'+
+      '<div class="mrow" style="margin-top:12px"><div class="tm"><span class="bwrap">'+badge(m.hbi,m.h)+'</span><span>'+esc(m.h)+'</span></div>'+
+      '<div class="mid"><div class="sc" style="font-size:'+(big?'22':'18')+'px">'+esc(p.score)+'</div></div>'+
+      '<div class="tm"><span class="bwrap">'+badge(m.abi,m.a)+'</span><span>'+esc(m.a)+'</span></div></div>'+
+      '<div class="pickline"><span class="picktag">التوقع: '+esc(p.pick)+'</span><span class="confpill">ثقة '+p.conf+'%</span></div>'+
+      '<div class="bar" style="margin-top:10px"><i class="b1" style="width:'+(p.hp*100).toFixed(1)+'%"></i><i class="b2" style="width:'+(p.dp*100).toFixed(1)+'%"></i><i class="b3" style="width:'+(p.ap*100).toFixed(1)+'%"></i></div>'+
+      '<div class="legd"><span>'+esc(m.h)+' '+Math.round(p.hp*100)+'%</span><span>تعادل '+Math.round(p.dp*100)+'%</span><span>'+esc(m.a)+' '+Math.round(p.ap*100)+'%</span></div>'+
+      ((p.why&&p.why.length)?'<div class="why">'+p.why.slice(0,big?3:2).map(w=>'<div>· '+esc(w)+'</div>').join('')+'</div>':'')+
+      '</a>';
+  };
+  const rec = R.total
+    ? '<div class="reccard"><div class="recnum">'+R.rate+'%</div><div class="reclab">نسبة إصابة التوقعات</div>'+
+      '<div class="recmeta">'+R.hits+' صح من '+R.total+' مباراة خلصت'+(R.pending?' · '+R.pending+' توقع لسه معلّق':'')+'</div>'+
+      '<div class="recchips">'+R.last.map(x=>'<span class="rchip '+(x.hit?'hit':'miss')+'">'+(x.hit?'\u2713':'\u2717')+'</span>').join('')+'</div></div>'
+    : '<div class="reccard"><div class="recnum">\u2014</div><div class="reclab">السجل لسه بيبدأ</div>'+
+      '<div class="recmeta">من أول ما الماتشات تخلص، كل توقع بيتسجل بنتيجته: صح أو غلط. مفيش نتيجة بنحطها من عندنا.</div>'+
+      (R.pending?'<div class="recmeta">'+R.pending+' توقع مستني صافرة النهاية.</div>':'')+'</div>';
+  let out = '<div class="hero"><h1>توقعات النهاردة</h1><div class="sub">توقع واحد واضح لكل مباراة، بنتيجة متوقعة وثقة صريحة وسبب من أرقام الفريقين.</div>'+
+    '<div class="hstats"><div class="hst"><b>'+list.length+'</b><span>توقع النهاردة</span></div>'+
+    '<div class="hst"><b>'+(R.rate!=null?R.rate+'%':'\u2014')+'</b><span>نسبة الإصابة</span></div>'+
+    '<div class="hst"><b>'+(R.total||0)+'</b><span>مباراة مسجّلة</span></div></div></div>';
+  out += '<div class="warn">التوقعات تحليلية مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>';
+  out += rec;
+  out += '<h2>أعلى ثقة</h2><div class="grid g1">'+top.map(m=>pickCard(m,true)).join('')+'</div>';
+  out += adSlot('predictions-mid');
+  out += '<h2>كل التوقعات</h2><div class="grid g1">'+list.map(m=>pickCard(m,false)).join('')+'</div>';
   return out;
 }
-
 
 function norm(s){return (s||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase();}
 function findTeam(q){
