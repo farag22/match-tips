@@ -96,6 +96,29 @@ def pages(data, news):
             "title": "جدول ترتيب %s والهدافين ومباريات اليوم | كورقليف" % name,
             "desc": "جدول ترتيب %s محدث، قائمة الهدافين، ومباريات اليوم ونتائجها بالعربي." % name,
             "path": "/league/%s/" % slug, "h1": "دوري %s" % name, "body": "".join(body)}))
+    # صفحة لكل مباراة النهاردة
+    for m in ms:
+        mid = m.get("id")
+        if not mid:
+            continue
+        pr = m.get("pr") or {}
+        h, a = m.get("h"), m.get("a")
+        score = ("%s - %s" % (m.get("hs"), m.get("as"))) if (m.get("st") == "post" and m.get("hs") is not None) else ""
+        title = "%s × %s: %s" % (h, a, ("النتيجة %s" % score) if score else (("توقع %s" % pr.get("pick")) if pr else "موعد المباراة"))
+        body = ["<h2>%s × %s</h2>" % (esc(h), esc(a))]
+        body.append("<p>%s · %s%s</p>" % (esc(m.get("lgn")), _fmt(m.get("kick")), (" · انتهت " + score) if score else ""))
+        if pr:
+            body.append("<h3>التوقع</h3><ul><li>%s</li><li>النتيجة المتوقعة: %s</li><li>الثقة: %s%%</li></ul>" % (
+                esc(pr.get("pick")), esc(pr.get("score")), pr.get("conf")))
+            for w in (pr.get("why") or [])[:3]:
+                body.append("<p>%s</p>" % esc(w))
+            body.append("<p>التوقعات تحليلية مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</p>")
+        body.append('<p><a href="/league/%s/">جدول ترتيب %s</a></p>' % (esc(m.get("lg")), esc(m.get("lgn"))))
+        out.append(("/match/%s/" % mid, "/match/" + str(mid), {
+            "title": "%s | كورقليف" % title,
+            "desc": "%s × %s في %s: الموعد، النتيجة، والتوقع التحليلي بالعربي." % (h, a, m.get("lgn")),
+            "path": "/match/%s/" % mid, "h1": "%s × %s" % (h, a), "body": "".join(body)}))
+
     return out
 
 
