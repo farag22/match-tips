@@ -817,5 +817,23 @@ if __name__ == "__main__":
             news = []
         open("index.html", "w", encoding="utf-8").write(site_html.render(data, news))
         print("site: matches %d tables %d" % (len(data["matches"]), len(data["tables"])))
+        # صفحات ثابتة بعناوين حقيقية للفهرسة + sitemap + robots
+        try:
+            import seopages, os
+            built = []
+            for path, route, seo in seopages.pages(data, news):
+                page = site_html.render(data, news, route=route, seo=seo)
+                if path == "/":
+                    open("index.html", "w", encoding="utf-8").write(page)
+                else:
+                    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), path.strip("/"))
+                    os.makedirs(d, exist_ok=True)
+                    open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(page)
+                built.append(path)
+            open("sitemap.xml", "w", encoding="utf-8").write(seopages.sitemap(data, built))
+            open("robots.txt", "w", encoding="utf-8").write(seopages.ROBOTS)
+            print("seo pages:", len(built))
+        except Exception as e:
+            print("seo pages failed:", e)
     except Exception as e:
         print("site build failed:", e)
