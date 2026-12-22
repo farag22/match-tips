@@ -193,6 +193,7 @@ function viewTeam(slug,id){
   if(r) h += '<div class="card"><div class="legd"><span>لعب '+(r.gp|0)+'</span><span>فوز '+(r.w|0)+'</span><span>تعادل '+(r.d|0)+'</span><span>خسارة '+(r.l|0)+'</span><span>له '+(r.gf|0)+'</span><span>عليه '+(r.ga|0)+'</span><span>نقاط '+(r.pts|0)+'</span></div></div>';
   h += '<h2>مباريات الفريق</h2>'+(ms.length?'<div class="grid g2">'+ms.map(matchCard).join('')+'</div>':'<div class="empty">مفيش مباريات في الفترة المعروضة.</div>');
   h += '<div id="teamextra" data-slug="'+slug+'" data-id="'+id+'"><div class="empty">بنحمّل آخر النتائج…</div></div>';
+  h += '<div id="squad" data-slug="'+slug+'" data-id="'+id+'"></div>';
   return h;
 }
 
@@ -437,6 +438,27 @@ function fetchLive(){
   });
 }
 
+const LINE=[['حُرّاس المرمى',['G','GK']],['خط الدفاع',['CD','CD-L','CD-R','CB','LB','RB','LWB','RWB']],
+ ['خط الوسط',['DM','CDM','CM','CM-L','CM-R','AM','AM-L','AM-R','LM','RM']],['خط الهجوم',['F','CF','ST','S','LW','RW']]];
+function squadExtra(){
+  const box=document.getElementById('squad'); if(!box) return;
+  const slug=box.getAttribute('data-slug'), id=box.getAttribute('data-id');
+  if(!slug||!id) return;
+  fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+slug+'/teams/'+id+'/roster')
+   .then(r=>r.json()).then(d=>{
+     const ath=(d.athletes||[]).filter(a=>a&&(a.displayName||a.fullName));
+     if(!ath.length){ box.innerHTML=''; return; }
+     const groups=LINE.map(g=>[g[0], ath.filter(a=>g[1].indexOf(((a.position||{}).abbreviation)||'')>=0)]).filter(g=>g[1].length);
+     let out='<h2>قائمة الفريق</h2><div class="card" style="padding:8px 12px">';
+     groups.forEach(g=>{
+       out+='<div class="small" style="color:#f0c869;font-weight:700;padding:8px 0 4px">'+esc(g[0])+'</div>';
+       out+=g[1].map(a=>'<div class="mrow" style="padding:4px 0;border-bottom:1px solid #12301f"><span class="small" style="width:26px">'+esc(a.jersey||'')+'</span><span>'+esc(a.displayName||a.fullName)+'</span><span class="small" style="margin-inline-start:auto">'+esc(posName(((a.position||{}).abbreviation)||''))+(a.age?' · '+a.age+' سنة':'')+'</span></div>').join('');
+     });
+     out+='</div>';
+     box.innerHTML=out;
+   }).catch(()=>{ box.innerHTML=''; });
+}
+
 function teamExtra(){
   const box = document.getElementById('teamextra'); if(!box) return;
   const slug = box.getAttribute('data-slug'), id = box.getAttribute('data-id');
@@ -497,7 +519,7 @@ function route(){
   window.scrollTo(0,0);
   if(parts[0]==='ask') bindAsk();
   startLive();
-  if(parts[0]==='team') teamExtra();
+  if(parts[0]==='team'){ teamExtra(); squadExtra(); }
   if(parts[0]==='match') matchExtra();
 }
 window.addEventListener('hashchange',route);
