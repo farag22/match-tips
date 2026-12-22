@@ -365,6 +365,7 @@ function fetchLive(){
       });
   });
 }
+window.__mt = {get D(){return D;}, get LIVE(){return LIVE;}, fetchLive:function(){fetchLive();}, route:function(){route();}};
 function startLive(){
   stamp();
   fetchLive();
