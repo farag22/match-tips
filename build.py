@@ -844,6 +844,10 @@ if __name__ == "__main__":
                 open(os.path.join(dd, "robots.txt"), "w", encoding="utf-8").write(rb)
             open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_site", "index.html"), "w", encoding="utf-8").write(
                 open("index.html", encoding="utf-8").read())
+            # ملفات تحقق جوجل
+            import glob, shutil
+            for gv in glob.glob("google*.html"):
+                shutil.copy(gv, os.path.join(os.path.dirname(os.path.abspath(__file__)), "_site", gv))
             print("seo pages:", len(built))
         except Exception as e:
             print("seo pages failed:", e)
