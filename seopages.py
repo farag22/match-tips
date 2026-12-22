@@ -1,0 +1,112 @@
+# -*- coding: utf-8 -*-
+"""صفحات ثابتة بعناوين URLs حقيقية عشان جوجل يقدر يفهرسها (مش hash routes)."""
+import html
+
+
+def esc(x):
+    return html.escape(str(x or ""), quote=False)
+
+
+def _fmt(iso):
+    try:
+        import datetime
+        d = datetime.datetime.fromisoformat(iso.replace("Z", "+00:00"))
+        return d.astimezone(datetime.timezone(datetime.timedelta(hours=2))).strftime("%H:%M")
+    except Exception:
+        return ""
+
+
+def match_line(m):
+    score = ""
+    if m.get("st") == "post" and m.get("hs") is not None:
+        score = " %s-%s " % (m["hs"], m["as"])
+    return "<li>%s: %s%s%s — %s</li>" % (
+        esc(m.get("lgn")), esc(m.get("h")), score, esc(m.get("a")), _fmt(m.get("kick")) or "—")
+
+
+def pages(data, news):
+    out = []
+    ms = data.get("matches") or []
+    leagues = data.get("leagues") or []
+
+    # الرئيسية
+    body = ["<h2>مباريات اليوم</h2><ul>"]
+    body += [match_line(m) for m in ms]
+    body.append("</ul><h2>الدوريات</h2><ul>")
+    body += ['<li><a href="/league/%s/">%s</a></li>' % (esc(l["slug"]), esc(l["name"])) for l in leagues]
+    body.append("</ul>")
+    out.append(("/", "", {
+        "title": "مباريات اليوم بالعربي · نتائج وجداول وتوقعات | كورقليف",
+        "desc": "مباريات اليوم في الدوريات الكبرى بالعربي، نتائج مباشرة، جداول الترتيب، وتوقعات تحليلية لكل مباراة بتوقيت القاهرة.",
+        "path": "/", "h1": "مباريات اليوم ونتائج الكورة", "body": "".join(body)}))
+
+    # التوقعات
+    prs = sorted([m for m in ms if m.get("pr")], key=lambda m: -(m["pr"].get("conf") or 0))
+    body = ['<ul>']
+    body += ['<li>%s × %s — توقع %s بنتيجة %s (ثقة %s%%)</li>' % (
+        esc(m.get("h")), esc(m.get("a")), esc(m["pr"].get("pick")), esc(m["pr"].get("score")), m["pr"].get("conf"))
+        for m in prs]
+    body.append("</ul><p>التوقعات تحليلية مبنية على نتائج الفريقين وإحصاءاتهما، مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</p>")
+    out.append(("/predictions/", "/predictions", {
+        "title": "توقعات مباريات اليوم · نتيجة متوقعة وثقة لكل مباراة | كورقليف",
+        "desc": "توقع كل مباراة النهاردة: النتيجة المتوقعة، احتمال الفوز والتعادل، ودرجة الثقة، مبني على أرقام الفريقين.",
+        "path": "/predictions/", "h1": "توقعات مباريات اليوم", "body": "".join(body)}))
+
+    # الأخبار
+    body = ["<ul>"]
+    body += ["<li><b>%s</b> — %s <span>(%s)</span></li>" % (esc(n.get("t")), esc(n.get("b")), esc(n.get("s"))) for n in (news or [])[:15]]
+    body.append("</ul>")
+    out.append(("/news/", "/news", {
+        "title": "أخبار الكورة النهاردة بالعربي | كورقليف",
+        "desc": "أخبار الكورة المصرية والعالمية النهاردة، مكتوبة بالعربي ومصدرها مذكور مع كل خبر.",
+        "path": "/news/", "h1": "أخبار الكورة", "body": "".join(body)}))
+
+    # الدوريات
+    body = ["<ul>"]
+    body += ['<li><a href="/league/%s/">%s</a> — جدول الترتيب والهدافين ومباريات اليوم</li>' % (esc(l["slug"]), esc(l["name"])) for l in leagues]
+    body.append("</ul>")
+    out.append(("/leagues/", "/leagues", {
+        "title": "الدوريات والبطولات · جداول الترتيب والهدافين | كورقليف",
+        "desc": "كل الدوريات الكبرى في مكان واحد: جدول الترتيب، الهدافين، مباريات اليوم ونتائج الأمس.",
+        "path": "/leagues/", "h1": "الدوريات والبطولات", "body": "".join(body)}))
+
+    # صفحة لكل دوري
+    for l in leagues:
+        slug, name = l["slug"], l["name"]
+        rows = (data.get("tables") or {}).get(slug) or []
+        body = ["<h2>جدول ترتيب %s</h2>" % esc(name)]
+        if rows:
+            body.append("<table><tr><th>#</th><th>الفريق</th><th>لعب</th><th>فوز</th><th>تعادل</th><th>خسارة</th><th>له</th><th>عليه</th><th>نقاط</th></tr>")
+            for i, r in enumerate(rows):
+                body.append("<tr><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
+                    i + 1, esc(r.get("n")), r.get("gp") or 0, r.get("w") or 0, r.get("d") or 0,
+                    r.get("l") or 0, r.get("gf") or 0, r.get("ga") or 0, r.get("pts") or 0))
+            body.append("</table>")
+        sc = (data.get("scorers") or {}).get(slug) or []
+        if sc:
+            body.append("<h2>الهدافون</h2><ul>")
+            body += ["<li>%s — %s هدف</li>" % (esc(x.get("n")), x.get("g")) for x in sc[:10]]
+            body.append("</ul>")
+        lg_ms = [m for m in ms if m.get("lg") == slug]
+        if lg_ms:
+            body.append("<h2>مباريات %s</h2><ul>" % esc(name))
+            body += [match_line(m) for m in lg_ms]
+            body.append("</ul>")
+        out.append(("/league/%s/" % slug, "/league/" + slug, {
+            "title": "جدول ترتيب %s والهدافين ومباريات اليوم | كورقليف" % name,
+            "desc": "جدول ترتيب %s محدث، قائمة الهدافين، ومباريات اليوم ونتائجها بالعربي." % name,
+            "path": "/league/%s/" % slug, "h1": "دوري %s" % name, "body": "".join(body)}))
+    return out
+
+
+def sitemap(data, paths, base="https://tips.zmenu.us.ci"):
+    import datetime
+    today = datetime.date.today().isoformat()
+    items = "".join(
+        "<url><loc>%s%s</loc><lastmod>%s</lastmod><changefreq>daily</changefreq><priority>%s</priority></url>"
+        % (base, p, today, "1.0" if p == "/" else "0.8") for p in paths)
+    return ('<?xml version="1.0" encoding="UTF-8"?>'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">%s</urlset>' % items)
+
+
+ROBOTS = "User-agent: *\nAllow: /\n\nSitemap: https://tips.zmenu.us.ci/sitemap.xml\n"
