@@ -19,6 +19,8 @@ a{color:inherit;text-decoration:none}
 .nav::-webkit-scrollbar{display:none}
 .nav a{padding:7px 11px;border-radius:10px;font-size:12.5px;color:#bcd9ca;white-space:nowrap}
 .nav a.on,.nav a:hover{background:#0e2c1f;color:#fff}
+.archlink{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:12px 14px;font-size:13px;color:#cfe9db;text-decoration:none}
+.archlink .cnt{background:#0e2c1f;color:#8ef0bd;border-radius:8px;padding:1px 7px;font-size:11.5px}
 .wrap{max-width:1100px;margin:0 auto;padding:14px 14px 60px}
 h1{font-size:22px;margin:6px 0 14px}
 h2{font-size:16px;margin:22px 0 10px;display:flex;align-items:center;gap:8px;color:var(--gold)}
@@ -231,12 +233,28 @@ function viewHome(){
     '<a class="cta" href="#/predictions">شوف توقعات النهاردة</a></div>'+adSlot('home-top');
   if(live.length) h += '<h2>مباشر الآن <span class="cnt" id="livecount">'+live.length+'</span></h2><div class="grid g2">'+live.map(matchCard).join('')+'</div>';
   h += matchList(tod.filter(m=>effState(m)!=='in'));
-  if(done.length) h += '<h2>نتائج <span class="cnt">'+done.length+'</span></h2><div class="grid g2">'+done.map(matchCard).join('')+'</div>';
+  if(done.length) h += '<a class="cta archlink" href="#/archive">أرشيف النتائج — <span class="cnt">'+done.length+'</span> ماتش خلص ›</a>';
   if(nxt.length) h += '<h2>مباريات قادمة</h2><div class="grid g2">'+nxt.map(matchCard).join('')+'</div>';
   h += '<h2>الدوريات</h2><div class="grid g3 lgrid">'+D.leagues.slice(0,18).map(l=>'<a class="card" href="#/league/'+l.slug+'"><span class="nm">'+esc(l.name)+'</span><span class="pill">›</span></a>').join('')+'</div>';
   const tl = D.tables['eng.1'] || D.tables[Object.keys(D.tables)[0]];
   if(tl) h += '<h2>جدول '+(D.tables['eng.1']?'الدوري الإنجليزي':esc(lgName(Object.keys(D.tables)[0])))+'</h2>'+tableHTML(tl.slice(0,8),'eng.1');
   h += '<div class="warn">الأرقام والتوقعات تحليلية ومش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>';
+  return h;
+}
+
+function viewArchive(slug){
+  const all = D.matches.filter(m=>effState(m)==='post');
+  const ms = slug ? all.filter(m=>m.lg===slug) : all;
+  let h = '<h1>أرشيف النتائج'+(slug?' — '+esc(lgName(slug)):'')+'</h1><div class="sub">كل ماتش خلص بنتيجته. الرئيسية فيها اللي جاي واللي شغال دلوقتي، والأرشيف هنا.</div>';
+  const lgs = D.leagues.filter(l=>all.some(m=>m.lg===l.slug));
+  if(lgs.length) h += '<div class="grid g3 lgrid">'+lgs.slice(0,18).map(l=>'<a class="card" href="#/archive/'+l.slug+'"><span class="nm">'+esc(l.name)+'</span><span class="pill">›</span></a>').join('')+'</div>';
+  if(!ms.length) return h+'<div class="empty">مفيش نتائج مؤرشفة لحد دلوقتي.</div>';
+  const byDay={};
+  ms.slice().sort((a,b)=>(b.kick||'').localeCompare(a.kick||'')).forEach(m=>{(byDay[dkey(m.kick)]=byDay[dkey(m.kick)]||[]).push(m)});
+  Object.keys(byDay).sort().reverse().forEach(d=>{
+    h += '<h2>'+d+' <span class="cnt">'+byDay[d].length+'</span></h2><div class="grid g2">'+byDay[d].map(matchCard).join('')+'</div>';
+  });
+  h += '<a class="cta archlink" href="#/">الرئيسية — مباريات النهاردة واللي جاي ›</a>';
   return h;
 }
 
@@ -254,7 +272,7 @@ function viewLeague(slug){
   else h += '<div class="empty">جدول الترتيب مش متاح للدوري ده من المصدر المجاني.</div>';
   h += adSlot('league-mid')+'<h2>الهدافون</h2>'+scorersHTML(slug);
   if(tod.length) h += '<h2>مباريات اليوم</h2><div class="grid g2">'+tod.map(matchCard).join('')+'</div>';
-  if(done.length) h += '<h2>آخر النتائج</h2><div class="grid g2">'+done.map(matchCard).join('')+'</div>';
+  if(done.length) h += '<a class="cta archlink" href="#/archive/'+slug+'">أرشيف نتائج '+esc(lgName(slug))+' — <span class="cnt">'+done.length+'</span> ماتش ›</a>';
   return h;
 }
 
@@ -358,7 +376,7 @@ function viewNews(){
 }
 
 function viewPredictions(){
-  const list = D.matches.filter(m=>m.pr).sort((a,b)=>b.pr.conf-a.pr.conf);
+  const list = D.matches.filter(m=>m.pr && effState(m)!=='post').sort((a,b)=>b.pr.conf-a.pr.conf);
   const R = D.record || {total:0,hits:0,rate:null,pending:0,unlogged:0,last:[]};
   if(!list.length) return '<div class="empty">مفيش توقعات متاحة دلوقتي.</div>';
   const top = list.slice(0,3);
@@ -394,6 +412,7 @@ function viewPredictions(){
   out += '<h2>أعلى ثقة</h2><div class="grid g1">'+top.map(m=>pickCard(m,true)).join('')+'</div>';
   out += adSlot('predictions-mid');
   out += '<h2>كل التوقعات</h2><div class="grid g1">'+list.map(m=>pickCard(m,false)).join('')+'</div>';
+  out += '<a class="cta archlink" href="#/archive">أرشيف التوقعات والنتائج — كل توقع خلص بنتيجته ›</a>';
   return out;
 }
 
@@ -613,6 +632,7 @@ function route(){
   else if(parts[0]==='league') out = viewLeague(parts[1]);
   else if(parts[0]==='team') out = viewTeam(parts[1],parts[2]);
   else if(parts[0]==='match') out = viewMatch(parts[1]);
+  else if(parts[0]==='archive') out = viewArchive(parts[1]);
   else if(parts[0]==='news') out = viewNews();
   else if(parts[0]==='predictions') out = viewPredictions();
   else if(parts[0]==='ask') out = viewAsk();
@@ -646,7 +666,7 @@ def render(data, news=None, route=None, seo=None, ads=None):
     data = dict(data)
     data["news"] = news or []
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    nav = [("#/", "الرئيسية"), ("#/leagues", "الدوريات"), ("#/news", "أخبار"), ("#/predictions", "التوقعات"), ("#/ask", "المساعد")]
+    nav = [("#/", "الرئيسية"), ("#/leagues", "الدوريات"), ("#/news", "أخبار"), ("#/predictions", "التوقعات"), ("#/archive", "الأرشيف"), ("#/ask", "المساعد")]
     navhtml = "".join('<a href="%s">%s</a>' % (u, t) for u, t in nav)
     seo = seo or {}
     page_title = seo.get("title") or ("%s · مباريات ونتائج وجداول" % SITE_NAME)
