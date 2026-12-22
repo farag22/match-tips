@@ -438,8 +438,8 @@ function fetchLive(){
   });
 }
 
-const LINE=[['حُرّاس المرمى',['G','GK']],['خط الدفاع',['CD','CD-L','CD-R','CB','LB','RB','LWB','RWB']],
- ['خط الوسط',['DM','CDM','CM','CM-L','CM-R','AM','AM-L','AM-R','LM','RM']],['خط الهجوم',['F','CF','ST','S','LW','RW']]];
+const LINE=[['حُرّاس المرمى',['G','GK','GK-L','GK-R']],['خط الدفاع',['D','DEF','CD','CD-L','CD-R','CB','LB','RB','LWB','RWB']],
+ ['خط الوسط',['M','MID','DM','CDM','CM','CM-L','CM-R','AM','AM-L','AM-R','LM','RM']],['خط الهجوم',['F','FWD','CF','ST','S','LW','RW','A']]];
 function squadExtra(){
   const box=document.getElementById('squad'); if(!box) return;
   const slug=box.getAttribute('data-slug'), id=box.getAttribute('data-id');
@@ -449,6 +449,9 @@ function squadExtra(){
      const ath=(d.athletes||[]).filter(a=>a&&(a.displayName||a.fullName));
      if(!ath.length){ box.innerHTML=''; return; }
      const groups=LINE.map(g=>[g[0], ath.filter(a=>g[1].indexOf(((a.position||{}).abbreviation)||'')>=0)]).filter(g=>g[1].length);
+     const seen={}; groups.forEach(g=>g[1].forEach(a=>{seen[a.id]=1;}));
+     const rest=ath.filter(a=>!seen[a.id]);
+     if(rest.length) groups.push(['بقية اللاعبين', rest]);
      let out='<h2>قائمة الفريق</h2><div class="card" style="padding:8px 12px">';
      groups.forEach(g=>{
        out+='<div class="small" style="color:#f0c869;font-weight:700;padding:8px 0 4px">'+esc(g[0])+'</div>';
