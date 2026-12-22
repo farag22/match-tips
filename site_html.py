@@ -49,6 +49,25 @@ h2 .cnt{background:#0e2c1f;color:var(--green);font-size:11px;border-radius:999px
 .adslot{display:none;margin:12px 0;padding:14px;border:1px dashed rgba(240,200,105,.35);border-radius:12px;text-align:center;font-size:11px;color:#8fb3a2}
 body.ads .adslot{display:block}
 .pill.gold{background:rgba(240,200,105,.14);border-color:rgba(240,200,105,.5);color:#f0c869;font-weight:700}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 18px 20px;margin:8px 0 16px;background:linear-gradient(150deg,#12452f 0%,#0b2b20 58%,#08201a 100%);border:1px solid rgba(240,200,105,.22);box-shadow:0 22px 44px -26px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.07)}
+.hero:after{content:"";position:absolute;top:-70px;left:-40px;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,rgba(240,200,105,.30),transparent 62%);pointer-events:none}
+.hero h1{font-size:25px;line-height:1.28;margin:0 0 8px;color:#fff;letter-spacing:-.2px}
+.hero .sub{font-size:12.5px;color:#a8c9b8;line-height:1.7}
+.hero .cta{display:inline-block;margin-top:15px;background:linear-gradient(180deg,#f9d98c,#e0ae3e);color:#0a2a1d;font-weight:800;padding:11px 18px;border-radius:999px;font-size:13px;box-shadow:0 10px 22px -12px rgba(240,200,105,.9)}
+.hero .hstats{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.hero .hst{flex:1 1 30%;min-width:92px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:9px 10px;text-align:center}
+.hero .hst b{display:block;font-size:17px;color:#f0c869}
+.hero .hst span{font-size:10.5px;color:#9dbdaf}
+.card{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.card:active{transform:scale(.985)}
+.card.live{border-color:rgba(240,200,105,.45);box-shadow:0 0 0 1px rgba(240,200,105,.14),0 16px 34px -22px rgba(240,200,105,.55)}
+.bwrap{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.13),rgba(0,0,0,.28));border:1px solid rgba(255,255,255,.10)}
+.stt.live{position:relative}
+.stt.live:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff5f73;margin-inline-end:5px;animation:livepulse 1.6s infinite}
+@keyframes livepulse{0%{box-shadow:0 0 0 0 rgba(255,95,115,.65)}70%{box-shadow:0 0 0 7px rgba(255,95,115,0)}100%{box-shadow:0 0 0 0 rgba(255,95,115,0)}}
+h2{position:relative;padding-inline-start:12px}
+h2:before{content:"";position:absolute;inset-inline-start:0;top:50%;transform:translateY(-50%);width:4px;height:16px;border-radius:3px;background:linear-gradient(180deg,#f9d98c,#c9962f)}
+
 .bar{display:flex;height:7px;border-radius:7px;overflow:hidden;margin:9px 0 5px;background:#102a1e}
 .bar i{display:block;height:100%}
 .b1{background:var(--gold)}.b2{background:#5b7d8c}.b3{background:var(--green)}
@@ -135,10 +154,10 @@ function matchCard(m){
   const score = (st==='pre') ? 'VS' : ((m.hs??'-')+' - '+(m.as??'-'));
   const stt = live ? ('<span class="stt live">'+esc(m.dt||'مباشر')+'</span>') : (st==='post'?'<span class="stt">انتهت</span>':'<span class="kick">'+fmt(m.kick)+'</span>');
   const attrs = m.id ? (' data-ev="'+m.id+'" data-lg="'+m.lg+'" data-state="'+st+'"') : '';
-  return '<a class="card" href="#/match/'+m.id+'"'+attrs+'><div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span>'+stt+'</div>'+
-   '<div class="mrow" style="margin-top:10px"><div class="tm">'+badge(m.hbi,m.h)+'<span>'+esc(m.h)+'</span></div>'+
-   '<div class="mid"><div class="sc">'+score+'</div></div>'+
-   '<div class="tm">'+badge(m.abi,m.a)+'<span>'+esc(m.a)+'</span></div></div></a>';
+  return '<a class="card'+(live?' live':'')+'" href="#/match/'+m.id+'"'+attrs+'><div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span>'+stt+'</div>'+
+   '<div class="mrow" style="margin-top:12px"><div class="tm"><span class="bwrap">'+badge(m.hbi,m.h)+'</span><span>'+esc(m.h)+'</span></div>'+
+   '<div class="mid"><div class="sc" style="font-size:19px">'+score+'</div></div>'+
+   '<div class="tm"><span class="bwrap">'+badge(m.abi,m.a)+'</span><span>'+esc(m.a)+'</span></div></div></a>';
 }
 
 function matchList(list){
@@ -166,7 +185,10 @@ function viewHome(){
   const tod = D.matches.filter(m=>dkey(m.kick)===today && effState(m)!=='post');
   const done = D.matches.filter(m=>effState(m)==='post');
   const nxt = D.matches.filter(m=>dkey(m.kick)>today);
-  let h = '<h1>مباريات النهاردة</h1>'+adSlot('home-top');
+  const liveN = live.length, totalN = D.matches.length;
+  let h = '<div class="hero"><h1>مباريات النهاردة</h1><div class="sub">كل مباريات اليوم في الدوريات الكبرى والعربية، بتوقيت القاهرة، مع توقع تحليلي لكل مباراة.</div>'+
+    '<div class="hstats"><div class="hst"><b>'+totalN+'</b><span>مباراة النهاردة</span></div><div class="hst"><b>'+liveN+'</b><span>مباشر الآن</span></div><div class="hst"><b>'+D.leagues.length+'</b><span>دوري</span></div></div>'+
+    '<a class="cta" href="#/predictions">شوف توقعات النهاردة</a></div>'+adSlot('home-top');
   if(live.length) h += '<h2>مباشر الآن <span class="cnt" id="livecount">'+live.length+'</span></h2><div class="grid g2">'+live.map(matchCard).join('')+'</div>';
   h += matchList(tod.filter(m=>effState(m)!=='in'));
   if(done.length) h += '<h2>نتائج <span class="cnt">'+done.length+'</span></h2><div class="grid g2">'+done.map(matchCard).join('')+'</div>';
