@@ -5,6 +5,14 @@ import json, datetime, sys, os, urllib.request
 import build as B
 
 CAIRO = B.CAIRO
+
+BADGES = {}
+try:
+    import json as _j, os as _o
+    BADGES = _j.load(open(_o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "badges.json"), encoding="utf-8"))
+except Exception:
+    BADGES = {"index": {}, "tile": 24}
+BI = BADGES.get("index", {})
 MAIN = ["eng.1", "esp.1", "ita.1", "ger.1", "fra.1", "ksa.1", "por.1", "tur.1", "uefa.champions", "egy"]
 SCORER_LEAGUES = ["eng.1", "esp.1", "ita.1", "ger.1", "fra.1", "ksa.1"]
 
@@ -71,6 +79,8 @@ def egypt_table():
                         "pts": int(r.get("points") or 0),
                         "logo": ""})
         out.sort(key=lambda x: (-x["pts"], -((x["gf"] or 0) - (x["ga"] or 0))))
+        for r in out:
+            r["bi"] = BI.get("egy:%s" % r["id"], -1)
         return out
     except Exception:
         return []
@@ -116,6 +126,8 @@ def build_data():
                              "l": s.get("l"), "gf": s.get("gf"), "ga": s.get("ga"), "pts": s.get("pts"),
                              "logo": s.get("logo") or ""})
             rows.sort(key=lambda x: (-(x["pts"] or 0), -((x["gf"] or 0) - (x["ga"] or 0))))
+            for r in rows:
+                r["bi"] = BI.get("%s:%s" % (slug, r["id"]), -1)
             if rows:
                 tables[slug] = rows
         except Exception:
@@ -185,7 +197,12 @@ def build_data():
     if eg:
         tables["egy"] = eg
 
+    for m in matches:
+        m["hbi"] = BI.get("%s:%s" % (m["lg"], m["hid"]), -1)
+        m["abi"] = BI.get("%s:%s" % (m["lg"], m["aid"]), -1)
+
     return {"built": datetime.datetime.now(CAIRO).strftime("%Y-%m-%d %H:%M"),
+            "btile": BADGES.get("tile", 24),
             "built_ts": datetime.datetime.now(CAIRO).isoformat(),
             "today": today.isoformat(), "leagues": leagues, "matches": matches,
             "tables": tables, "scorers": scorers()}
