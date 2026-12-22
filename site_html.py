@@ -555,7 +555,7 @@ window.addEventListener('hashchange',route);
 route();
 """
 
-def render(data, news=None, route=None, seo=None):
+def render(data, news=None, route=None, seo=None, ads=None):
     badge_uri = ""
     try:
         badge_uri = open("badges_b64.txt", encoding="utf-8").read().strip()
@@ -574,6 +574,11 @@ def render(data, news=None, route=None, seo=None):
     if seo.get("body"):
         seo_html = '<div id="seo" class="seo"><h1>%s</h1>%s</div>' % (seo.get("h1", ""), seo["body"])
     route_attr = route or ""
+    ads = ads or {}
+    ad_top = ads.get("top") or ""
+    ad_mid = ads.get("mid") or ""
+    ad_bot = ads.get("bottom") or ""
+    body_cls = "ads" if ads else ""
     return """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>%s</title>
@@ -583,9 +588,9 @@ def render(data, news=None, route=None, seo=None):
 <meta name="robots" content="index,follow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
-<style>%s</style></head><body data-route="%s">
+<style>%s</style></head><body class="%s" data-route="%s">
 <div class="top"><div class="topin"><div class="brand">%s</div><nav class="nav">%s</nav></div></div>
-<div class="wrap"><div id="stamp" class="stamp">آخر تحديث: %s</div>%s<main id="app"></main>
+<div class="wrap"><div id="stamp" class="stamp">آخر تحديث: %s</div>%s%s<main id="app"></main>%s
 <footer>بيانات من ESPN و365Scores · بتوقيت القاهرة · التوقعات تحليلية مش ضمان<br>آخر تحديث: %s</footer><a class="askbtn" href="#/ask">اسأل المساعد</a></div>
 <script id="site-data" type="application/json">%s</script>
-<script>%s</script></body></html>""" % (page_title, page_desc, canon, page_title, page_desc, canon, CSS.replace("@BADGES@", badge_uri), route_attr, SITE_NAME_HTML, navhtml, data.get("built", ""), seo_html, data.get("built", ""), payload, JS)
+<script>%s</script></body></html>""" % (page_title, page_desc, canon, page_title, page_desc, canon, CSS.replace("@BADGES@", badge_uri), body_cls, route_attr, SITE_NAME_HTML, navhtml, data.get("built", ""), seo_html, ad_top, data.get("built", ""), ad_bot, payload, JS)
