@@ -47,6 +47,7 @@ h2 .cnt{background:#0e2c1f;color:var(--green);font-size:11px;border-radius:999px
 .seo table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
 .seo th,.seo td{padding:4px 6px;border-bottom:1px solid #14372a;text-align:right;color:#cfe3d8}
 .adslot{margin:10px 0;min-height:0;overflow:hidden;border-radius:14px}
+.adslot:empty{display:none;margin:0}
 
 .pill.gold{background:rgba(240,200,105,.14);border-color:rgba(240,200,105,.5);color:#f0c869;font-weight:700}
 .heroart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9;pointer-events:none}
