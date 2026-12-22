@@ -79,6 +79,9 @@ footer{border-top:1px solid var(--line);margin-top:26px;padding:18px 0;font-size
 .askbtn{position:fixed;bottom:14px;left:14px;z-index:40;background:linear-gradient(180deg,#f0c869,#d9a83c);color:#20160a;border-radius:999px;padding:9px 14px;font-weight:900;font-size:12px;box-shadow:0 10px 24px -8px rgba(0,0,0,.7)}
 .qin{width:100%;background:#08190f;border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:var(--txt);font-family:inherit;font-size:13px;outline:none}
 .ans{white-space:pre-wrap;font-size:12.5px;line-height:1.9;color:#d7ecdf;margin-top:12px}
+
+.stamp{font-size:11px;color:var(--mut);margin:8px 2px 0;text-align:left}
+.stamp.old{color:#f0c869}
 """
 
 JS = r"""
@@ -90,11 +93,19 @@ const today = D.today;
 const esc = s => (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const lgName = s => (D.leagues.find(l=>l.slug===s)||{}).name||s;
 
+function effState(m){
+  if(m.st!=='in') return m.st;
+  const t = new Date(m.kick).getTime();
+  if(!isFinite(t)) return m.st;
+  return (Date.now() - t > 3*3600*1000) ? 'post' : 'in';
+}
 function matchCard(m){
-  const live = m.st==='in';
-  const score = (m.st==='pre') ? 'VS' : ((m.hs??'-')+' - '+(m.as??'-'));
-  const stt = live ? ('<span class="stt live">'+esc(m.dt||'مباشر')+'</span>') : (m.st==='post'?'<span class="stt">انتهت</span>':'<span class="kick">'+fmt(m.kick)+'</span>');
-  return '<a class="card" href="#/match/'+m.id+'"><div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span>'+stt+'</div>'+
+  const live = effState(m)==='in';
+  const st = effState(m);
+  const score = (st==='pre') ? 'VS' : ((m.hs??'-')+' - '+(m.as??'-'));
+  const stt = live ? ('<span class="stt live">'+esc(m.dt||'مباشر')+'</span>') : (st==='post'?'<span class="stt">انتهت</span>':'<span class="kick">'+fmt(m.kick)+'</span>');
+  const attrs = m.id ? (' data-ev="'+m.id+'" data-lg="'+m.lg+'" data-state="'+st+'"') : '';
+  return '<a class="card" href="#/match/'+m.id+'"'+attrs+'><div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span>'+stt+'</div>'+
    '<div class="mrow" style="margin-top:10px"><div class="tm">'+(m.hl?'<img src="'+m.hl+'" loading="lazy" alt="">':'')+'<span>'+esc(m.h)+'</span></div>'+
    '<div class="mid"><div class="sc">'+score+'</div></div>'+
    '<div class="tm">'+(m.al?'<img src="'+m.al+'" loading="lazy" alt="">':'')+'<span>'+esc(m.a)+'</span></div></div></a>';
@@ -107,9 +118,9 @@ function matchList(list){
   return Object.keys(byLg).map(slug=>'<h2>'+esc(lgName(slug))+' <span class="cnt">'+byLg[slug].length+'</span></h2><div class="grid g2">'+byLg[slug].map(matchCard).join('')+'</div>').join('');
 }
 
-function tableHTML(rows){
+function tableHTML(rows,slug){
   return '<div class="card" style="padding:6px 4px"><table><thead><tr><th>#</th><th style="text-align:right">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>له</th><th>عليه</th><th>نقاط</th></tr></thead><tbody>'+
-   rows.map((r,i)=>'<tr class="'+(i<4?'zone1':(i<6?'zone2':''))+'"><td>'+(i+1)+'</td><td class="nm"><img src="'+(r.logo||'')+'" loading="lazy" alt="">'+esc(r.n)+'</td><td>'+(r.gp|0)+'</td><td>'+(r.w|0)+'</td><td>'+(r.d|0)+'</td><td>'+(r.l|0)+'</td><td>'+(r.gf|0)+'</td><td>'+(r.ga|0)+'</td><td><b>'+(r.pts|0)+'</b></td></tr>').join('')+
+   rows.map((r,i)=>'<tr class="'+(i<4?'zone1':(i<6?'zone2':''))+'"><td>'+(i+1)+'</td><td class="nm"><a href="#/team/'+slug+'/'+r.id+'" style="display:flex;align-items:center;gap:7px"><img src="'+(r.logo||'')+'" loading="lazy" alt="">'+esc(r.n)+'</a></td><td>'+(r.gp|0)+'</td><td>'+(r.w|0)+'</td><td>'+(r.d|0)+'</td><td>'+(r.l|0)+'</td><td>'+(r.gf|0)+'</td><td>'+(r.ga|0)+'</td><td><b>'+(r.pts|0)+'</b></td></tr>').join('')+
    '</tbody></table></div>';
 }
 
@@ -121,18 +132,18 @@ function scorersHTML(slug){
 }
 
 function viewHome(){
-  const live = D.matches.filter(m=>m.st==='in');
-  const tod = D.matches.filter(m=>dkey(m.kick)===today && m.st!=='post');
-  const done = D.matches.filter(m=>m.st==='post');
+  const live = D.matches.filter(m=>effState(m)==='in');
+  const tod = D.matches.filter(m=>dkey(m.kick)===today && effState(m)!=='post');
+  const done = D.matches.filter(m=>effState(m)==='post');
   const nxt = D.matches.filter(m=>dkey(m.kick)>today);
   let h = '<h1>مباريات النهاردة</h1>';
-  if(live.length) h += '<h2>مباشر الآن <span class="cnt">'+live.length+'</span></h2><div class="grid g2">'+live.map(matchCard).join('')+'</div>';
-  h += matchList(tod.filter(m=>m.st!=='in'));
+  if(live.length) h += '<h2>مباشر الآن <span class="cnt" id="livecount">'+live.length+'</span></h2><div class="grid g2">'+live.map(matchCard).join('')+'</div>';
+  h += matchList(tod.filter(m=>effState(m)!=='in'));
   if(done.length) h += '<h2>نتائج <span class="cnt">'+done.length+'</span></h2><div class="grid g2">'+done.map(matchCard).join('')+'</div>';
   if(nxt.length) h += '<h2>مباريات قادمة</h2><div class="grid g2">'+nxt.map(matchCard).join('')+'</div>';
   h += '<h2>الدوريات</h2><div class="grid g3 lgrid">'+D.leagues.slice(0,18).map(l=>'<a class="card" href="#/league/'+l.slug+'"><span class="nm">'+esc(l.name)+'</span><span class="pill">›</span></a>').join('')+'</div>';
   const tl = D.tables['eng.1'] || D.tables[Object.keys(D.tables)[0]];
-  if(tl) h += '<h2>جدول '+(D.tables['eng.1']?'الدوري الإنجليزي':esc(lgName(Object.keys(D.tables)[0])))+'</h2>'+tableHTML(tl.slice(0,8));
+  if(tl) h += '<h2>جدول '+(D.tables['eng.1']?'الدوري الإنجليزي':esc(lgName(Object.keys(D.tables)[0])))+'</h2>'+tableHTML(tl.slice(0,8),'eng.1');
   h += '<div class="warn">الأرقام والتوقعات تحليلية ومش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>';
   return h;
 }
@@ -147,7 +158,7 @@ function viewLeague(slug){
   const tod = ms.filter(m=>dkey(m.kick)===today && m.st!=='post');
   const done = ms.filter(m=>m.st==='post');
   let h='<h1>'+esc(lgName(slug))+'</h1>';
-  if(rows) h += '<h2>جدول الترتيب</h2>'+tableHTML(rows);
+  if(rows) h += '<h2>جدول الترتيب</h2>'+tableHTML(rows,slug);
   else h += '<div class="empty">جدول الترتيب مش متاح للدوري ده من المصدر المجاني.</div>';
   h += '<h2>الهدافون</h2>'+scorersHTML(slug);
   if(tod.length) h += '<h2>مباريات اليوم</h2><div class="grid g2">'+tod.map(matchCard).join('')+'</div>';
@@ -170,9 +181,10 @@ function viewMatch(id){
   const m = D.matches.find(x=>x.id===id);
   if(!m) return '<div class="empty">المباراة مش موجودة في البيانات الحالية.</div>';
   const p = m.pr;
-  let h = '<div class="card"><div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span>'+(m.st==='in'?'<span class="stt live">'+esc(m.dt||'مباشر')+'</span>':'<span class="kick">'+fmt(m.kick)+'</span>')+'</div>'+
+  const ms = effState(m);
+  let h = '<div class="card"><div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span>'+(ms==='in'?'<span class="stt live">'+esc(m.dt||'مباشر')+'</span>':(ms==='post'?'<span class="stt">انتهت</span>':'<span class="kick">'+fmt(m.kick)+'</span>'))+'</div>'+
    '<div class="mrow" style="margin:16px 0"><div class="tm">'+(m.hl?'<img src="'+m.hl+'" style="width:48px;height:48px" alt="">':'')+'<span>'+esc(m.h)+'</span></div>'+
-   '<div class="mid"><div class="sc" style="font-size:26px">'+(m.st==='pre'?'VS':((m.hs??'-')+' - '+(m.as??'-')))+'</div><div class="small">'+fmt(m.kick)+' بتوقيت القاهرة</div></div>'+
+   '<div class="mid"><div class="sc" style="font-size:26px">'+(ms==='pre'?'VS':((m.hs??'-')+' - '+(m.as??'-')))+'</div><div class="small">'+(ms==='post'?'انتهت':(ms==='in'?esc(m.dt||'مباشر'):fmt(m.kick)+' بتوقيت القاهرة'))+'</div></div>'+
    '<div class="tm">'+(m.al?'<img src="'+m.al+'" style="width:48px;height:48px" alt="">':'')+'<span>'+esc(m.a)+'</span></div></div></div>';
   if(p){
     h += '<h2>التوقع</h2><div class="card"><div class="bar"><i class="b1" style="width:'+(p.hp*100).toFixed(1)+'%"></i><i class="b2" style="width:'+(p.dp*100).toFixed(1)+'%"></i><i class="b3" style="width:'+(p.ap*100).toFixed(1)+'%"></i></div>'+
@@ -203,7 +215,8 @@ function viewPredictions(){
   return '<h1>التوقعات</h1><div class="warn">توقعات تحليلية مبنية على نتائج الفريقين وإحصائياتهما، مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>'+
     '<div class="grid g2">'+list.map(m=>{
       const p=m.pr;
-      return '<a class="card" href="#/match/'+m.id+'"><div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span><span class="pill">ثقة '+p.conf+'%</span></div>'+
+      const attrs = m.id ? (' data-ev="'+m.id+'" data-lg="'+m.lg+'" data-state="'+st+'"') : '';
+  return '<a class="card" href="#/match/'+m.id+'"'+attrs+'><div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span><span class="pill">ثقة '+p.conf+'%</span></div>'+
       '<div class="mrow" style="margin-top:10px"><div class="tm">'+(m.hl?'<img src="'+m.hl+'" alt="">':'')+'<span>'+esc(m.h)+'</span></div>'+
       '<div class="mid"><div class="sc">'+p.score+'</div><div class="small">'+esc(p.pick)+'</div></div>'+
       '<div class="tm">'+(m.al?'<img src="'+m.al+'" alt="">':'')+'<span>'+esc(m.a)+'</span></div></div>'+
@@ -261,6 +274,58 @@ function bindAsk(){
   if(pre){ inp.value = pre; run(); }
 }
 
+
+const BUILT = new Date(D.built_ts || Date.now());
+function minsOld(){ return Math.round((Date.now()-BUILT.getTime())/60000); }
+function stamp(){
+  const el = document.getElementById('stamp'); if(!el) return;
+  const m = minsOld();
+  el.textContent = 'آخر تحديث للبيانات: '+D.built+(m>=60?(' · قبل '+Math.round(m/60)+' ساعة'):(m>0?(' · قبل '+m+' دقيقة'):''));
+  el.classList.toggle('old', m>45);
+}
+function setState(card, txt, live){
+  const st = card.querySelector('.stt'); if(!st) return;
+  st.textContent = txt; st.classList.toggle('live', !!live);
+}
+function applyScore(m, sc, state, detail){
+  document.querySelectorAll('.card[data-ev="'+m.id+'"]').forEach(card=>{
+    const scEl = card.querySelector('.sc');
+    if(scEl && sc[0]!=null && sc[1]!=null) scEl.textContent = sc[0]+' - '+sc[1];
+    if(state==='post') setState(card, 'انتهت', false);
+    else if(state==='in') setState(card, detail||'مباشر', true);
+    else setState(card, detail||'لم تبدأ', false);
+  });
+}
+function refreshToday(){
+  const groups = {};
+  D.matches.filter(m=>m.id).forEach(m=>{
+    const d = dkey(m.kick), k = m.lg+'|'+d;
+    (groups[k] = groups[k] || {lg:m.lg, d:d, ids:{}}).ids[m.id] = m;
+  });
+  Object.keys(groups).forEach(k=>{
+    const g = groups[k], lg = g.lg, byLg = {[lg]: g.ids};
+    fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+lg+'/scoreboard?dates='+g.d.replace(/-/g,''))
+      .then(r=>r.json()).then(d=>{
+        (d.events||[]).forEach(ev=>{
+          const m = byLg[lg][String(ev.id)]; if(!m) return;
+          const comp = (ev.competitions||[])[0]||{};
+          const stt = ((ev.status||{}).type)||{};
+          const sc = [null,null];
+          (comp.competitors||[]).forEach(c=>{ if(c.homeAway==='home') sc[0]=c.score; else sc[1]=c.score; });
+          applyScore(m, sc, stt.state||'', stt.shortDetail||stt.detail||'');
+        });
+        stamp();
+        const lc = document.getElementById('livecount');
+        if(lc) lc.textContent = document.querySelectorAll('.card[data-ev] .stt.live').length;
+      }).catch(()=>{});
+  });
+}
+function startLive(){
+  stamp();
+  refreshToday();
+  setInterval(()=>{ stamp(); refreshToday(); }, 60000);
+}
+
 function route(){
   const raw = location.hash.replace(/^#/,'') || '/';
   const h = raw.split('?')[0];
@@ -279,6 +344,7 @@ function route(){
   document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on', a.getAttribute('href')==='#'+h));
   window.scrollTo(0,0);
   if(parts[0]==='ask') bindAsk();
+  startLive();
 }
 window.addEventListener('hashchange',route);
 route();
@@ -297,7 +363,7 @@ def render(data, news=None):
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>%s</style></head><body>
 <div class="top"><div class="topin"><div class="brand">%s</div><nav class="nav">%s</nav></div></div>
-<div class="wrap"><main id="app"></main>
+<div class="wrap"><div id="stamp" class="stamp">آخر تحديث: %s</div><main id="app"></main>
 <footer>بيانات من ESPN و365Scores · بتوقيت القاهرة · التوقعات تحليلية مش ضمان<br>آخر تحديث: %s</footer><a class="askbtn" href="#/ask">اسأل المساعد</a></div>
 <script id="site-data" type="application/json">%s</script>
-<script>%s</script></body></html>""" % (SITE_NAME, CSS, SITE_NAME_HTML, navhtml, data.get("built", ""), payload, JS)
+<script>%s</script></body></html>""" % (SITE_NAME, CSS, SITE_NAME_HTML, navhtml, data.get("built", ""), data.get("built", ""), payload, JS)
