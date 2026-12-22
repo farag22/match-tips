@@ -49,6 +49,8 @@ h2 .cnt{background:#0e2c1f;color:var(--green);font-size:11px;border-radius:999px
 .adslot{margin:10px 0;min-height:0;overflow:hidden;border-radius:14px}
 
 .pill.gold{background:rgba(240,200,105,.14);border-color:rgba(240,200,105,.5);color:#f0c869;font-weight:700}
+.heroart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9;pointer-events:none}
+.hero>*{position:relative;z-index:1}
 .hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 18px 20px;margin:8px 0 16px;background:linear-gradient(150deg,#12452f 0%,#0b2b20 58%,#08201a 100%);border:1px solid rgba(240,200,105,.22);box-shadow:0 22px 44px -26px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.07)}
 .hero:after{content:"";position:absolute;top:-70px;left:-40px;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,rgba(240,200,105,.30),transparent 62%);pointer-events:none}
 .hero h1{font-size:25px;line-height:1.28;margin:0 0 8px;color:#fff;letter-spacing:-.2px}
@@ -186,7 +188,7 @@ function viewHome(){
   const done = D.matches.filter(m=>effState(m)==='post');
   const nxt = D.matches.filter(m=>dkey(m.kick)>today);
   const liveN = live.length, totalN = D.matches.length;
-  let h = '<div class="hero"><h1>مباريات النهاردة</h1><div class="sub">كل مباريات اليوم في الدوريات الكبرى والعربية، بتوقيت القاهرة، مع توقع تحليلي لكل مباراة.</div>'+
+  let h = '<div class="hero"><svg class=\"heroart\" viewBox=\"0 0 400 200\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><defs><radialGradient id=\"fl\" cx=\"50%\" cy=\"0%\" r=\"80%\"><stop offset=\"0%\" stop-color=\"#3ee08f\" stop-opacity=\".55\"/><stop offset=\"60%\" stop-color=\"#0d3a28\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"pt\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#14523a\"/><stop offset=\"100%\" stop-color=\"#08241a\"/></linearGradient></defs><rect width=\"400\" height=\"200\" fill=\"url(#fl)\"/><path d=\"M0 200 L0 120 Q200 78 400 120 L400 200 Z\" fill=\"url(#pt)\"/><g stroke=\"#8ef0bd\" stroke-opacity=\".35\" stroke-width=\"1.4\" fill=\"none\"><path d=\"M200 96 L200 200\"/><ellipse cx=\"200\" cy=\"104\" rx=\"52\" ry=\"17\"/><path d=\"M60 200 L60 150 Q200 120 340 150 L340 200\"/><rect x=\"128\" y=\"146\" width=\"144\" height=\"54\" rx=\"2\"/></g><g fill=\"#f0c869\" fill-opacity=\".9\"><circle cx=\"52\" cy=\"30\" r=\"2.2\"/><circle cx=\"120\" cy=\"18\" r=\"1.6\"/><circle cx=\"300\" cy=\"24\" r=\"2\"/><circle cx=\"360\" cy=\"44\" r=\"1.5\"/></g></svg><h1>مباريات النهاردة</h1><div class="sub">كل مباريات اليوم في الدوريات الكبرى والعربية، بتوقيت القاهرة، مع توقع تحليلي لكل مباراة.</div>'+
     '<div class="hstats"><div class="hst"><b>'+totalN+'</b><span>مباراة النهاردة</span></div><div class="hst"><b>'+liveN+'</b><span>مباشر الآن</span></div><div class="hst"><b>'+D.leagues.length+'</b><span>دوري</span></div></div>'+
     '<a class="cta" href="#/predictions">شوف توقعات النهاردة</a></div>'+adSlot('home-top');
   if(live.length) h += '<h2>مباشر الآن <span class="cnt" id="livecount">'+live.length+'</span></h2><div class="grid g2">'+live.map(matchCard).join('')+'</div>';
