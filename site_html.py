@@ -289,6 +289,21 @@ function viewTeam(slug,id){
   return h;
 }
 
+function predTable(m){
+  const p=m.pr;
+  if(!p||p.nodata) return '<div class="card"><div class="empty">البيانات مش كافية لحساب نسبة للمباراة دي. محتاجين ٥ ماتشات على الأقل لكل فريق في جدول الدوري.</div></div>';
+  const row=(k,v)=>'<tr><td class="nm">'+esc(k)+'</td><td><b>'+esc(v)+'</b></td></tr>';
+  let h='<div class="card" style="padding:0;overflow:hidden"><table><thead><tr><th>إحصائيات التوقع</th><th>القيمة</th></tr></thead><tbody>';
+  h+=row('فوز '+m.h, Math.round(p.hp*100)+'%');
+  h+=row('تعادل', Math.round(p.dp*100)+'%');
+  h+=row('فوز '+m.a, Math.round(p.ap*100)+'%');
+  h+=row('النتيجة الأكثر احتمالًا', p.score);
+  (p.inputs||[]).forEach(x=>{ h+=row(x[0],x[1]); });
+  h+='</tbody></table></div>';
+  h+='<div class="small" style="margin-top:8px">الأرقام من جدول الدوري للموسم الحالي، مع متوسط أهداف الدوري وأفضلية الأرض (×1.33 للمضيف و×1.10 للضيف)، على توزيع بواسون وتقليص ١٤٪. النسبة تقدير محسوب، مش ضمان.</div>';
+  return h;
+}
+
 function viewMatch(id){
   const m = D.matches.find(x=>x.id===id);
   if(!m) return '<div class="empty">المباراة مش موجودة في البيانات الحالية.</div>';
@@ -301,8 +316,9 @@ function viewMatch(id){
   if(p){
     h += '<h2>التوقع</h2><div class="card"><div class="bar"><i class="b1" style="width:'+(p.hp*100).toFixed(1)+'%"></i><i class="b2" style="width:'+(p.dp*100).toFixed(1)+'%"></i><i class="b3" style="width:'+(p.ap*100).toFixed(1)+'%"></i></div>'+
      '<div class="legd"><span>'+esc(m.h)+' '+Math.round(p.hp*100)+'%</span><span>تعادل '+Math.round(p.dp*100)+'%</span><span>'+esc(m.a)+' '+Math.round(p.ap*100)+'%</span></div>'+
-     '<div style="margin-top:12px"><b>'+esc(p.pick)+'</b> · النتيجة المتوقعة '+p.score+' · الثقة '+p.conf+'%</div>'+
+     '<div style="margin-top:12px"><b>'+esc(p.pick)+'</b> · النتيجة المتوقعة '+p.score+' · احتمال '+Math.round(Math.max(p.hp,p.dp,p.ap)*100)+'%</div>'+
      '<div class="small" style="margin-top:8px">'+(p.why||[]).map(w=>'· '+esc(w)).join('<br>')+'</div></div>';
+    h += '<h2>إحصائيات التوقع</h2>'+predTable(m);
     if(p.stats) h += '<h2>إحصائيات الفريقين</h2>'+statsHTML(p.stats, m.h, m.a);
     else if(p.chips) h += '<div class="chips"><div class="chip"><span class="ic">🚩</span><b>ركنيات متوقعة</b><span class="cv">'+p.chips[0]+' · '+p.chips[1]+'</span></div><div class="chip"><span class="ic">🟨</span><b>كروت صفراء</b><span class="cv">'+p.chips[2]+' · '+p.chips[3]+'</span></div></div>';
     h += '<div class="warn">التوقع تحليلي مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>';
