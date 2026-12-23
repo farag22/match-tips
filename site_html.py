@@ -394,9 +394,9 @@ function viewPredictions(){
     return '<a class="card pcard'+(big?' pbig':'')+'" href="#/match/'+m.id+'">'+
       '<div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span>'+tag+'</div>'+
       '<div class="mrow" style="margin-top:12px"><div class="tm"><span class="bwrap">'+badge(m.hbi,m.h)+'</span><span>'+esc(m.h)+'</span></div>'+
-      '<div class="mid"><div class="sc" style="font-size:'+(big?'22':'18')+'px">'+esc(p.score)+'</div></div>'+
+      '<div class="mid"><div class="sc" style="font-size:'+(big?'22':'18')+'px">'+esc(p.score)+'</div><div class="small" style="font-size:10px;color:#8fb3a2">النتيجة المتوقعة</div></div>'+
       '<div class="tm"><span class="bwrap">'+badge(m.abi,m.a)+'</span><span>'+esc(m.a)+'</span></div></div>'+
-      '<div class="pickline"><span class="picktag">التوقع: '+esc(p.pick)+'</span><span class="confpill">ثقة '+p.conf+'%</span></div>'+
+      '<div class="pickline"><span class="picktag">التوقع: '+esc(p.pick)+'</span><span class="confpill">احتمال '+Math.round(Math.max(p.hp,p.dp,p.ap)*100)+'%</span></div>'+
       '<div class="bar" style="margin-top:10px"><i class="b1" style="width:'+(p.hp*100).toFixed(1)+'%"></i><i class="b2" style="width:'+(p.dp*100).toFixed(1)+'%"></i><i class="b3" style="width:'+(p.ap*100).toFixed(1)+'%"></i></div>'+
       '<div class="legd"><span>'+esc(m.h)+' '+Math.round(p.hp*100)+'%</span><span>تعادل '+Math.round(p.dp*100)+'%</span><span>'+esc(m.a)+' '+Math.round(p.ap*100)+'%</span></div>'+
       '<div class="small" style="margin-top:4px;color:#8fb3a2">نسبة محسوبة من أرقام الموسم، مش ضمان.</div>'+
