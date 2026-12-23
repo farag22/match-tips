@@ -160,8 +160,14 @@ def build_data():
                 continue
     try:
         egy, _ = B.egypt_data(today)
+        import hashlib
         for m in egy:
-            matches.append(match_obj(m, "الدوري المصري"))
+            o = match_obj(m, "الدوري المصري")
+            if not o.get("id"):
+                # مباريات مصر بتيجي من مصدر من غير id ثابت، فبنعمل id ثابت من الفريقين والتاريخ
+                key = "%s|%s|%s" % (o.get("h"), o.get("a"), (o.get("kick") or "")[:10])
+                o["id"] = "eg-" + hashlib.md5(key.encode("utf-8")).hexdigest()[:10]
+            matches.append(o)
     except Exception:
         pass
 
