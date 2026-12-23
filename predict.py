@@ -49,7 +49,7 @@ def reasons(m, rows, pr):
     # ٤) سطر يوضح الأساس
     if pick:
         try:
-            pp = int(round(max(pr.get("hp") or 0, pr.get("dp") or 0, pr.get("ap") or 0) * 100))
+            pp = int(round(max(pr.get("hp") or 0, pr.get("dp") or 0, pr.get("ap") or 0) * 100 + 1e-9))
         except Exception:
             pp = pr.get("conf") or 0
         out.append("على الأساس ده التوقع %s، واحتماله %d%%." % (pick, pp))
