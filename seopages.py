@@ -43,9 +43,11 @@ def pages(data, news):
     # التوقعات
     prs = sorted([m for m in ms if m.get("pr")], key=lambda m: -(m["pr"].get("conf") or 0))
     body = ['<ul>']
-    body += ['<li>%s × %s — توقع %s بنتيجة %s (ثقة %s%%)</li>' % (
-        esc(m.get("h")), esc(m.get("a")), esc(m["pr"].get("pick")), esc(m["pr"].get("score")), m["pr"].get("conf"))
-        for m in prs]
+    body += ['<li>%s × %s — توقع %s بنتيجة %s (ثقة %s%%)، ونسبة الاحتمال: فوز %s %s%% / تعادل %s%% / فوز %s %s%%</li>' % (
+        esc(m.get("h")), esc(m.get("a")), esc(m["pr"].get("pick")), esc(m["pr"].get("score")), m["pr"].get("conf"),
+        esc(m.get("h")), round((m["pr"].get("hp") or 0) * 100), round((m["pr"].get("dp") or 0) * 100),
+        esc(m.get("a")), round((m["pr"].get("ap") or 0) * 100))
+        for m in prs if not m["pr"].get("nodata")]
     body.append("</ul><p>التوقعات تحليلية مبنية على نتائج الفريقين وإحصاءاتهما، مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</p>")
     out.append(("/predictions/", "/predictions", {
         "title": "توقعات مباريات اليوم · نتيجة متوقعة وثقة لكل مباراة | كورقليف",
