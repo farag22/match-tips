@@ -130,9 +130,18 @@ def pages(data, news):
         title = "%s × %s: %s" % (h, a, ("النتيجة %s" % score) if score else (("توقع %s" % pr.get("pick")) if pr else "موعد المباراة"))
         body = ["<h2>%s × %s</h2>" % (esc(h), esc(a))]
         body.append("<p>%s · %s%s</p>" % (esc(m.get("lgn")), _fmt(m.get("kick")), (" · انتهت " + score) if score else ""))
-        if pr:
-            body.append("<h3>التوقع</h3><ul><li>%s</li><li>النتيجة المتوقعة: %s</li><li>الثقة: %s%%</li></ul>" % (
-                esc(pr.get("pick")), esc(pr.get("score")), pr.get("conf")))
+        if pr and not pr.get("nodata"):
+            prob = int(round(max(pr.get("hp") or 0, pr.get("dp") or 0, pr.get("ap") or 0) * 100 + 1e-9))
+            body.append("<h3>التوقع</h3><ul><li>%s</li><li>النتيجة المتوقعة: %s</li><li>الاحتمال: %s%%</li></ul>" % (
+                esc(pr.get("pick")), esc(pr.get("score")), prob))
+            trow = [("فوز " + str(h), "%d%%" % round((pr.get("hp") or 0) * 100)),
+                    ("تعادل", "%d%%" % round((pr.get("dp") or 0) * 100)),
+                    ("فوز " + str(a), "%d%%" % round((pr.get("ap") or 0) * 100)),
+                    ("النتيجة الأكثر احتمالًا", str(pr.get("score")))]
+            trow += [(str(x[0]), str(x[1])) for x in (pr.get("inputs") or [])]
+            body.append("<h3>إحصائيات التوقع</h3><table><thead><tr><th>البند</th><th>القيمة</th></tr></thead><tbody>%s</tbody></table>"
+                        % "".join("<tr><td>%s</td><td>%s</td></tr>" % (esc(k), esc(v)) for k, v in trow))
+            body.append("<p>النسبة محسوبة من أرقام الموسم وأفضلية الأرض على توزيع بواسون، وهي تقدير محسوب مش ضمان.</p>")
             for w in (pr.get("why") or [])[:3]:
                 body.append("<p>%s</p>" % esc(w))
             body.append("<p>التوقعات تحليلية مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</p>")
