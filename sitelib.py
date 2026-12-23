@@ -95,6 +95,40 @@ def attach_extras(matches):
         r = _u.Request(u, headers={"User-Agent": "Mozilla/5.0"})
         return _j.load(_u.urlopen(r, timeout=8))
 
+    FORM = {}
+
+    def team_form(lg, tid):
+        key = "%s:%s" % (lg, tid)
+        if key in FORM:
+            return FORM[key]
+        out = []
+        try:
+            d = get("https://site.api.espn.com/apis/site/v2/sports/soccer/%s/teams/%s/schedule" % (lg, tid))
+            for e in (d.get("events") or []):
+                comp = (e.get("competitions") or [{}])[0]
+                cs = comp.get("competitors") or []
+                me = next((c for c in cs if str(((c.get("team") or {}).get("id"))) == str(tid)), None)
+                op = next((c for c in cs if c is not me), None)
+                if not me or not op:
+                    continue
+                hs, as_ = me.get("score"), op.get("score")
+                try:
+                    hs, as_ = float(hs.get("value") if isinstance(hs, dict) else hs), float(as_.get("value") if isinstance(as_, dict) else as_)
+                except Exception:
+                    continue
+                out.append((e.get("date") or "", "W" if hs > as_ else ("D" if hs == as_ else "L")))
+            out.sort(reverse=True)
+            out = [x[1] for x in out[:5]]
+        except Exception:
+            out = []
+        FORM[key] = out
+        return out
+
+    STAT_ROWS = [("possessionPct", "الاستحواذ", "%"), ("totalShots", "التسديدات", ""),
+                 ("shotsOnTarget", "على المرمى", ""), ("wonCorners", "ركنيات", ""),
+                 ("yellowCards", "بطاقات صفراء", ""), ("foulsCommitted", "أخطاء", ""),
+                 ("offsides", "تسلل", ""), ("saves", "تصديات", ""), ("passPct", "دقة التمرير", "%")]
+
     for m in matches:
         lg, eid = m.get("lg"), m.get("id")
         if not lg or not eid:
@@ -104,6 +138,38 @@ def attach_extras(matches):
         except Exception:
             continue
         ex = {}
+        # إحصائيات الماتش الحقيقية (بعد صافرة البداية أو بعد النهاية) من ESPN
+        if m.get("st") in ("in", "post"):
+            try:
+                bt = (s.get("boxscore") or {}).get("teams") or []
+                vals = {}
+                for t in bt:
+                    tid = str(((t.get("team") or {}).get("id")))
+                    vals[tid] = {x.get("name"): x.get("displayValue") for x in (t.get("statistics") or [])}
+                hv = vals.get(str(m.get("hid"))) or {}
+                av = vals.get(str(m.get("aid"))) or {}
+                rows = []
+                for key, label, unit in STAT_ROWS:
+                    a, b = hv.get(key), av.get(key)
+                    if a is None or b is None:
+                        continue
+                    try:
+                        fa, fb = float(a), float(b)
+                    except Exception:
+                        continue
+                    rows.append([label, fa, fb, unit])
+                if rows:
+                    ex["ms"] = rows
+            except Exception:
+                pass
+        # فورمة آخر ٥ لكل فريق
+        try:
+            fh = team_form(lg, m.get("hid"))
+            fa = team_form(lg, m.get("aid"))
+            if fh or fa:
+                ex["fh"], ex["fa"] = fh, fa
+        except Exception:
+            pass
         ss = [x for x in (s.get("seasonseries") or []) if x.get("events")]
         if ss:
             rows = []
@@ -159,10 +225,17 @@ def build_data():
             except Exception:
                 continue
     try:
-        egy, _ = B.egypt_data(today)
+        egy, est = B.egypt_data(today)
         import hashlib
         for m in egy:
             o = match_obj(m, "الدوري المصري")
+            try:
+                fh = ((est.get(str(m["home"]["id"])) or {}).get("form") or "")
+                fa = ((est.get(str(m["away"]["id"])) or {}).get("form") or "")
+                if fh or fa:
+                    o["ex"] = {"fh": list(fh[-5:]), "fa": list(fa[-5:])}
+            except Exception:
+                pass
             if not o.get("id"):
                 # مباريات مصر بتيجي من مصدر من غير id ثابت، فبنعمل id ثابت من الفريقين والتاريخ
                 key = "%s|%s|%s" % (o.get("h"), o.get("a"), (o.get("kick") or "")[:10])
@@ -249,6 +322,12 @@ def build_data():
         m["pr"] = {"hp": round(pr["h"], 3), "dp": round(pr["d"], 3), "ap": round(pr["a"], 3),
                    "pick": pick, "score": "%d-%d" % pr["score"], "conf": round(pr["conf"]*100),
                    "nodata": False,
+                   "lh": round(pr["lh"], 2), "la": round(pr["la"], 2),
+                   "gh": round((hr["gf"] or 0)/float(hr["gp"]), 2), "gah": round((hr["ga"] or 0)/float(hr["gp"]), 2),
+                   "ga": round((ar_["gf"] or 0)/float(ar_["gp"]), 2), "gaa": round((ar_["ga"] or 0)/float(ar_["gp"]), 2),
+                   "pos_h": next((i+1 for i, r in enumerate(rows) if r is hr), None),
+                   "pos_a": next((i+1 for i, r in enumerate(rows) if r is ar_), None),
+                   "pts_h": hr.get("pts"), "pts_a": ar_.get("pts"),
                    "inputs": [
                        ["%s: أهداف مسجلة في الماتش" % m["h"], "%.2f" % ((hr["gf"] or 0)/float(hr["gp"]))],
                        ["%s: أهداف مستقبلة في الماتش" % m["h"], "%.2f" % ((hr["ga"] or 0)/float(hr["gp"]))],
