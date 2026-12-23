@@ -157,6 +157,8 @@ def attach_extras(matches):
                         fa, fb = float(a), float(b)
                     except Exception:
                         continue
+                    if unit == "%" and fa <= 1 and fb <= 1:
+                        fa, fb = fa * 100, fb * 100
                     rows.append([label, fa, fb, unit])
                 if rows:
                     ex["ms"] = rows
