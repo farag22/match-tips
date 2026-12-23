@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tips.zmenu.us.ci/sitemap.xml
