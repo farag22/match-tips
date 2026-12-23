@@ -383,6 +383,14 @@ function viewPredictions(){
   const pickCard = (m, big) => {
     const p = m.pr, st = effState(m);
     const tag = st==='post' ? '<span class="stt">انتهت</span>' : (st==='in' ? '<span class="stt live">مباشر</span>' : '<span class="kick">'+fmt(m.kick)+'</span>');
+    if(p.nodata) return '<a class="card pcard" href="#/match/'+m.id+'">'+
+      '<div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span>'+tag+'</div>'+
+      '<div class="mrow" style="margin-top:12px"><div class="tm"><span class="bwrap">'+badge(m.hbi,m.h)+'</span><span>'+esc(m.h)+'</span></div>'+
+      '<div class="mid"><div class="sc" style="font-size:15px;color:#9dbdaf">VS</div></div>'+
+      '<div class="tm"><span class="bwrap">'+badge(m.abi,m.a)+'</span><span>'+esc(m.a)+'</span></div></div>'+
+      '<div class="pickline"><span class="picktag">البيانات مش كافية</span></div>'+
+      '<div class="why"><div>· محتاجين ٥ ماتشات على الأقل لكل فريق في جدول الدوري عشان نحسب نسبة، ومش بنحط رقم من غير أساس.</div></div>'+
+      '</a>';
     return '<a class="card pcard'+(big?' pbig':'')+'" href="#/match/'+m.id+'">'+
       '<div class="mrow"><span class="lg2">'+esc(m.lgn)+'</span>'+tag+'</div>'+
       '<div class="mrow" style="margin-top:12px"><div class="tm"><span class="bwrap">'+badge(m.hbi,m.h)+'</span><span>'+esc(m.h)+'</span></div>'+
@@ -391,6 +399,7 @@ function viewPredictions(){
       '<div class="pickline"><span class="picktag">التوقع: '+esc(p.pick)+'</span><span class="confpill">ثقة '+p.conf+'%</span></div>'+
       '<div class="bar" style="margin-top:10px"><i class="b1" style="width:'+(p.hp*100).toFixed(1)+'%"></i><i class="b2" style="width:'+(p.dp*100).toFixed(1)+'%"></i><i class="b3" style="width:'+(p.ap*100).toFixed(1)+'%"></i></div>'+
       '<div class="legd"><span>'+esc(m.h)+' '+Math.round(p.hp*100)+'%</span><span>تعادل '+Math.round(p.dp*100)+'%</span><span>'+esc(m.a)+' '+Math.round(p.ap*100)+'%</span></div>'+
+      '<div class="small" style="margin-top:4px;color:#8fb3a2">نسبة محسوبة من أرقام الموسم، مش ضمان.</div>'+
       ((p.why&&p.why.length)?'<div class="why">'+p.why.slice(0,big?3:2).map(w=>'<div>· '+esc(w)+'</div>').join('')+'</div>':'')+
       '</a>';
   };
@@ -398,6 +407,7 @@ function viewPredictions(){
     ? '<div class="reccard"><div class="recnum">'+R.rate+'%</div><div class="reclab">نسبة إصابة التوقعات</div>'+
       '<div class="recmeta">'+R.hits+' صح من '+R.total+' مباراة خلصت'+(R.pending?' · '+R.pending+' توقع لسه معلّق':'')+'</div>'+
       (R.unlogged?'<div class="recmeta">'+R.unlogged+' ماتش خلص قبل ما التسجيل يبدأ ومش محسوب في النسبة.</div>':'')+
+      (R.brier!=null?'<div class="recmeta">متوسط خطأ النسبة (Brier): '+R.brier+' — أقل يعني أدق، والصفر يعني توقعات مطابقة تمامًا.</div>':'')+
       '<div class="recchips">'+R.last.map(x=>'<span class="rchip '+(x.hit?'hit':'miss')+'">'+(x.hit?'\u2713':'\u2717')+'</span>').join('')+'</div></div>'
     : '<div class="reccard"><div class="recnum">\u2014</div><div class="reclab">السجل لسه بيبدأ</div>'+
       '<div class="recmeta">من أول ما الماتشات تخلص، كل توقع بيتسجل بنتيجته: صح أو غلط. مفيش نتيجة بنحطها من عندنا.</div>'+
@@ -408,6 +418,7 @@ function viewPredictions(){
     '<div class="hst"><b>'+(R.rate!=null?R.rate+'%':'\u2014')+'</b><span>نسبة الإصابة</span></div>'+
     '<div class="hst"><b>'+(R.total||0)+'</b><span>مباراة مسجّلة</span></div></div></div>';
   out += '<div class="warn">التوقعات تحليلية مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>';
+  out += '<div class="card"><div class="ttl">إزاي بنحسب النسبة؟</div><div class="small" style="line-height:1.9">النسبة محسوبة من أرقام الموسم: أهداف كل فريق مسجلة ومستقبلة لكل مباراة، ومتوسط أهداف الدوري، وأفضلية الأرض (×1.33 للمضيف و×1.10 للضيف)، على توزيع بواسون، وبعدها تقليص ١٤٪ ناحية النسب العامة عشان نمنع المبالغة. المجموع دايمًا ١٠٠٪. النسبة تقدير محسوب، مش ضمان، ومفيش رقم من غير بيانات.</div></div>';
   out += rec;
   out += '<h2>أعلى ثقة</h2><div class="grid g1">'+top.map(m=>pickCard(m,true)).join('')+'</div>';
   out += adSlot('predictions-mid');
