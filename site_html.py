@@ -289,18 +289,41 @@ function viewTeam(slug,id){
   return h;
 }
 
+function formBadges(f){
+  if(!f||!f.length) return '—';
+  return f.map(x=>'<span style="display:inline-block;width:17px;height:17px;line-height:17px;text-align:center;border-radius:5px;font-size:10px;margin-inline-start:2px;background:'+(x==='W'?'#14523a;color:#8ef0bd':(x==='D'?'#2b2f2a;color:#cfd6d2':'#4a1f24;color:#f0a3ad'))+'">'+(x==='W'?'ف':(x==='D'?'ت':'خ'))+'</span>').join('');
+}
+function cmpCard(m, title, rows, note){
+  const head = '<div class="mrow" style="justify-content:space-between;margin-bottom:8px"><div class="tm" style="font-size:12px">'+badge(m.hbi,m.h)+'<span>'+esc(m.h)+'</span></div>'+
+    '<div class="small" style="align-self:center">'+esc(title)+'</div>'+
+    '<div class="tm" style="font-size:12px">'+badge(m.abi,m.a)+'<span>'+esc(m.a)+'</span></div></div>';
+  return '<div class="card" style="padding:12px">'+head+statsHTML(rows,m.h,m.a)+'</div>'+(note?'<div class="small" style="margin-top:8px">'+note+'</div>':'');
+}
 function predTable(m){
   const p=m.pr;
   if(!p||p.nodata) return '<div class="card"><div class="empty">البيانات مش كافية لحساب نسبة للمباراة دي. محتاجين ٥ ماتشات على الأقل لكل فريق في جدول الدوري.</div></div>';
-  const row=(k,v)=>'<tr><td class="nm">'+esc(k)+'</td><td><b>'+esc(v)+'</b></td></tr>';
-  let h='<div class="card" style="padding:0;overflow:hidden"><table><thead><tr><th>إحصائيات التوقع</th><th>القيمة</th></tr></thead><tbody>';
-  h+=row('فوز '+m.h, Math.round(p.hp*100)+'%');
-  h+=row('تعادل', Math.round(p.dp*100)+'%');
-  h+=row('فوز '+m.a, Math.round(p.ap*100)+'%');
-  h+=row('النتيجة الأكثر احتمالًا', p.score);
-  (p.inputs||[]).forEach(x=>{ h+=row(x[0],x[1]); });
-  h+='</tbody></table></div>';
-  h+='<div class="small" style="margin-top:8px">الأرقام من جدول الدوري للموسم الحالي، مع متوسط أهداف الدوري وأفضلية الأرض (المضيف ×١.٣٣ والضيف ×١.١٠)، على توزيع بواسون وتقليص ١٤٪. النسبة تقدير محسوب، مش ضمان.</div>';
+  const rows=[];
+  const push=(label,hv,av)=>{ const a=parseFloat(hv), b=parseFloat(av); let w=50; if(isFinite(a)&&isFinite(b)&&(a+b)>0) w=a/(a+b)*100; rows.push([String(hv),String(av),Math.round(w*10)/10,label]); };
+  push('أهداف متوقعة (تقدير)', p.lh!=null?p.lh.toFixed(2):'—', p.la!=null?p.la.toFixed(2):'—');
+  push('أهداف مسجلة في الماتش', p.gh!=null?p.gh.toFixed(2):'—', p.ga!=null?p.ga.toFixed(2):'—');
+  push('أهداف مستقبلة في الماتش', p.gah!=null?p.gah.toFixed(2):'—', p.gaa!=null?p.gaa.toFixed(2):'—');
+  const fh=(m.ex&&m.ex.fh)||[], fa=(m.ex&&m.ex.fa)||[];
+  if(fh.length||fa.length) rows.push([formBadges(fh),formBadges(fa),50,'فورمة آخر ٥']);
+  const h2h=(m.ex&&m.ex.h2h)||[];
+  if(h2h.length){
+    const hw=h2h.filter(r=>r[2]!=null&&r[3]!=null&&+r[2]>+r[3]).length;
+    const aw=h2h.filter(r=>r[2]!=null&&r[3]!=null&&+r[3]>+r[2]).length;
+    push('فوز في آخر '+h2h.length+' مواجهة', hw, aw);
+  }
+  if(p.pos_h&&p.pos_a) push('المركز في الجدول', p.pos_h, p.pos_a);
+  if(p.pts_h!=null&&p.pts_a!=null) push('النقاط', p.pts_h, p.pts_a);
+  let h = '<h2>إحصائيات التوقع</h2>'+cmpCard(m,'قبل الماتش',rows,'كل الأرقام دي من جدول الدوري للموسم الحالي ومن سجل المواجهات، وأفضلية الأرض (المضيف ×١.٣٣ والضيف ×١.١٠) داخلة في الأهداف المتوقعة. النسبة تقدير محسوب، مش ضمان.');
+  if(m.ex&&m.ex.ms&&m.ex.ms.length){
+    const mr=m.ex.ms.map(r=>{ const a=r[1], b=r[2]; const tot=a+b; const w=tot>0? a/tot*100 : 50;
+      const f=x=>r[3]==='%'? (Math.round(x*10)/10)+'%' : String(Math.round(x*10)/10).replace(/\.0$/,'');
+      return [f(a),f(b),Math.round(w*10)/10,r[0]]; });
+    h += '<h2>إحصائيات الماتش</h2>'+cmpCard(m,'من المصدر',mr,'أرقام الماتش نفسه من ESPN (المصدر المجاني)، مش تقديرات.');
+  }
   return h;
 }
 
@@ -319,8 +342,7 @@ function viewMatch(id){
      '<div style="margin-top:12px"><b>'+esc(p.pick)+'</b> · النتيجة المتوقعة '+p.score+' · احتمال '+Math.round(Math.max(p.hp,p.dp,p.ap)*100)+'%</div>'+
      '<div class="small" style="margin-top:8px">'+(p.why||[]).map(w=>'· '+esc(w)).join('<br>')+'</div></div>';
     h += '<h2>إحصائيات التوقع</h2>'+predTable(m);
-    if(p.stats) h += '<h2>إحصائيات الفريقين</h2>'+statsHTML(p.stats, m.h, m.a);
-    else if(p.chips) h += '<div class="chips"><div class="chip"><span class="ic">🚩</span><b>ركنيات متوقعة</b><span class="cv">'+p.chips[0]+' · '+p.chips[1]+'</span></div><div class="chip"><span class="ic">🟨</span><b>كروت صفراء</b><span class="cv">'+p.chips[2]+' · '+p.chips[3]+'</span></div></div>';
+    if(p.stats) h += '<h2>متوسط آخر ٥ مباريات</h2>'+statsHTML(p.stats, m.h, m.a);
     h += '<div class="warn">التوقع تحليلي مش ضمان، ومفيش أي نصيحة مالية أو مراهنات.</div>';
   }
   if(m.ex) h += exHTML(m.ex);
