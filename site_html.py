@@ -297,7 +297,7 @@ function cmpCard(m, title, rows, note){
   const head = '<div class="mrow" style="justify-content:space-between;margin-bottom:8px"><div class="tm" style="font-size:12px">'+badge(m.hbi,m.h)+'<span>'+esc(m.h)+'</span></div>'+
     '<div class="small" style="align-self:center">'+esc(title)+'</div>'+
     '<div class="tm" style="font-size:12px">'+badge(m.abi,m.a)+'<span>'+esc(m.a)+'</span></div></div>';
-  return '<div class="card" style="padding:12px">'+head+statsHTML(rows,m.h,m.a)+'</div>'+(note?'<div class="small" style="margin-top:8px">'+note+'</div>':'');
+  return '<div class="card" style="padding:12px">'+head+statsHTML(rows,m.h,m.a,true)+'</div>'+(note?'<div class="small" style="margin-top:8px">'+note+'</div>':'');
 }
 function predTable(m){
   const p=m.pr;
@@ -402,8 +402,8 @@ function matchExtra(){
    }).catch(()=>{ box.innerHTML=''; });
 }
 
-function statsHTML(rows,h,a){
-  return '<div class="card"><div class="legd" style="margin-bottom:6px"><span>'+esc(h)+'</span><span>متوسط آخر ٥ مباريات</span><span>'+esc(a)+'</span></div>'+
+function statsHTML(rows,h,a,noHead){
+  return '<div class="card"'+(noHead?' style="padding:0;background:none;border:0"':'')+'>'+(noHead?'':'<div class="legd" style="margin-bottom:6px"><span>'+esc(h)+'</span><span>متوسط آخر ٥ مباريات</span><span>'+esc(a)+'</span></div>')+
    rows.map(r=>'<div class="srow"><div class="sv">'+r[0]+'</div><div class="strack"><i class="sh" style="width:'+r[2]+'%"></i><i class="sa" style="width:'+(100-r[2])+'%"></i></div><div class="sv">'+r[1]+'</div><div class="slab">'+esc(r[3])+'</div></div>').join('')+'</div>';
 }
 
