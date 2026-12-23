@@ -200,15 +200,32 @@ def build_data():
         except Exception:
             pass
 
+    # جدول مصر لازم يكون جاهز قبل حساب النسب، ومفاتيح الفريقين مختلفة بين المصدرين فبنطابق بالاسم
+    try:
+        eg = egypt_table()
+        if eg:
+            tables["egy"] = eg
+    except Exception:
+        pass
+
+    def _norm(s):
+        s = (s or "").replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ى", "ي").replace("ة", "ه")
+        return "".join(ch for ch in s if ch.isalnum() or ch.isspace()).strip()
+
     # predictions per match
     for m in matches:
         rows = tables.get(m["lg"]) or []
-        def row(tid):
+        def row(tid, nm):
             for r in rows:
                 if r["id"] == tid:
                     return r
+            nn = _norm(nm)
+            if nn:
+                loose = [r for r in rows if _norm(r.get("n")) and (nn in _norm(r.get("n")) or _norm(r.get("n")) in nn)]
+                if len(loose) == 1:
+                    return loose[0]
             return None
-        hr, ar_ = row(m["hid"]), row(m["aid"])
+        hr, ar_ = row(m["hid"], m.get("h")), row(m["aid"], m.get("a"))
         hst = {"gp": hr["gp"], "gf": hr["gf"], "ga": hr["ga"], "pts": hr["pts"]} if hr and hr.get("gp") else None
         ast = {"gp": ar_["gp"], "gf": ar_["gf"], "ga": ar_["ga"], "pts": ar_["pts"]} if ar_ and ar_.get("gp") else None
         avg = 1.35
@@ -216,11 +233,24 @@ def build_data():
             g = [r["gf"]/r["gp"] for r in rows if r.get("gp") and r.get("gf") is not None and r["gp"] >= 5]
             if g:
                 avg = sum(g)/len(g)
+        if not (hst and ast and (hst.get("gp") or 0) >= 5 and (ast.get("gp") or 0) >= 5):
+            m["pr"] = {"nodata": True,
+                       "why": ["البيانات مش كافية: محتاجين ٥ ماتشات على الأقل لكل فريق في جدول الدوري عشان نحسب نسبة."]}
+            continue
         pr = B.predict(hst, ast, None, None, avg)
         pick_name = m["h"] if pr["pick"] == "home" else (m["a"] if pr["pick"] == "away" else "تعادل")
         pick = ("فوز " + pick_name) if pr["pick"] != "draw" else "التعادل"
         m["pr"] = {"hp": round(pr["h"], 3), "dp": round(pr["d"], 3), "ap": round(pr["a"], 3),
                    "pick": pick, "score": "%d-%d" % pr["score"], "conf": round(pr["conf"]*100),
+                   "nodata": False,
+                   "inputs": [
+                       ["%s: أهداف مسجلة في الماتش" % m["h"], "%.2f" % ((hr["gf"] or 0)/float(hr["gp"]))],
+                       ["%s: أهداف مستقبلة في الماتش" % m["h"], "%.2f" % ((hr["ga"] or 0)/float(hr["gp"]))],
+                       ["%s: أهداف مسجلة في الماتش" % m["a"], "%.2f" % ((ar_["gf"] or 0)/float(ar_["gp"]))],
+                       ["%s: أهداف مستقبلة في الماتش" % m["a"], "%.2f" % ((ar_["ga"] or 0)/float(ar_["gp"]))],
+                       ["متوسط أهداف الدوري", "%.2f" % avg],
+                       ["أفضلية الأرض", "×1.33 للمضيف و×1.10 للضيف"],
+                   ],
                    "why": [], "chips": None, "stats": None}
         th = B.TEAM_STATS.get("%s:%s" % (m["lg"], m["hid"])) or {}
         ta = B.TEAM_STATS.get("%s:%s" % (m["lg"], m["aid"])) or {}
@@ -245,10 +275,6 @@ def build_data():
                 out.append([f(hv), f(av), round(hw, 1), label])
             if out:
                 m["pr"]["stats"] = out
-
-    eg = egypt_table()
-    if eg:
-        tables["egy"] = eg
 
     for m in matches:
         m["hbi"] = BI.get("%s:%s" % (m["lg"], m["hid"]), -1)
