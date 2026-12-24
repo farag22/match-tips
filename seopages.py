@@ -144,7 +144,7 @@ def pages(data, news):
         out.append(("/league/%s/" % slug, "/league/" + slug, {
             "title": "جدول ترتيب %s والهدافين ومباريات اليوم | كورقليف" % name,
             "desc": "جدول ترتيب %s محدث، قائمة الهدافين، ومباريات اليوم ونتائجها بالعربي." % name,
-            "path": "/league/%s/" % slug, "h1": "دوري %s" % name, "body": "".join(body)}))
+            "path": "/league/%s/" % slug, "h1": (name if name.startswith("الدوري") or name.startswith("كأس") or name.startswith("دوري") else "دوري " + name), "body": "".join(body)}))
     # صفحة لكل مباراة النهاردة
     for m in ms:
         mid = m.get("id")
