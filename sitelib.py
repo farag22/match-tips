@@ -226,6 +226,22 @@ def build_data():
                     matches.append(match_obj(m, lname.get(slug, slug)))
             except Exception:
                 continue
+    seen_ids = set()
+    try:
+        # مباريات مصر إمبارح كمان، عشان نتايجها تتسجل في سجل التوقعات بعد ما اليوم يخلص
+        import hashlib as _hl
+        yday = today - datetime.timedelta(days=1)
+        egy_prev, _ = B.egypt_data(yday)
+        for m in egy_prev:
+            o = match_obj(m, "الدوري المصري")
+            key = "%s|%s|%s" % (o.get("h"), o.get("a"), (o.get("kick") or "")[:10])
+            if not o.get("id"):
+                o["id"] = "eg-" + _hl.md5(key.encode("utf-8")).hexdigest()[:10]
+            if o["id"] not in seen_ids:
+                seen_ids.add(o["id"])
+                matches.append(o)
+    except Exception:
+        pass
     try:
         egy, est = B.egypt_data(today)
         import hashlib
@@ -242,6 +258,9 @@ def build_data():
                 # مباريات مصر بتيجي من مصدر من غير id ثابت، فبنعمل id ثابت من الفريقين والتاريخ
                 key = "%s|%s|%s" % (o.get("h"), o.get("a"), (o.get("kick") or "")[:10])
                 o["id"] = "eg-" + hashlib.md5(key.encode("utf-8")).hexdigest()[:10]
+            if o["id"] in seen_ids:
+                continue
+            seen_ids.add(o["id"])
             matches.append(o)
     except Exception:
         pass
