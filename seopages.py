@@ -44,10 +44,19 @@ def pages(data, news):
     # الرئيسية
     today = data.get("today") or ""
     tod = [m for m in ms if (m.get("kick") or "")[:10] == today]
-    prev = [m for m in ms if (m.get("kick") or "")[:10] != today]
-    body = ["<h2>مباريات اليوم</h2><ul>"]
-    body += [match_line(m) for m in tod]
-    body.append("</ul>")
+    prev = sorted([m for m in ms if (m.get("kick") or "")[:10] < today], key=lambda m: m.get("kick") or "", reverse=True)
+    nxt = sorted([m for m in ms if (m.get("kick") or "")[:10] > today], key=lambda m: m.get("kick") or "")
+    body = ["<h2>مباريات اليوم</h2>"]
+    if tod:
+        body.append("<ul>")
+        body += [match_line(m) for m in tod]
+        body.append("</ul>")
+    else:
+        body.append("<p>مفيش مباريات النهاردة في الدوريات المتابَعة. أقرب المباريات تحت.</p>")
+    if nxt:
+        body.append("<h2>مباريات قادمة</h2><ul>")
+        body += [match_line(m) for m in nxt]
+        body.append("</ul>")
     if prev:
         body.append('<h2>نتائج سابقة</h2><ul>')
         body += [match_line(m) for m in prev]
@@ -131,11 +140,17 @@ def pages(data, news):
             body += ["<li>%s — %s هدف</li>" % (esc(x.get("n")), x.get("g")) for x in sc[:10]]
             body.append("</ul>")
         lg_ms = [m for m in ms if m.get("lg") == slug]
-        ltod = [m for m in lg_ms if (m.get("kick") or "")[:10] == (data.get("today") or "")]
-        lprev = [m for m in lg_ms if (m.get("kick") or "")[:10] != (data.get("today") or "")]
+        _t = data.get("today") or ""
+        ltod = [m for m in lg_ms if (m.get("kick") or "")[:10] == _t]
+        lprev = sorted([m for m in lg_ms if (m.get("kick") or "")[:10] < _t], key=lambda m: m.get("kick") or "", reverse=True)
+        lnxt = sorted([m for m in lg_ms if (m.get("kick") or "")[:10] > _t], key=lambda m: m.get("kick") or "")
         if ltod:
             body.append("<h2>مباريات اليوم في %s</h2><ul>" % esc(name))
             body += [match_line(m) for m in ltod]
+            body.append("</ul>")
+        if lnxt:
+            body.append("<h2>مباريات قادمة في %s</h2><ul>" % esc(name))
+            body += [match_line(m) for m in lnxt]
             body.append("</ul>")
         if lprev:
             body.append("<h2>نتائج سابقة في %s</h2><ul>" % esc(name))
