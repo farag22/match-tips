@@ -398,6 +398,20 @@ def build_data():
             if m.get("pr"):
                 m["pr"]["why"] = P.reasons(m, tables.get(m.get("lg")) or [], m["pr"])
         record = P.update_log({"matches": matches})
+        # الماتشات اللي خلصت ومسجلة في السجل: نعرض نفس التوقع اللي اتنشر قبل صافرة البداية
+        try:
+            hist = P.load_log().get("history") or {}
+            for m in matches:
+                e = hist.get(str(m.get("id")))
+                if not e or not m.get("pr") or m["pr"].get("nodata"):
+                    continue
+                if e.get("pick"):
+                    m["pr"]["pick"] = e["pick"]
+                if e.get("hp") is not None and e.get("dp") is not None and e.get("ap") is not None:
+                    m["pr"]["hp"], m["pr"]["dp"], m["pr"]["ap"] = e["hp"], e["dp"], e["ap"]
+                m["pr"]["logged"] = True
+        except Exception as e2:
+            print("logged picks skipped:", e2)
     except Exception as e:
         print("reasons/record skipped:", e)
 
