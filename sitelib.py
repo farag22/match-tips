@@ -398,6 +398,9 @@ def build_data():
             if m.get("pr"):
                 m["pr"]["why"] = P.reasons(m, tables.get(m.get("lg")) or [], m["pr"])
         record = P.update_log({"matches": matches})
+        for e in (record.get("last") or []):
+            e["h"] = B.ar(e.get("h") or "")
+            e["a"] = B.ar(e.get("a") or "")
         # الماتشات اللي خلصت ومسجلة في السجل: نعرض نفس التوقع اللي اتنشر قبل صافرة البداية
         try:
             hist = P.load_log().get("history") or {}
