@@ -127,7 +127,6 @@ tr.zone2 td{background:rgba(240,200,105,.05)}
 .chip b{display:block;color:var(--mut);font-weight:600;font-size:10px;margin:3px 0}
 .chip .cv{font-weight:900;direction:ltr;font-size:12.5px}
 footer{border-top:1px solid var(--line);margin-top:26px;padding:18px 0;font-size:11px;color:var(--mut);text-align:center}
-footer .flinks a{color:inherit;text-decoration:none;border-bottom:1px dotted currentColor;margin:0 2px}
 .empty{color:var(--mut);font-size:12.5px;padding:16px;text-align:center}
 @media(max-width:520px){h1{font-size:19px}.brand{font-size:15px}.tm{min-width:64px;font-size:11px}}
 
@@ -376,7 +375,7 @@ function matchExtra(){
   const box=document.getElementById('matchextra'); if(!box) return;
   const id=box.getAttribute('data-id'), lg=box.getAttribute('data-lg');
   if(!id||!lg){ box.innerHTML=''; return; }
-  fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+lg+'/summary?event='+id)
+  fetch('https://site.web.api.espn.com/apis/site/v2/sports/soccer/'+lg+'/summary?event='+id)
    .then(r=>r.json()).then(d=>{
      let out='';
      const ss=(d.seasonseries||[]).filter(x=>x&&x.events&&x.events.length)[0];
@@ -589,7 +588,7 @@ function fetchLive(){
   const keys = Object.keys(lgs);
   let done = 0;
   keys.forEach(lg=>{
-    fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+lg+'/scoreboard?dates='+today.replace(/-/g,''))
+    fetch('https://site.web.api.espn.com/apis/site/v2/sports/soccer/'+lg+'/scoreboard?dates='+today.replace(/-/g,''))
       .then(r=>r.json())
       .then(d=>{ (d.events||[]).forEach(ev=>mergeOne(ev, lg)); })
       .catch(()=>{})
@@ -610,7 +609,7 @@ function squadExtra(){
   const box=document.getElementById('squad'); if(!box) return;
   const slug=box.getAttribute('data-slug'), id=box.getAttribute('data-id');
   if(!slug||!id) return;
-  fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+slug+'/teams/'+id+'/roster')
+  fetch('https://site.web.api.espn.com/apis/site/v2/sports/soccer/'+slug+'/teams/'+id+'/roster')
    .then(r=>r.json()).then(d=>{
      const ath=(d.athletes||[]).filter(a=>a&&(a.displayName||a.fullName));
      if(!ath.length){ box.innerHTML=''; return; }
@@ -632,7 +631,7 @@ function teamExtra(){
   const box = document.getElementById('teamextra'); if(!box) return;
   const slug = box.getAttribute('data-slug'), id = box.getAttribute('data-id');
   if(!slug||!id){ box.innerHTML=''; return; }
-  fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+slug+'/teams/'+id+'/schedule')
+  fetch('https://site.web.api.espn.com/apis/site/v2/sports/soccer/'+slug+'/teams/'+id+'/schedule')
     .then(r=>r.json()).then(d=>{
       const evs=(d.events||[]).map(ev=>{
         const c=(ev.competitions||[])[0]||{};
@@ -676,7 +675,6 @@ function route(){
   const raw = seeded || location.hash.replace(/^#/,'') || '/';
   const h = raw.split('?')[0];
   const parts = h.split('/').filter(Boolean);
-  if(['about','privacy','terms','contact'].indexOf(parts[0])>-1) return;
   let out;
   if(!parts.length) out = viewHome();
   else if(parts[0]==='leagues') out = viewLeagues();
@@ -742,8 +740,7 @@ def render(data, news=None, route=None, seo=None, ads=None):
 <style>%s</style></head><body class="%s" data-route="%s">
 <div class="top"><div class="topin"><div class="brand">%s</div><nav class="nav">%s</nav></div></div>
 <div class="wrap"><div id="stamp" class="stamp">آخر تحديث: %s</div>%s<main id="app"></main>
-<footer>بيانات من ESPN و365Scores · بتوقيت القاهرة · التوقعات تحليلية مش ضمان<br><span class="flinks"><a href="/about/">من نحن</a> · <a href="/contact/">اتصل بنا</a> · <a href="/privacy/">سياسة الخصوصية</a> · <a href="/terms/">الشروط والأحكام</a></span><br>آخر تحديث: %s</footer><a class="askbtn" href="#/ask">اسأل المساعد</a></div>
+<footer>بيانات من ESPN و365Scores · بتوقيت القاهرة · التوقعات تحليلية مش ضمان<br>آخر تحديث: %s</footer><a class="askbtn" href="#/ask">اسأل المساعد</a></div>
 <script id="site-data" type="application/json">%s</script>
 <div id="adhold" style="display:none">%s</div>
 <script>%s</script></body></html>""" % (page_title, page_desc, canon, page_title, page_desc, canon, CSS.replace("@BADGES@", badge_uri), body_cls, route_attr, SITE_NAME_HTML, navhtml, data.get("built", ""), seo_html, data.get("built", ""), payload, ad_top, JS)
-
