@@ -313,7 +313,7 @@ def long_date(d):
 def espn_standings(slug):
     out = {}
     try:
-        d = get_json(f"https://site.api.espn.com/apis/v2/sports/soccer/{slug}/standings")
+        d = get_json(f"https://site.web.api.espn.com/apis/v2/sports/soccer/{slug}/standings")
     except Exception:
         return out
     for ch in d.get("children", []):
@@ -336,7 +336,7 @@ def espn_matches(slug, day):
     evs = []
     for d0 in (day, day + datetime.timedelta(days=1)):
         try:
-            d = get_json(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={d0:%Y%m%d}")
+            d = get_json(f"https://site.web.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={d0:%Y%m%d}")
             evs += d.get("events", [])
         except Exception:
             continue
