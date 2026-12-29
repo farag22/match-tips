@@ -40,7 +40,7 @@ def stat_val(t, name):
 
 def match_stats(lg, ev_id, team_id):
     try:
-        d = get_json(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{lg}/summary?event={ev_id}")
+        d = get_json(f"https://site.web.api.espn.com/apis/site/v2/sports/soccer/{lg}/summary?event={ev_id}")
     except Exception:
         return None
     gf = ga = None
@@ -72,7 +72,7 @@ def match_stats(lg, ev_id, team_id):
 
 def team_recent(lg, team_id, n=5):
     try:
-        d = get_json(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{lg}/teams/{team_id}/schedule")
+        d = get_json(f"https://site.web.api.espn.com/apis/site/v2/sports/soccer/{lg}/teams/{team_id}/schedule")
     except Exception:
         return []
     evs = []
