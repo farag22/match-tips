@@ -103,7 +103,7 @@ def attach_extras(matches):
             return FORM[key]
         out = []
         try:
-            d = get("https://site.api.espn.com/apis/site/v2/sports/soccer/%s/teams/%s/schedule" % (lg, tid))
+            d = get("https://site.web.api.espn.com/apis/site/v2/sports/soccer/%s/teams/%s/schedule" % (lg, tid))
             for e in (d.get("events") or []):
                 comp = (e.get("competitions") or [{}])[0]
                 cs = comp.get("competitors") or []
@@ -134,7 +134,7 @@ def attach_extras(matches):
         if not lg or not eid:
             continue
         try:
-            s = get("https://site.api.espn.com/apis/site/v2/sports/soccer/%s/summary?event=%s" % (lg, eid))
+            s = get("https://site.web.api.espn.com/apis/site/v2/sports/soccer/%s/summary?event=%s" % (lg, eid))
         except Exception:
             continue
         ex = {}
