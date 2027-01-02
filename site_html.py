@@ -696,9 +696,12 @@ function route(){
   const seo=document.getElementById('seo'); if(seo) seo.remove();
   const hold=document.getElementById('adhold');
   if(hold){
-    const nodes=[...hold.children].filter(n=>n.tagName!=='SCRIPT');
-    const slots=[...document.querySelectorAll('#app .adslot')];
-    slots.forEach((sl,i)=>{ if(nodes[i]) sl.appendChild(nodes[i]); });
+    const moveAds=()=>{
+      const nodes=[...hold.children].filter(n=>n.tagName!=='SCRIPT' && !n.dataset.moved);
+      const slots=[...document.querySelectorAll('#app .adslot')].filter(sl=>!sl.querySelector('iframe'));
+      slots.forEach((sl,i)=>{ if(nodes[i]){ nodes[i].dataset.moved='1'; sl.appendChild(nodes[i]); } });
+    };
+    [300,800,1500,2500,4000,6000].forEach(t=>setTimeout(moveAds,t));
   }
 }
 window.addEventListener('hashchange',route);
