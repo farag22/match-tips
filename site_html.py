@@ -670,6 +670,17 @@ function startLive(){
   setInterval(tickKick, 1000);
 }
 
+const ADS = __ADSJSON__;
+function placeAds(){
+  const slots=[...document.querySelectorAll('#app .adslot')];
+  slots.forEach((sl,i)=>{
+    const html = (i===0) ? (ADS.top||ADS.mid||'') : (ADS.bottom||'');
+    if(!html || sl.dataset.filled) return;
+    sl.dataset.filled='1';
+    sl.innerHTML='';
+    try{ sl.appendChild(document.createRange().createContextualFragment(html)); }catch(e){}
+  });
+}
 function route(){
   const seeded = document.body.getAttribute('data-route') || '';
   const raw = seeded || location.hash.replace(/^#/,'') || '/';
@@ -694,15 +705,7 @@ function route(){
   if(parts[0]==='team'){ teamExtra(); squadExtra(); }
   if(parts[0]==='match') matchExtra();
   const seo=document.getElementById('seo'); if(seo) seo.remove();
-  const hold=document.getElementById('adhold');
-  if(hold){
-    const moveAds=()=>{
-      const nodes=[...hold.children].filter(n=>n.tagName!=='SCRIPT' && !n.dataset.moved);
-      const slots=[...document.querySelectorAll('#app .adslot')].filter(sl=>!sl.querySelector('iframe'));
-      slots.forEach((sl,i)=>{ if(nodes[i]){ nodes[i].dataset.moved='1'; sl.appendChild(nodes[i]); } });
-    };
-    [300,800,1500,2500,4000,6000].forEach(t=>setTimeout(moveAds,t));
-  }
+  placeAds();
 }
 window.addEventListener('hashchange',route);
 route();
@@ -729,6 +732,7 @@ def render(data, news=None, route=None, seo=None, ads=None):
     route_attr = route or ""
     ads = ads or {}
     ad_top = (ads.get("top") or "") + (ads.get("bottom") or "") + (ads.get("mid") or "")
+    js_ads = json.dumps({"top": ads.get("top") or "", "mid": ads.get("mid") or "", "bottom": ads.get("bottom") or ""}, ensure_ascii=False).replace("</", "<\\/")
     body_cls = "ads" if ads else ""
     return """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -745,4 +749,4 @@ def render(data, news=None, route=None, seo=None, ads=None):
 <footer>بيانات من ESPN و365Scores · بتوقيت القاهرة · التوقعات تحليلية مش ضمان<br><a href="/about/">عن الموقع</a> · <a href="/privacy/">سياسة الخصوصية</a> · <a href="/disclaimer/">التوقعات مش ضمان</a><br>آخر تحديث: %s</footer><a class="askbtn" href="#/ask">اسأل المساعد</a></div>
 <script id="site-data" type="application/json">%s</script>
 <div id="adhold" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden">%s</div>
-<script>%s</script></body></html>""" % (page_title, page_desc, canon, page_title, page_desc, canon, CSS.replace("@BADGES@", badge_uri), body_cls, route_attr, SITE_NAME_HTML, navhtml, data.get("built", ""), seo_html, data.get("built", ""), payload, ad_top, JS)
+<script>%s</script></body></html>""" % (page_title, page_desc, canon, page_title, page_desc, canon, CSS.replace("@BADGES@", badge_uri), body_cls, route_attr, SITE_NAME_HTML, navhtml, data.get("built", ""), seo_html, data.get("built", ""), payload, ad_top, JS.replace("__ADSJSON__", js_ads))
