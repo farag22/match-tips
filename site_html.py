@@ -740,7 +740,7 @@ def render(data, news=None, route=None, seo=None, ads=None):
 <style>%s</style></head><body class="%s" data-route="%s">
 <div class="top"><div class="topin"><div class="brand">%s</div><nav class="nav">%s</nav></div></div>
 <div class="wrap"><div id="stamp" class="stamp">آخر تحديث: %s</div>%s<main id="app"></main>
-<footer>بيانات من ESPN و365Scores · بتوقيت القاهرة · التوقعات تحليلية مش ضمان<br>آخر تحديث: %s</footer><a class="askbtn" href="#/ask">اسأل المساعد</a></div>
+<footer>بيانات من ESPN و365Scores · بتوقيت القاهرة · التوقعات تحليلية مش ضمان<br><a href="/about/">عن الموقع</a> · <a href="/privacy/">سياسة الخصوصية</a> · <a href="/disclaimer/">التوقعات مش ضمان</a><br>آخر تحديث: %s</footer><a class="askbtn" href="#/ask">اسأل المساعد</a></div>
 <script id="site-data" type="application/json">%s</script>
 <div id="adhold" style="display:none">%s</div>
 <script>%s</script></body></html>""" % (page_title, page_desc, canon, page_title, page_desc, canon, CSS.replace("@BADGES@", badge_uri), body_cls, route_attr, SITE_NAME_HTML, navhtml, data.get("built", ""), seo_html, data.get("built", ""), payload, ad_top, JS)
